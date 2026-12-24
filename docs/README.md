@@ -1,0 +1,38 @@
+# Eddie 文档
+
+状态：生效　　最后更新：2026-12-24
+
+当前交付是工程模板与开发计划。尚无可安装的编辑器。所有产品规格都是将来需要通过的验收约定。
+
+**评审建议**　先读[完整使用过程与阶段表](plans/editor.md)，再看[目录如何与助手面板配合](specs/agent-workspace.md)。想知道最后怎么判断产品好不好用，直接看[验收场景](specs/product.md)。已确认的选择见[评审决定](plans/editor.md#评审时需要决定)，下一步见[阶段 1 通过条件](plans/editor.md#阶段-1-先验证最影响选型的风险)。准备接手任务时核对[进度](plans/editor.md#进度)与[模板证据](research/template-evidence.md)。
+
+## 计划与架构
+
+| 文档 | 状态 | 解决的问题 |
+|---|---|---|
+| [开发计划](plans/editor.md) | 草稿 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
+| [架构总览](architecture.md) | 草稿 | 当前仓库和目标分层，数据归属、进程及关键调用 |
+| [0001 桌面底座](decisions/0001-desktop-stack.md) | 提议 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
+| [0002 助手接入](decisions/0002-agent-integration.md) | 已接受 | 为什么用内置终端运行官方 CLI，以及 Otto 的边界 |
+
+## 产品规格
+
+| 文档 | 状态 | 查阅场景 |
+|---|---|---|
+| [产品与验收场景](specs/product.md) | 草稿 | 从用户操作检查是否完成 |
+| [文件目录与助手面板联动](specs/agent-workspace.md) | 草稿 | 布局、引用插入、选区联动、路径回跳 |
+| [工作区与编辑](specs/workspace.md) | 草稿 | 文件、编码、预览、分屏、搜索、保存、Git、终端和调试 |
+| [多语言与服务](specs/languages.md) | 草稿 | 各语言能做到哪一层、工具何时启动和释放 |
+| [官方 CLI 助手面板](specs/agent-runtime.md) | 草稿 | CLI 与 Eddie 的职责、能力表、进程和安全边界 |
+| [改动查看与撤销](specs/review.md) | 草稿 | 会话基线、来源判断、冲突与安全撤销 |
+| [Otto 与编辑器命令](specs/otto.md) | 草稿 | 设置定位、有效值、权限、撤销和资源诊断 |
+| [性能与可靠性](specs/performance.md) | 草稿 | 目标预算、计时口径、进程树、语料和故障验证 |
+
+## 指南与证据
+
+| 文档 | 状态 | 用途 |
+|---|---|---|
+| [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
+| [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
+| [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |
+| [模板验收](research/template-evidence.md) | 已记录 | 可复核的本地检查和未验证部分 |

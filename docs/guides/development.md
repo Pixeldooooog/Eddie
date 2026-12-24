@@ -1,0 +1,52 @@
+# 在本地检查 Eddie
+
+状态：生效　　最后更新：2026-12-24
+
+当前可运行的是工程模板。桌面入口、WebView、语言服务、外部 Agent 与 Otto 均未安装。运行模板不会读取个人 Agent 配置，也不需要登录。
+
+## 准备环境
+
+在仓库根目录执行。需要 Git、Make、Python 3、Bun（版本见 `.bun-version`）、支持版本 4 锁文件的 Cargo、Rust、rustfmt 和 Clippy。已验证环境见[模板验收](../research/template-evidence.md)。
+
+```sh
+cat .bun-version
+bun --version
+cargo --version
+make help
+make setup
+git config --local core.hooksPath
+make check
+make build
+```
+
+首次安装需要可访问 npm 仓库或已缓存锁定依赖。安装只启用本仓库的 `.githooks`，锁定 Bun 与 Cargo 依赖，缺失时失败。模板不依赖 Tauri、Otto、Claude Code、Codex 或任何 API 密钥。
+
+## 检查结果
+
+| 命令 | 预期 |
+|---|---|
+| `make dev` | 运行并监听 TypeScript 测试，修改关联文件会重跑。按 Ctrl+C 停止 |
+| `make test` | 检查清单版本一致性与 Rust 库的公开版本 |
+| `make check` | 浏览器与 Bun 分别进行严格 TypeScript 检查、浏览器包导入检查、两端测试、Rust 格式和 Clippy、文档索引和链接检查 |
+| `make build` | 生成 `dist/eddie.js` 和 Cargo 的开发库，未生成桌面安装包 |
+| `make clean` | 清理当前项目的 Cargo 输出、前端构建目录和项目级编译缓存，保留锁文件、已安装包和个人缓存 |
+
+单独检查某一项可运行下列命令。
+
+```sh
+bun test packages/eddie/test/index.test.ts
+cargo test --locked -p eddie-core --test version
+bun run scripts/checkDeps.ts
+python3 scripts/check-docs
+```
+
+## 常见问题
+
+| 现象 | 检查与处理 |
+|---|---|
+| 不能写入 Bun 全局缓存 | 仅对本次命令设置 `BUN_INSTALL_CACHE_DIR` 指向可写的缓存目录。断网时需已有锁定包，空目录不能代替离线包 |
+| 冻结安装失败 | 核对 Bun 版本、锁文件、依赖可达性和缓存。不要手改锁文件或关闭冻结检查 |
+| Rust 工具缺失 | 核对当前工具链的 rustfmt 和 Clippy。模板没有 Cargo 第三方依赖 |
+| 开发命令没有打开窗口 | 当前命令提供测试监听。桌面入口交付时再同步命令、文档和测试 |
+
+`make check` 当前未包含 Biome 或桌面集成测试。[开发计划](../plans/editor.md)列出了工具链补齐和实机验证任务。

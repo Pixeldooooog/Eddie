@@ -1,0 +1,30 @@
+<h1 align="center">Eddie</h1>
+
+<p align="center">一款轻量桌面代码编辑器，面向需要与编程智能体一起阅读和审查代码的开发者。</p>
+<p align="center"><a href="README.md">English</a> | 简体中文</p>
+
+## 项目状态
+
+Eddie 处于设计阶段。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。当前尚无桌面应用或安装包。验证模板不需要 AI 账号或 Otto 私有包。
+
+## 文档
+
+- [详细开发计划](docs/plans/editor.md) · [文档索引](docs/README.md)
+- [文件目录与会话联动](docs/specs/agent-workspace.md)
+- [架构总览](docs/architecture.md) · [性能目标](docs/specs/performance.md)
+
+## 开发
+
+在仓库根目录按[开发指南](docs/guides/development.md)准备好工具链，然后执行以下命令。
+
+```sh
+make setup
+make check
+make build
+```
+
+`make dev` 会监听 TypeScript 测试。 `make build` 构建浏览器模块和 Rust 库。协作流程见 [AGENTS.md](AGENTS.md)，用户可见变化见[变更记录](CHANGELOG.md)。
+
+## 许可证
+
+[MIT](LICENSE)

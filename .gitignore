@@ -1,0 +1,35 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+target/
+bin/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Local data, logs and caches
+.eddie/
+logs/
+cache/
+.cache/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+.claude/launch.json
+.claude/settings.local.json
+*.log
+*.zip
+*.dmg
+*.pem
+*.key

@@ -1,0 +1,17 @@
+{
+  "name": "eddie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "bun test --watch packages/eddie/test",
+    "check": "bun run typecheck && bun run scripts/checkDeps.ts && bun test",
+    "typecheck": "tsc -p packages/eddie/tsconfig.json && tsc -p tsconfig.base.json --noEmit",
+    "build": "bun build packages/eddie/src/index.ts --target=browser --format=esm --outfile=dist/eddie.js"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/bun": "1.3.11"
+  }
+}

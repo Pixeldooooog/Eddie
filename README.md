@@ -1,0 +1,30 @@
+<h1 align="center">Eddie</h1>
+
+<p align="center">A lightweight desktop code editor for developers who read and review code with coding agents.</p>
+<p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
+
+## Project status
+
+Eddie is in design. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. There is no desktop application or installer yet. Checking the template requires no AI account or private Otto package.
+
+## Documentation
+
+- [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)
+- [Working with files and conversations](docs/specs/agent-workspace.md)
+- [Architecture](docs/architecture.md) · [Performance targets](docs/specs/performance.md)
+
+## Development
+
+From the repository root, follow the [toolchain instructions](docs/guides/development.md), then run the following commands.
+
+```sh
+make setup
+make check
+make build
+```
+
+`make dev` watches the TypeScript tests. `make build` builds a browser module and a Rust library. See [AGENTS.md](AGENTS.md) for the contribution workflow and [CHANGELOG.md](CHANGELOG.md) for user-facing changes.
+
+## License
+
+[MIT](LICENSE)
