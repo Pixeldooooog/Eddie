@@ -17,14 +17,14 @@
 
 ## 能力表
 
-“待验证”项由 T102、T106、T107 填写结论和 CLI 版本。
+[T102](../research/runtime-probes.md#官方来源与判定)记录登录、订阅、使用与联动的条款边界。版本为 Claude Code 2.1.357、Codex 0.174.0，真实能力留给 T106、T107。
 
 | 能力 | Claude Code | Codex | 其他 CLI |
 |---|---|---|---|
 | 新建、继续 | `claude`、`--continue`、`--resume` | `codex`、`codex resume` | 用户填写启动命令 |
 | 修改前先询问 | `--permission-mode`，具体取值待验证 | `--sandbox` 与 `--ask-for-approval` 的组合待验证 | 不承诺 |
 | 插入路径和文本 | 待验证 | 待验证 | 尽力支持 |
-| 选区与 diff 联动 | CLI 有 `--ide` 选项，第三方编辑器能否使用待验证 | 主帮助未见同类选项，待验证 | 不支持 |
+| 选区与 diff 联动 | 有 `--ide` 选项，未证实第三方协议授权，当前不支持 | 主帮助未见同类选项，待验证 | 不支持 |
 
 ## 状态
 

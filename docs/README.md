@@ -10,7 +10,7 @@
 
 | 文档 | 状态 | 解决的问题 |
 |---|---|---|
-| [开发计划](plans/editor.md) | 草稿 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
+| [开发计划](plans/editor.md) | 阶段 1 进行中 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
 | [架构总览](architecture.md) | 草稿 | 当前仓库和目标分层，数据归属、进程及关键调用 |
 | [0001 桌面底座](decisions/0001-desktop-stack.md) | 提议 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
 | [0002 助手接入](decisions/0002-agent-integration.md) | 已接受 | 为什么用内置终端运行官方 CLI，以及 Otto 的边界 |
@@ -35,4 +35,5 @@
 | [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |
+| [阶段 1 官方 CLI 接入核查](research/runtime-probes.md) | T102 已核查，交互未测 | 第三方终端、登录与订阅、主动插入和 Claude 编辑器联动的证据边界 |
 | [模板验收](research/template-evidence.md) | 已记录 | 可复核的本地检查和未验证部分 |
