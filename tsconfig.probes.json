@@ -6,6 +6,7 @@
     "benchmarks/desktop/test/*.ts",
     "benchmarks/ui/*.ts",
     "benchmarks/foundation/*.ts",
+    "apps/desktop/test/*.ts",
     "tests/live/*.ts",
     "tests/live/*/*.test.ts"
   ]

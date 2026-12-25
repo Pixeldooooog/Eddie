@@ -1,8 +1,9 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup dev check check-types check-rust probe-assets test build clean
+.PHONY: help setup dev check check-types check-rust probe-assets test build clean trial
 
 BUN_ROOTS := . benchmarks/desktop benchmarks/ui tests/live
 RUST_ROOTS := . benchmarks/desktop benchmarks/foundation tests/live
+export PROVIDER ?= claude
 export CARGO_TARGET_DIR ?= $(CURDIR)/target
 
 help: ## List targets
@@ -16,10 +17,13 @@ setup: ## Install locked public dependencies and enable git hooks
 dev: ## Watch TypeScript tests while developing the template
 	bun run dev
 
+trial: ## Open the read-only S7 trial (PROVIDER=claude or codex). CLI starts on click
+	bun tests/live/run.ts "$$PROVIDER" --trial
+
 check-types: ## Check browser, Bun and experiment types and package boundaries
 	bun run typecheck
 	bun run scripts/checkDeps.ts
-	@set -e; for project in benchmarks/fixtures benchmarks/desktop benchmarks/ui tests/live; do \
+	@set -e; for project in benchmarks/fixtures benchmarks/desktop benchmarks/ui tests/live apps/desktop; do \
 		node_modules/.bin/tsc -p "$$project/tsconfig.json"; \
 	done
 	node_modules/.bin/tsc -p tsconfig.probes.json
@@ -43,6 +47,7 @@ test: probe-assets ## Run local tests including real temporary files, PTYs and i
 	bun test
 	@set -e; for dir in $(RUST_ROOTS); do cargo test --workspace --locked --manifest-path "$$dir/Cargo.toml"; done
 	bun benchmarks/foundation/contract.ts
+	bun tests/live/run.ts --check-trial
 	NODE_ENV=production bun benchmarks/ui/staticRender.ts
 
 build: ## Build the browser module and the Rust development library

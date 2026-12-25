@@ -1,6 +1,6 @@
 use crate::{launch::Provider, pty::Pty};
 use std::{path::PathBuf, sync::Mutex};
-use tauri::{ipc::Response, State, WebviewWindow};
+use tauri::{ipc::Response, Manager, State, WebviewWindow};
 
 #[derive(Default)]
 pub struct Slot {
@@ -54,6 +54,9 @@ pub fn start(
     }
     if crate::launch::sample()? != panel.shop {
         return Err("sample.changed");
+    }
+    if let Some(shop) = window.try_state::<crate::trial::Trial>() {
+        shop.check_root()?;
     }
     let serial = slot.serial.checked_add(1).ok_or("panel.limit")?;
     let mut cmd = provider.command(&panel.shop, resume)?;

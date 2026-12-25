@@ -29,6 +29,10 @@ make build
 
 对比 Solid 和 React 的独立命令见[虚拟树实验](../research/ui-probes.md#方法)。两个框架不进入产品依赖。T112 的命令和数据范围见[契约与存储实验](../research/foundation-probes.md)。
 
+## 合成项目试用
+
+从根目录执行 `make trial`（默认 Claude Code），或 `make trial PROVIDER=codex`。目录和只读差异先可用。启动、插入、回跳与停止见 [T114](../research/desktop-trial.md)。`make check` 另运行 `bun tests/live/run.ts --check-trial`，只核对原生资源和合成文件，不开窗口或启动 CLI。
+
 ## 终端原型
 
 完成 `make setup` 后在仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。

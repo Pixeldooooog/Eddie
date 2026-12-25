@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eddie · shop</title>
+  <link rel="stylesheet" href="xterm.css">
+  <link rel="stylesheet" href="trial.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="reader.css">
+  <script type="module" src="trial.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 5h20l-3 5H3zM6 13h15l-3 5H3zM6 21h20l-3 5H3z"/></svg>
+      Eddie
+    </div>
+    <div class="crumbs"><strong>shop</strong><span id="path"></span></div>
+    <span class="scope">S7 合成项目 · 只读浏览</span>
+    <button type="button" id="refresh" class="subtle" disabled>
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 8A7 7 0 1 0 16 14 M16.5 3v5h-5"/></svg>
+      刷新
+    </button>
+  </header>
+  <main>
+    <aside class="sidebar" aria-label="项目">
+      <div class="bar tabs">
+        <button type="button" id="treeTab" aria-pressed="true" disabled>目录</button>
+        <button type="button" id="changesTab" aria-pressed="false" disabled>改动 <span id="count"></span></button>
+      </div>
+      <nav id="tree" aria-label="shop 文件"></nav>
+      <nav id="changes" aria-label="只读差异" hidden></nav>
+      <div class="sideNote"><span id="summary">准备合成样本…</span><small id="stamp"></small></div>
+    </aside>
+    <section class="reading" aria-label="文件内容">
+      <div class="bar">
+        <span id="language" class="fileIcon"></span>
+        <strong id="file"></strong>
+        <button type="button" class="push subtle" id="selectExample" hidden>选取 42–61 行</button>
+        <button type="button" class="push subtle" id="back" hidden>查看源码</button>
+      </div>
+      <div id="editor"></div>
+      <section id="diff" tabindex="-1" aria-label="只读差异" hidden></section>
+      <div class="actions" id="actions">
+        <div id="selection">在代码中拖选需要的行</div>
+        <div class="tools">
+          <button type="button" class="subtle" id="text" disabled>插入正文</button>
+          <button type="button" class="primary" id="reference" disabled>加入引用 <kbd>⌘L</kbd></button>
+        </div>
+      </div>
+    </section>
+    <section class="assistant" aria-label="助手终端">
+      <div class="bar">
+        <svg class="icon terminalIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5l5 5-5 5M10 15h7"/></svg>
+        <strong id="provider">本机终端</strong><span id="lamp"></span>
+        <div class="tools push">
+          <button type="button" id="minus" title="缩小终端字号" aria-label="缩小终端字号" disabled>−</button>
+          <button type="button" id="plus" title="放大终端字号" aria-label="放大终端字号" disabled>+</button>
+          <button type="button" id="resume" hidden>继续本次</button>
+          <button type="button" id="stop" class="subtle" hidden>停止</button>
+        </div>
+      </div>
+      <div class="screen">
+        <div id="intro">
+          <div class="prompt" aria-hidden="true">›<span>_</span></div>
+          <h1>在 shop 中启动助手</h1>
+          <code id="command"></code>
+          <p>登录、用量与审批由本机 CLI 管理。请在输入框就绪后加入代码，核对后自行按回车。</p>
+          <button type="button" class="primary" id="start" disabled>正在准备</button>
+          <div class="shortcuts">
+            <div><kbd>⌘L</kbd>加入所选行的路径</div>
+            <div><kbd>⌘ + 点击</kbd>从终端回到源行</div>
+            <div><kbd>⌘⇧L</kbd>返回终端</div>
+          </div>
+        </div>
+        <div id="term" hidden></div>
+      </div>
+      <div class="termFoot">
+        <span id="state">未启动</span>
+        <button type="button" id="focus" class="subtle push" disabled>返回终端 <kbd>⌘⇧L</kbd></button>
+        <button type="button" class="primary push" id="restart" hidden>新建会话</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="notice" role="status">正在读取本次合成项目…</span>
+    <span id="position" class="push"></span>
+  </footer>
+  <dialog id="choice" aria-labelledby="question">
+    <h2 id="question">请确认</h2>
+    <pre id="preview"></pre>
+    <div id="options"></div>
+    <button type="button" id="cancel" autofocus>取消</button>
+  </dialog>
+</body>
+</html>

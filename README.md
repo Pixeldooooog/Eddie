@@ -5,7 +5,7 @@
 
 ## Project status
 
-Eddie is in design. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. A [macOS measurement probe](docs/research/desktop-probes.md) runs only on generated samples. The [terminal probe](docs/research/runtime-probes.md) starts a local CLI on request. There is no product installer. Checking the template requires no AI account or private Otto package.
+Eddie is in design. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. A [macOS measurement probe](docs/research/desktop-probes.md) runs only on generated samples. The [terminal probe](docs/research/runtime-probes.md) starts a local CLI on request. Run `make trial` for the [read-only S7 trial](docs/research/desktop-trial.md). There is no product installer. Checking the template requires no AI account or private Otto package.
 
 ## Documentation
 

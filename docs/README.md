@@ -35,6 +35,7 @@
 |---|---|---|
 | [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
+| [T114 合成项目试用](research/desktop-trial.md) | 自动检查通过，真人待验 | 目录、选区引用、终端跳转与只读差异 |
 | [T112 契约与存储](research/foundation-probes.md) | 本机实验完成 | 类型生成、跨端拒绝向量和真实中断恢复 |
 | [T111 界面比较](research/ui-probes.md) | 静态渲染与构建已测 | 同一目录树的输出、依赖与客户端验证缺口 |
 | [T105 桌面实验](research/desktop-probes.md) | 首轮诊断，验收暂缓 | 加载、真实按键、分屏、长行与内存缺口 |
