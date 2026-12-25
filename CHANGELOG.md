@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- On-demand Claude Code, Codex and custom executable panels, with explicit resume, stop and split controls.
 - Shared path and selection insertion with explicit unsaved-file choices and sensitive-text confirmation.
 - Bounded text and hexadecimal pages, byte jumps, progressive line seeking and opt-in full editing.
 - Local recovery checkpoints, disk comparison, guarded window close and additional editor windows.

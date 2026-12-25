@@ -76,6 +76,11 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Providers,
+    Launch {
+        config: eddie_core::panels::Launch,
+        choose: bool,
+    },
     Panel(panels::Action),
     Slice(eddie_host::files::large::Slice),
     NewWindow,
@@ -296,6 +301,19 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             output(eddie_host::files::large::read(&grant, &q)?)
         }
         Request::Panel(action) => host.panels.run(s, label, action),
+        Request::Providers => output(panels::launch::discover(s, label)?),
+        Request::Launch { config, choose } => {
+            let picked = if choose {
+                let paths = super::picker::select(&window)?;
+                if paths.len() != 1 || !paths[0].is_file() {
+                    return Err(Fault::InvalidPath);
+                }
+                paths.into_iter().next()
+            } else {
+                None
+            };
+            output(host.panels.launch(s, label, config, picked.as_deref())?)
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

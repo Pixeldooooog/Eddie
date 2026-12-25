@@ -109,7 +109,7 @@ export class ConsoleView {
     }
   }
   size(value: number) {
-    this.term.options.fontSize = Math.min(32, Math.max(9, value));
+    this.term.options.fontSize = Math.min(36, Math.max(9, value));
     this.fit();
   }
   focus() {

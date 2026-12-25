@@ -7,6 +7,7 @@ import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
 import { largeFiles } from "./largeFile/index.js";
+import { Agents } from "./panels/index.js";
 import { recovery } from "./recovery/index.js";
 import { Search } from "./search/index.js";
 import { Preferences } from "./settings/index.js";
@@ -33,7 +34,9 @@ async function start() {
   saving(editor);
   largeFiles(editor);
   recovery(editor);
-  new Context(editor, actions);
+  const context = new Context(editor, actions);
+  const bottom = new Sections(shell, "bottom");
+  new Agents(editor, context, bottom);
   shell.focus("editor");
 }
 start().catch(report);

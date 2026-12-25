@@ -26,6 +26,7 @@ pub fn io(e: Error) -> Fault {
 }
 pub mod atomic;
 pub mod documents;
+pub mod executable;
 pub mod files;
 pub mod panels;
 pub mod pty;

@@ -1,0 +1,122 @@
+@layer components {
+  #panels,
+  .agent-content {
+    display: flex;
+    flex-direction: column;
+  }
+  .agent-stack {
+    overflow: hidden;
+  }
+  .agent-launch {
+    padding: 24px 18px;
+    overflow: auto;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .agent-launch .muted {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .agent-launch h2 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .agent-choice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 11px 0;
+    border-bottom: var(--border);
+  }
+  .agent-choice button {
+    border: var(--border);
+    padding: 4px 7px;
+    background: var(--canvas);
+    font-size: 12px;
+  }
+  .agent-choice strong {
+    font-weight: 530;
+  }
+  .agent-icon {
+    font: 600 13px var(--mono);
+    border-radius: 7px;
+    padding: 8px;
+    background: var(--bar);
+    border: var(--border);
+    margin-right: 3px;
+  }
+  .agent-icon.claude {
+    color: light-dark(#a94620, #febc98);
+    background: light-dark(#fce9dc, #442e25);
+    border-color: transparent;
+  }
+  .agent-icon.codex {
+    color: light-dark(#235d9a, #98cefe);
+    background: light-dark(#e1f0ff, #253649);
+    border-color: transparent;
+  }
+  .agent-hints {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin: 8px 0;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .agent-hints dd {
+    margin: 0;
+    font: 12px var(--mono);
+  }
+  .agent-session {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    background: #171b20;
+  }
+  .agent-state {
+    color: #c2c9ce;
+    background: #20262c;
+    flex: none;
+    padding: 1px 5px 1px 10px;
+    min-height: 30px;
+    font-size: 12px;
+  }
+  .agent-session.target .agent-state {
+    color: #96e0b5;
+    box-shadow: inset 2px 0 #76c99d;
+  }
+  .agent-state button {
+    color: inherit;
+    flex-shrink: 0;
+  }
+  .agent-state :where(button:hover) {
+    background: #ffffff20;
+    color: white;
+  }
+  .agent-controls {
+    padding: 0 4px;
+    height: 33px;
+    background: var(--canvas);
+  }
+  .agent-list {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .agent-list button {
+    flex: 0 0 auto;
+    max-width: 190px;
+  }
+  .agent-stack.horizontal .agent-content.paired {
+    flex-direction: row;
+  }
+  .agent-session.drop-zone {
+    outline: 2px solid var(--focus);
+    outline-offset: -3px;
+  }
+}

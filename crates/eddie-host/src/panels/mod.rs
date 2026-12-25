@@ -1,5 +1,6 @@
 //! Window-bound PTYs. A random ID, launch serial and the full ticket identify the target.
 mod insert;
+pub mod launch;
 use crate::{
     lifecycle::{Grant, Sessions},
     lock, opaque,
