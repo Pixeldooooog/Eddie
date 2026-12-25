@@ -98,6 +98,18 @@ export class Agents {
       enabled: () => !!this.active?.view.running,
       run: () => this.active && this.stop(this.active),
     });
+    this.tools.add((s) => [
+      control("手动", async () => {
+        const n = await ask(
+          "仅手动插入 · 未共享选区",
+          `${s.label}\n当前版本未启用自动联动。可选中代码按 ⌘L 加入引用或按 ⌥⌘L 加入正文。内容会进入该 CLI，提交后可能发送给模型。`,
+          ["加入选区引用", "插入选中正文"],
+        );
+        if (n < 0) return;
+        if (this.active !== s) throw "command.stale";
+        await this.context.selection(n === 1);
+      }),
+    ]);
     this.project.before(async (kind) => {
       if (this.starting) throw "service.busy";
       const active = this.sessions.filter((s) => s.view.running);
