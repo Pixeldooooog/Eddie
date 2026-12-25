@@ -222,7 +222,7 @@ type Change = {
 - [x] T112 （2026-12-25 [实验与限制](../research/foundation-probes.md)）验证 Rust 与 TypeScript 共用契约的生成方式，以及恢复记录的存储选择（`docs/research/foundation-probes.md`）— R24、R27
 - [x] T113 （2026-12-25 [归属与交接提议](../decisions/0003-document-ownership.md)）写明未保存内容的归属、宿主恢复副本的同步时机，以及多窗口打开同一文件的规则（`docs/decisions/0003-document-ownership.md`）— R3、R4、R24
 - [ ] T114 串起最小链路，打开目录、选中代码、插入真实 Claude 输入框、点路径回到源行、查看只读差异。由用户试用并记录问题（`apps/desktop/`）— T105、T106、T111
-- [ ] T109 补齐获授权的开发工具、Biome、混合语言检查和 CI 版本固定，确认普通检查不需要私有令牌（`Makefile`、`.github/`、`biome.json`）— R27
+- [x] T109 （2026-12-25 [干净副本通过，远端未运行](../research/template-evidence.md#t109-混合检查)）补齐获授权的开发工具、Biome、混合语言检查和 CI 版本固定，确认普通检查不需要私有令牌（`Makefile`、`.github/`、`biome.json`）— R27
 - [ ] T115 对照通过条件给出继续、调整或停止的结论，由用户确认，并复核阶段 9–14 的任务（`docs/decisions/0001-desktop-stack.md`、本计划）— T107、T112–T114
 - [ ] T110 文档同步，记录基线、CLI 能力表和选型结论（`docs/research/runtime-probes.md`、`docs/decisions/`、`docs/guides/development.md`）— T109、T115
 
@@ -414,16 +414,18 @@ type Change = {
 
 - 2026-12-25 14:08 T113 基于 `ddf783e` 写明[文档归属、恢复确认与多窗口交接](../decisions/0003-document-ownership.md)。仅为决策提议，未提前实现恢复或多窗口。无新增依赖。
 
+- 2026-12-25 14:14 T109 基于 `280b097` 补齐 [Make 与 CI 检查](../guides/release.md)。新增 @biomejs/biome 2.6.12（格式、静态检查和导入排序，MIT 或 Apache-2.0）。无私有令牌的隔离副本通过冻结安装、`make check`、构建与反例验证，详见[记录](../research/template-evidence.md#t109-混合检查)。远端 CI 未运行。用户要求先做功能，暂缓走查，保留原门槛。
+
 ### 交接记录
 
 | 项目 | 位置或操作 |
 |---|---|
-| 接手角色 | 阶段 1 开发者，T109 开发与检查工具 |
+| 接手角色 | 阶段 1 开发者，T114 试用链路 |
 | 仓库和工作树 | `apps/eddie`，本地 `main` 基线 `d771ef3`，无远程。用 `git log -1 --oneline` 核对最新任务提交，T102 为 `38e7871`，T101 为 `6aa9ebc` |
 | 核对版本 | 在仓库根执行 `git status --short --branch` 和 `git rev-parse --verify HEAD`。若已有提交，按当时 HEAD 核对本计划、规格和证据，不能把本记录日期当作代码版本 |
-| 首先复验 | 在现有依赖上运行 `make check`，仅覆盖模板与文档，不验证 CLI 使用许可或实际登录 |
+| 首先复验 | 在现有依赖上运行 `make check`，覆盖模板、实验和文档，不验证账号、真实输入框或整机性能 |
 | 评审顺序 | 先看[决策 0002](../decisions/0002-agent-integration.md)和[文件目录与助手面板](../specs/agent-workspace.md)，再看[阶段 1 的通过条件](#阶段-1-先验证最影响选型的风险) |
-| 下一项工作 | 先完成独立的 T109 检查，再串联 T114，交付后等待用户反馈。 |
+| 下一项工作 | 串联 T114，交付试用后等待用户反馈。T105–T107 体验与正式性能仍待测。 |
 
 ## 意外发现
 

@@ -1,11 +1,20 @@
 version: 2
 updates:
   - package-ecosystem: bun
-    directory: /
+    directories: ["/", "/benchmarks/desktop", "/benchmarks/ui", "/tests/live"]
     schedule:
       interval: monthly
     groups:
-      all:
+      bun:
+        patterns: ["*"]
+    commit-message:
+      prefix: "⬆️"
+  - package-ecosystem: cargo
+    directories: ["/", "/benchmarks/desktop", "/benchmarks/foundation", "/tests/live"]
+    schedule:
+      interval: monthly
+    groups:
+      cargo:
         patterns: ["*"]
     commit-message:
       prefix: "⬆️"

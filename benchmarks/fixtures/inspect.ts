@@ -97,7 +97,11 @@ function assertInput(root: string, id: Scenario, files: number, bytes: number, d
       assert.deepEqual([files, bytes, depth], [1, 1_048_576, 0]);
       const source = readFileSync(join(root, "main.go"), "utf8");
       assert.equal(source.split("EDDIE_FIRST_SCREEN").length, 2);
-      assert(source.slice(0, 120).includes('EDDIE_FIRST_SCREEN\nfunc main() {\n\tprintln("订单已创建")\n}'));
+      assert(
+        source
+          .slice(0, 120)
+          .includes('EDDIE_FIRST_SCREEN\nfunc main() {\n\tprintln("订单已创建")\n}'),
+      );
       break;
     }
     case "S2":
@@ -184,7 +188,9 @@ export function inspect(base: string, id: Scenario) {
     assert(level <= 12, "Directory deeper than any declared sample");
     depth = Math.max(depth, level);
     const entries = readdirSync(join(root, directory), { withFileTypes: true });
-    entries.sort((a, b) => Buffer.compare(Buffer.from(a.name.normalize()), Buffer.from(b.name.normalize())));
+    entries.sort((a, b) =>
+      Buffer.compare(Buffer.from(a.name.normalize()), Buffer.from(b.name.normalize())),
+    );
     for (const entry of entries) {
       const name = join(directory, entry.name).normalize();
       const path = join(root, name);

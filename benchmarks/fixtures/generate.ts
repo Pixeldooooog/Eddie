@@ -30,7 +30,10 @@ function padded(prefix: string, bytes: number, open: string, end = "") {
 
 function mixed(root: string) {
   for (let i = 0; i < 10_000; i++) {
-    const dir = join(root, `g${Math.floor(i / 1000)}/p${Math.floor(i / 100) % 10}/src/domain/order/cases`);
+    const dir = join(
+      root,
+      `g${Math.floor(i / 1000)}/p${Math.floor(i / 100) % 10}/src/domain/order/cases`,
+    );
     if (i % 100 === 0) mkdirSync(dir, { recursive: true });
     const lang = languages[i % languages.length];
     if (!lang) throw new Error("Unknown language");
@@ -38,7 +41,10 @@ function mixed(root: string) {
     const id = String(i).padStart(5, "0");
     const marker = i % 400 === 17 ? " EDDIE_NEEDLE" : "";
     const prefix = `${code}\n${open} item-${id}${marker}${end}\n`;
-    writeFileSync(join(dir, `item-${id}.${ext}`), padded(prefix, i < 7600 ? 10_486 : 10_485, open, end));
+    writeFileSync(
+      join(dir, `item-${id}.${ext}`),
+      padded(prefix, i < 7600 ? 10_486 : 10_485, open, end),
+    );
   }
 }
 
@@ -66,7 +72,10 @@ function largeTree(root: string) {
   for (const prefix of ["api", "archive"]) {
     const dir = join(root, prefix, "orders");
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "service.go"), padded(`package orders\n// ${prefix} EDDIE_NEEDLE\n`, 256, "//"));
+    writeFileSync(
+      join(dir, "service.go"),
+      padded(`package orders\n// ${prefix} EDDIE_NEEDLE\n`, 256, "//"),
+    );
   }
 }
 
@@ -102,7 +111,8 @@ export function generate(base: string, scenario: Scenario) {
     case "S0":
       return;
     case "S1": {
-      const prefix = 'package main\n// EDDIE_FIRST_SCREEN\nfunc main() {\n\tprintln("订单已创建")\n}\n';
+      const prefix =
+        'package main\n// EDDIE_FIRST_SCREEN\nfunc main() {\n\tprintln("订单已创建")\n}\n';
       return writeFileSync(join(root, "main.go"), padded(prefix, 1024 ** 2, "//"));
     }
     case "S2":

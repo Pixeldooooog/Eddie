@@ -1,16 +1,18 @@
 # 模板的持续集成与发布边界
 
-状态：生效　　最后更新：2026-12-24
+状态：生效　　最后更新：2026-12-25
 
-当前保留标准 TypeScript 应用模板的工作流。没有可发布的 Eddie 桌面版本。
+普通检查按 macOS 混合工作区运行，发布仍是初始化时的模板。没有可发布的 Eddie 桌面版本。
 
 | 文件 | 当前作用 |
 |---|---|
-| `.github/workflows/ci.yml` | 主分支推送和 PR 运行安装、检查。PR 另校验标题。依赖运行器内置的 Rust 工具 |
+| `.github/workflows/ci.yml` | 主分支推送和 PR 在 macOS 15 运行 `make setup`、`make check` 与 `make build`。PR 另在 Ubuntu 24.04 检查标题 |
 | `.github/workflows/release.yml` | 模板可由版本标签或手动事件触发，核对根包版本，检查并发布 `dist/` 内容 |
-| `.github/dependabot.yml` | 每月检查 Bun 和 GitHub Actions。Cargo 生态待混合工作流接入 |
+| `.github/dependabot.yml` | 每月检查根目录与独立实验的 Bun、Cargo 依赖以及 GitHub Actions |
 
-当前 `dist/` 仅包含开发用浏览器模块。此时触发模板发布将产生错误的产品交付物。仓库初始化不触发远程工作流。
+CI 使用 `.bun-version` 中的 Bun 1.4.4、Node.js 22.23.2、Python 3.13.7 和 Rust 1.98.1（含 rustfmt、Clippy）。Action 使用完整版本标签。检出不保留凭据，仓库权限仅内容只读。缓存 Bun 和 Cargo 公开依赖，键含系统、架构及锁文件。检查和构建禁止 Cargo 联网。未运行远端工作流，本地复核见 [T109](../research/template-evidence.md#t109-混合检查)。
+
+根目录 `dist/` 仅包含开发用浏览器模块。发布模板的 Ubuntu 环境也不匹配当前 macOS 检查，不能用于交付桌面应用。仓库初始化不触发远程工作流。
 
 ## 交付桌面应用前
 

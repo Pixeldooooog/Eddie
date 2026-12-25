@@ -15,7 +15,10 @@ export async function loadText(
     signal.throwIfAborted();
     const bytes = await read(start + offset);
     signal.throwIfAborted();
-    if (!(bytes instanceof ArrayBuffer) || bytes.byteLength !== Math.min(length - offset, partBytes)) {
+    if (
+      !(bytes instanceof ArrayBuffer) ||
+      bytes.byteLength !== Math.min(length - offset, partBytes)
+    ) {
       throw new Error("Missing or incomplete chunk");
     }
     parts.push(decoder.decode(bytes, { stream: true }));

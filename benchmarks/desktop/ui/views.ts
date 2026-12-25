@@ -1,22 +1,30 @@
 import { defaultKeymap, history, redo, undo } from "@codemirror/commands";
-import { EditorState, Transaction, type Extension } from "@codemirror/state";
+import { EditorState, type Extension, Transaction } from "@codemirror/state";
 import { EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
 import { measureKeys, report } from "./measure.js";
 
 const base = [lineNumbers(), highlightActiveLine()];
 function newState(doc: string, readOnly: boolean, observer: Extension) {
-  return EditorState.create({ doc, extensions: [
-    ...base, observer, EditorState.readOnly.of(readOnly), history(), keymap.of([
-      { key: "Mod-z", run:undo, shift:redo }, ...defaultKeymap,
-    ]),
-  ] });
+  return EditorState.create({
+    doc,
+    extensions: [
+      ...base,
+      observer,
+      EditorState.readOnly.of(readOnly),
+      history(),
+      keymap.of([{ key: "Mod-z", run: undo, shift: redo }, ...defaultKeymap]),
+    ],
+  });
 }
 
 export class Views {
   private primary?: EditorView;
   private secondary: EditorView | undefined;
   private readonly keys;
-  constructor(private readonly mount: HTMLElement, label: HTMLElement) {
+  constructor(
+    private readonly mount: HTMLElement,
+    label: HTMLElement,
+  ) {
     this.keys = measureKeys(label);
   }
 
@@ -40,9 +48,12 @@ export class Views {
         for (const transaction of transactions) {
           if (!transaction.docChanged) continue;
           const event = transaction.annotation(Transaction.userEvent);
-          other.update([other.state.update({
-            changes: transaction.changes, ...(event ? {userEvent:event} : {}),
-          })]);
+          other.update([
+            other.state.update({
+              changes: transaction.changes,
+              ...(event ? { userEvent: event } : {}),
+            }),
+          ]);
         }
       },
     });
@@ -59,7 +70,8 @@ export class Views {
     this.secondary = undefined;
     this.primary?.destroy();
     const observe = EditorView.updateListener.of(this.keys.commit);
-    const state = typeof content === "string" ? newState(content, readOnly, measure ? observe : []) : content;
+    const state =
+      typeof content === "string" ? newState(content, readOnly, measure ? observe : []) : content;
     this.primary = this.make(state, measure);
     this.primary.focus();
   }
@@ -72,10 +84,17 @@ export class Views {
       this.secondary = undefined;
       main.focus();
     } else {
-      const copy = EditorState.create({ doc:main.state.doc, extensions:[
-        ...base, EditorState.readOnly.of(main.state.readOnly),
-        keymap.of([{key:"Mod-z",run:()=>undo(main),shift:()=>redo(main)}, ...defaultKeymap]),
-      ]});
+      const copy = EditorState.create({
+        doc: main.state.doc,
+        extensions: [
+          ...base,
+          EditorState.readOnly.of(main.state.readOnly),
+          keymap.of([
+            { key: "Mod-z", run: () => undo(main), shift: () => redo(main) },
+            ...defaultKeymap,
+          ]),
+        ],
+      });
       this.secondary = this.make(copy, false);
       this.secondary.focus();
     }
@@ -86,7 +105,7 @@ export class Views {
   edge(end: boolean) {
     const view = this.primary;
     if (!view) return;
-    view.dispatch({selection: {anchor:end ? view.state.doc.length : 0}, scrollIntoView:true});
+    view.dispatch({ selection: { anchor: end ? view.state.doc.length : 0 }, scrollIntoView: true });
     view.focus();
   }
 

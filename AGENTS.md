@@ -24,13 +24,13 @@ docs/                方案、计划、证据与操作指南
 在 Eddie 根目录执行。环境与输出见[开发指南](docs/guides/development.md)。
 
 ```sh
-make setup         # 按锁文件安装并启用提交钩子
+make setup         # 安装模板和实验的锁定依赖，启用提交钩子
 make dev           # 监听 TypeScript 测试，Ctrl+C 停止
-make check         # 类型、依赖边界、测试、Rust 格式与 Clippy、文档
-make test          # 仅运行两端测试
+make check         # 类型、依赖边界、Biome、Rust 格式与 Clippy、测试和文档
+make test          # 本地测试，含 PTY、存储中断、生成契约与静态渲染
 make build         # 浏览器模块与 Rust 开发库
 bun benchmarks/fixtures/run.ts check  # 全量生成并复核固定样本
-bun benchmarks/desktop/build.ts       # 先安装该目录的锁定依赖，见开发指南
+make probe-assets                    # 构建验证窗口和树对比资源，不启动窗口
 bun tests/live/run.ts claude          # 仅手动在合成项目中试用
 bun tests/live/run.ts codex           # 独立 S7，在新窗口手动启动
 bun test packages/eddie/test/index.test.ts

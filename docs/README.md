@@ -42,4 +42,4 @@
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |
 | [阶段 1 官方 CLI 接入核查](research/runtime-probes.md) | T102 已核查，T106 和 T107 部分验证 | 第三方终端、登录与订阅、主动插入和 Claude 编辑器联动的证据边界 |
-| [模板验收](research/template-evidence.md) | 已记录 | 可复核的本地检查和未验证部分 |
+| [模板验收与 T109 混合检查](research/template-evidence.md) | 本地通过 | 干净副本、无私有令牌检查和远端 CI 缺口 |

@@ -14,20 +14,49 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: "1.98.1"
+      BUN_INSTALL_CACHE_DIR: ${{ github.workspace }}/.cache/bun
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: "3.13.7"
+      - uses: actions/setup-node@v6.0.0
+        with:
+          node-version: "22.23.2"
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2.0.2
         with:
           bun-version-file: .bun-version
+      - name: Install Rust tools
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
+      - uses: actions/cache@v5.0.1
+        with:
+          path: |
+            .cache/bun
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: ${{ runner.os }}-${{ runner.arch }}-deps-${{ hashFiles('.bun-version', '**/Cargo.lock', '**/bun.lock') }}
       - run: make setup
       - run: make check
+        env:
+          CARGO_NET_OFFLINE: "true"
+      - run: make build
+        env:
+          CARGO_NET_OFFLINE: "true"
 
   pr-title:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
       - env:
           TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$TITLE" | .githooks/commit-msg -
