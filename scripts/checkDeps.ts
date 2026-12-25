@@ -25,6 +25,8 @@ async function check(directory: string, imports: readonly string[] = []) {
 // The template stays dependency-free. The S7 trial reuses only the terminal UI.
 await check("packages/eddie/src");
 await check("apps/desktop/src", [
+  "contracts/commands/index.js",
+  "contracts/workspace/index.js",
   "@codemirror/commands",
   "@codemirror/state",
   "@codemirror/view",

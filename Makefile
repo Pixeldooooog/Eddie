@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup dev check check-types check-rust probe-assets test build clean trial
+.PHONY: desktop desktop-assets help setup dev check check-types check-rust probe-assets test build clean trial
 
 BUN_ROOTS := . benchmarks/desktop benchmarks/ui tests/live
 RUST_ROOTS := . benchmarks/desktop benchmarks/foundation tests/live
@@ -13,6 +13,12 @@ setup: ## Install locked public dependencies and enable git hooks
 	git config core.hooksPath .githooks
 	@set -e; for dir in $(BUN_ROOTS); do (cd "$$dir" && bun install --frozen-lockfile --ignore-scripts); done
 	@set -e; for dir in $(RUST_ROOTS); do cargo fetch --locked --manifest-path "$$dir/Cargo.toml" --target "$$(rustc -vV | sed -n 's/^host: //p')"; done
+
+desktop-assets: ## Bundle the offline editor interface
+	bun apps/desktop/build.ts
+
+desktop: desktop-assets ## Open Eddie on macOS
+	cargo run --locked -p eddie-desktop
 
 dev: ## Watch TypeScript tests while developing the template
 	bun run dev
@@ -28,7 +34,7 @@ check-types: ## Check browser, Bun and experiment types and package boundaries
 	done
 	node_modules/.bin/tsc -p tsconfig.probes.json
 
-probe-assets: ## Build local WebView and browser probes without opening windows
+probe-assets: desktop-assets ## Build local WebView and browser probes without opening windows
 	bun benchmarks/desktop/build.ts
 	bun benchmarks/ui/build.ts
 	bun tests/live/build.ts
@@ -45,15 +51,16 @@ check: check-types check-rust test ## Validate code, experiments and docs. No ac
 
 test: probe-assets ## Run local tests including real temporary files, PTYs and interrupted writes
 	bun test
+	cargo run --locked -p eddie-desktop -- --check-assets
 	@set -e; for dir in $(RUST_ROOTS); do cargo test --workspace --locked --manifest-path "$$dir/Cargo.toml"; done
 	bun benchmarks/foundation/contract.ts
 	bun tests/live/run.ts --check-trial
 	NODE_ENV=production bun benchmarks/ui/staticRender.ts
 
-build: ## Build the browser module and the Rust development library
+build: desktop-assets ## Build the browser module and the Rust development library
 	bun run build
 	cargo build --workspace --locked
 
 clean: ## Remove build outputs and project caches
 	cargo clean
-	rm -rf dist packages/*/dist node_modules/.cache benchmarks/desktop/dist benchmarks/ui/dist tests/live/dist
+	rm -rf apps/desktop/dist dist packages/*/dist node_modules/.cache benchmarks/desktop/dist benchmarks/ui/dist tests/live/dist

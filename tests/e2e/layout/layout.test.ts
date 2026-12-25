@@ -7,7 +7,7 @@ import {
   resize,
   restore,
   toggle,
-} from "../../apps/desktop/src/shell/layout.js";
+} from "../../../apps/desktop/src/shell/layout.js";
 
 test("R26 F6 cycles visible regions, closing restores previous target", () => {
   let layout = initial();

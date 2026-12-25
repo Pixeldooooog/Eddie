@@ -1,0 +1,7 @@
+{
+  "identifier": "editor",
+  "description": "Only bundled Eddie windows may submit typed editor requests",
+  "local": true,
+  "windows": ["main", "editor-*"],
+  "permissions": ["allow-request"]
+}

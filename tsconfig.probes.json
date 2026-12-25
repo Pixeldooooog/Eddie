@@ -3,7 +3,8 @@
   "compilerOptions": { "noEmit": true, "lib": ["ES2023", "DOM", "DOM.Iterable"] },
   "include": [
     "contracts/**/*.ts",
-    "E2E/**/*.ts",
+    "tests/e2e/**/*.ts",
+    "apps/desktop/build.ts",
     "apps/desktop/test/**/*.ts",
     "benchmarks/desktop/build.ts",
     "benchmarks/desktop/test/*.ts",

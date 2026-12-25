@@ -4,7 +4,7 @@
 
 ## 项目概览
 
-Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`，处于发布前设计阶段。现有工程包含 TypeScript 和 Rust 模板及阶段 1 验证原型。目标体验、技术提议和验收均在 [文档索引](docs/README.md) 标出状态。
+Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`，处于发布前开发阶段。产品桌面入口、TypeScript 和 Rust 模板及阶段 1 验证原型彼此分开。目标体验、技术提议和验收均在 [文档索引](docs/README.md) 标出状态。
 
 ## 目录结构
 
@@ -12,7 +12,9 @@ Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`�
 packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为消费测试
 contracts/           工作区与命令的 Rust 和 TypeScript 契约与共享样本
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
-apps/desktop/        阶段 1 合成项目只读试用，复用 tests/live 的窗口和终端
+apps/desktop/        产品 WebView 与独立的合成项目只读试用
+src-tauri/           macOS 窗口、IPC 来源检查与路由
+tests/e2e/           交互流程、状态检查与桌面走查脚本
 benchmarks/          阶段 1 合成场景、语料生成、桌面、虚拟树与契约存储实验，生成物放在仓库外
 tests/live/          独立终端验证，只用 S7 与本机官方 CLI
 scripts/             依赖边界和文档检查
@@ -26,11 +28,12 @@ docs/                方案、计划、证据与操作指南
 
 ```sh
 make setup         # 安装模板和实验的锁定依赖，启用提交钩子
+make desktop       # 启动本地 Eddie 产品窗口
 make trial         # 合成目录试用，默认 Claude，另可传 PROVIDER=codex
 make dev           # 监听 TypeScript 测试，Ctrl+C 停止
 make check         # 类型、依赖边界、Biome、Rust 格式与 Clippy、测试和文档
 make test          # 本地测试，含 PTY、存储中断、生成契约与静态渲染
-make build         # 浏览器模块与 Rust 开发库
+make build         # 浏览器模块、Rust 开发库与桌面程序
 bun benchmarks/fixtures/run.ts check  # 全量生成并复核固定样本
 make probe-assets                    # 构建验证窗口和树对比资源，不启动窗口
 bun tests/live/run.ts claude          # 仅手动在合成项目中试用

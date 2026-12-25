@@ -2,7 +2,7 @@
 
 状态：生效　　最后更新：2026-12-25
 
-可在 macOS 上运行工程模板和阶段 1 验证原型。常规检查不启动桌面窗口或官方 CLI，不需要登录。
+在 macOS 上执行 `make desktop` 启动本地产品窗口，`make desktop-assets` 仅打包 `apps/desktop/src/main.ts` 和静态资源。`make build` 同时构建 `target/debug/eddie-desktop`、模板包与 Rust 库。`cargo run --locked -p eddie-desktop -- --check-assets` 验证内嵌资源。单独用 Cargo 前先构建桌面资源。常规检查不启动桌面窗口或官方 CLI，不需要登录。
 
 ## 准备环境
 

@@ -5,7 +5,7 @@
 
 ## 项目状态
 
-Eddie 处于设计阶段。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。[macOS 测量原型](docs/research/desktop-probes.md)仅操作合成样本，[终端原型](docs/research/runtime-probes.md)可按需启动本机 CLI，`make trial` 可启动[合成项目只读试用](docs/research/desktop-trial.md)。尚无产品安装包。验证模板不需要 AI 账号或 Otto 私有包。
+Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。[macOS 测量原型](docs/research/desktop-probes.md)仅操作合成样本，[终端原型](docs/research/runtime-probes.md)可按需启动本机 CLI，`make trial` 可启动[合成项目只读试用](docs/research/desktop-trial.md)。尚无产品安装包。验证模板不需要 AI 账号或 Otto 私有包。
 
 ## 文档
 
@@ -23,7 +23,7 @@ make check
 make build
 ```
 
-`make dev` 会监听 TypeScript 测试。 `make build` 构建浏览器模块和 Rust 库。协作流程见 [AGENTS.md](AGENTS.md)，用户可见变化见[变更记录](CHANGELOG.md)。
+`make dev` 会监听 TypeScript 测试。 `make build` 构建浏览器模块、Rust 库和桌面程序。协作流程见 [AGENTS.md](AGENTS.md)，用户可见变化见[变更记录](CHANGELOG.md)。
 
 ## 许可证
 

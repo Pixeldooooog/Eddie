@@ -1,0 +1,65 @@
+mod router;
+use eddie_core::commands::Fault;
+use tauri::{plugin::Builder, Url};
+
+fn allowed(label: &str, url: &Url) -> bool {
+    (label == "main"
+        || label
+            .strip_prefix("editor-")
+            .is_some_and(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())))
+        && matches!(
+            url.as_str(),
+            "tauri://localhost/" | "tauri://localhost/index.html"
+        )
+}
+fn main() {
+    let context = tauri::generate_context!();
+    if std::env::args().nth(1).as_deref() == Some("--check-assets") {
+        for name in ["index.html", "main.js", "icon.png"] {
+            assert!(context
+                .assets()
+                .get(&name.into())
+                .is_some_and(|data| !data.is_empty()));
+        }
+        println!("Embedded Eddie assets verified without opening a window.");
+        return;
+    }
+    tauri::Builder::default()
+        .plugin(
+            Builder::<tauri::Wry>::new("local")
+                .on_navigation(|view, url| allowed(view.label(), url))
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![router::request])
+        .run(context)
+        .expect("Unable to open Eddie");
+}
+
+fn caller(window: &tauri::WebviewWindow) -> Result<&str, Fault> {
+    if window.url().is_ok_and(|url| allowed(window.label(), &url)) {
+        Ok(window.label())
+    } else {
+        Err(Fault::Forbidden)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ws7_reject_remote_content_and_arbitrary_windows() {
+        let local = Url::parse("tauri://localhost/").unwrap();
+        assert!(allowed("main", &local));
+        assert!(allowed("editor-2", &local));
+        assert!(!allowed("editor-extra", &local));
+        for address in [
+            "https://localhost/",
+            "tauri://localhost.evil/",
+            "tauri://localhost/trial.html",
+            "tauri://localhost/?input=x",
+            "file:///tmp/example",
+        ] {
+            assert!(!allowed("main", &Url::parse(address).unwrap()));
+        }
+    }
+}

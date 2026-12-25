@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Offline macOS application with a separate, local-only desktop entry point.
 - Read-only S7 trial with a project tree, explicit selection insertion, terminal path navigation and disk comparisons.
 
 - Interactive terminal probe for the locally installed Claude Code and Codex CLIs in a synthetic project.

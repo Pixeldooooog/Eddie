@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 
 
 def exercise(page):
-    page.goto("file://" + str(Path(__file__).resolve().parents[2] / "apps/desktop/dist/layout.html"))
+    page.goto("file://" + str(Path(__file__).resolve().parents[3] / "apps/desktop/dist/layout.html"))
     def focused(region):
         expect(page.locator(f'[data-region="{region}"]:focus-within')).to_have_count(1)
     page.keyboard.press("Meta+1")
