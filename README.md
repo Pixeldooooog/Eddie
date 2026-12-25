@@ -19,6 +19,8 @@ Open **改动** in the sidebar to compare the current project with a session or 
 
 Open **Git** in the sidebar for local branches, history and line attribution. Stage or unstage selected blocks and review the staged diff before committing. See [Git limits](docs/specs/workspace.md) for hooks and signing.
 
+Press Control plus backtick or use a folder’s context menu to open an independent zsh shell. Command-click a source location to open it in the editor.
+
 ## Documentation
 
 - [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)

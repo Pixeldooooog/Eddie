@@ -19,6 +19,8 @@ Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可�
 
 在左侧“Git”查看本地分支、提交历史与当前行作者。按块暂存或取消，核对实际暂存差异后提交。签名和钩子限制见[工作区规格](docs/specs/workspace.md)。
 
+按 ⌃ 加反引号打开底部终端，也可右键目录新建独立 zsh。用 ⌘ 点击输出中的文件位置回到源代码。
+
 ## 文档
 
 - [详细开发计划](docs/plans/editor.md) · [文档索引](docs/README.md)

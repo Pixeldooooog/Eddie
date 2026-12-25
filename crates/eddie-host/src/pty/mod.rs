@@ -1,4 +1,5 @@
 mod paste;
+pub mod shell;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};

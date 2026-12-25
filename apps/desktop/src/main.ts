@@ -22,6 +22,7 @@ import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
 import { Sections } from "./shell/sections.js";
 import { agentLinks } from "./terminal/links.js";
+import { Shells } from "./terminal/shells.js";
 import { Project } from "./workspace.js";
 
 document.addEventListener("click", (e) => {
@@ -47,6 +48,7 @@ async function start() {
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);
   agentLinks(agents);
+  new Shells(editor, actions, bottom);
   const intelligence = new Intelligence(editor, bottom);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);

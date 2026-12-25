@@ -218,8 +218,17 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             };
             output(host.panels.launch(s, label, config, picked.as_deref())?)
         }
-        Request::Locate(q) => {
+        Request::Locate(mut q) => {
             let g = s.grant(label, &q.panel.ticket, Access::Browse)?;
+            if q.panel.provider == eddie_core::panels::Provider::Shell && !q.path.starts_with('/') {
+                let exec = s.grant(label, &q.panel.ticket, Access::Execute)?;
+                match host.panels.info(&exec, &q.panel) {
+                    Ok(info) => q.panel.cwd = info.cwd.ok_or(Fault::InvalidPath)?,
+                    // Exited shells allow the user to inspect the last visible output.
+                    Err(Fault::Stale) => (),
+                    Err(e) => return Err(e),
+                }
+            }
             output(panels::locate::resolve(&g, &q)?)
         }
         Request::ReadExternal(q) => {
@@ -274,6 +283,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             }
             outcome
         }
+        Request::Shell(config) => output(host.panels.shell(s, label, config)?),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

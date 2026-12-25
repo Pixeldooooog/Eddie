@@ -38,6 +38,9 @@ pub enum Action {
     Insert {
         request: Box<eddie_core::panels::Insert>,
     },
+    Info {
+        panel: Panel,
+    },
     Pull {
         panel: Panel,
     },
@@ -122,7 +125,7 @@ impl Panels {
         self.find(panel)?;
         Ok(())
     }
-    fn with<T>(
+    pub(crate) fn with<T>(
         &self,
         g: &Grant,
         panel: &Panel,
@@ -177,7 +180,8 @@ impl Panels {
     pub fn run(&self, s: &Sessions, label: &str, action: Action) -> Result<Value> {
         let panel = match &action {
             Action::Insert { request } => &request.panel,
-            Action::Pull { panel }
+            Action::Info { panel }
+            | Action::Pull { panel }
             | Action::Resize { panel, .. }
             | Action::Input { panel, .. }
             | Action::Stop { panel } => panel,
@@ -192,6 +196,9 @@ impl Panels {
         let grant = s.grant(label, &panel.ticket, Access::Execute)?;
         match action {
             Action::Insert { request } => self.insert(&grant, &request)?,
+            Action::Info { panel } => {
+                return serde_json::to_value(self.info(&grant, &panel)?).map_err(|_| Fault::Invalid)
+            }
             Action::Pull { panel } => {
                 return serde_json::to_value(self.pull(&grant, &panel)?).map_err(|_| Fault::Invalid)
             }

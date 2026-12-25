@@ -15,6 +15,7 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Shell(eddie_core::panels::Launch),
     GitEdit(eddie_host::git::Edit),
     Lsp(eddie_host::lsp::Request),
     Symbols {

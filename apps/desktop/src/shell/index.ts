@@ -101,6 +101,7 @@ export class Shell {
             "⌘B",
             "⌥⌘B",
             "⌘J",
+            "⌃`",
             "⌘O",
             "⇧⌘O",
             "⇧⌘N",

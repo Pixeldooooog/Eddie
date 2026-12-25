@@ -19,3 +19,33 @@
     box-shadow: inset 2px 0 #76c99d;
   }
 }
+@layer components {
+  .shell-blank {
+    height: 100%;
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+  }
+  .shell-tabs {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .shell-tabs button {
+    flex: none;
+    max-width: 200px;
+  }
+  .shell-tabs button[aria-pressed="true"] {
+    background: var(--tint);
+    color: var(--brand);
+  }
+  .shell-footer {
+    height: 22px;
+    padding: 0 10px;
+    font: 11px var(--mono);
+    border-top: var(--border);
+  }
+}
