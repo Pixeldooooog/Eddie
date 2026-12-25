@@ -2,7 +2,7 @@ use eddie_core::{
     commands::{Fault, Result},
     workspace::Ticket,
 };
-use eddie_host::lifecycle::Sessions;
+use eddie_host::{lifecycle::Sessions, settings};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::{
@@ -13,12 +13,14 @@ use tauri::{Manager, WebviewWindow};
 
 pub struct Host {
     pub sessions: Sessions,
+    settings: settings::Service,
     pending: AtomicUsize,
 }
 impl Host {
-    pub fn new(data: std::path::PathBuf) -> Self {
+    pub fn new(data: std::path::PathBuf, home: std::path::PathBuf) -> Self {
         Self {
             sessions: Sessions::new(data),
+            settings: settings::Service::desktop(home),
             pending: AtomicUsize::new(0),
         }
     }
@@ -32,11 +34,26 @@ impl Host {
 )]
 pub enum Request {
     Workspace,
-    Choose { generation: u32, append: bool },
-    Close { generation: u32 },
+    Settings {
+        context: settings::Context,
+        request: settings::Request,
+    },
+    Choose {
+        generation: u32,
+        append: bool,
+    },
+    Close {
+        generation: u32,
+    },
     Recent,
-    Reopen { generation: u32, id: String },
-    Trust { ticket: Ticket, enabled: bool },
+    Reopen {
+        generation: u32,
+        id: String,
+    },
+    Trust {
+        ticket: Ticket,
+        enabled: bool,
+    },
 }
 pub fn output<T: Serialize>(data: T) -> Result<Value> {
     serde_json::to_value(data).map_err(|_| Fault::Invalid)
@@ -45,6 +62,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
     let label = super::caller(&window)?;
     let s = &host.sessions;
     match body {
+        Request::Settings { context, request } => host.settings.run(s, label, context, request),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),
         Request::Choose { generation, append } => {

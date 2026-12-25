@@ -2,6 +2,7 @@
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub mod catalog;
 #[path = "../../../contracts/commands/mod.rs"]
 pub mod commands;
 pub mod trust;

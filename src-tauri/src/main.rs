@@ -35,7 +35,7 @@ fn main() {
         )
         .setup(|app| {
             let data = app.path().app_local_data_dir()?.join("private");
-            app.manage(Arc::new(router::Host::new(data)));
+            app.manage(Arc::new(router::Host::new(data, app.path().home_dir()?)));
             Ok(())
         })
         .on_window_event(|window, event| {
