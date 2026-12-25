@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 
 process.chdir(import.meta.dirname);
@@ -14,6 +14,14 @@ const result = await Bun.build({
 });
 if (!result.success) throw new AggregateError(result.logs, "Desktop build failed");
 copyFileSync("index.html", "dist/index.html");
+writeFileSync(
+  "dist/editor.css",
+  readdirSync("styles")
+    .filter((x) => x.endsWith(".css"))
+    .sort((a, b) => Number(b === "shell.css") - Number(a === "shell.css") || a.localeCompare(b))
+    .map((x) => readFileSync(`styles/${x}`, "utf8"))
+    .join("\n"),
+);
 
 // A local RGBA application mark, also used by the internal installation bundle.
 function word(value: number) {

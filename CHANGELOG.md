@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Resizable panels, keyboard focus navigation, shortcut conflict detection and light or dark themes.
 - File and multi-root grants, session-only trust, recent workspaces and cancellation on switch.
 - Offline macOS application with a separate, local-only desktop entry point.
 - Read-only S7 trial with a project tree, explicit selection insertion, terminal path navigation and disk comparisons.

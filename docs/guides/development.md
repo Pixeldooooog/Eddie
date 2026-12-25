@@ -23,6 +23,8 @@ make build
 
 工作区测试 `cargo test --locked -p eddie-host --test workspace` 只使用临时目录。宿主使用 AppKit 系统文件选择器，测试不需要访问个人项目。
 
+布局的本地状态测试为 `bun test tests/e2e/layout`。在已安装 Playwright 和浏览器的图形环境运行 `make desktop-assets`、`bun tests/e2e/layout/build.ts`、`python3 tests/e2e/layout/keyboard.py`，使用相同的布局模块和静态页面检查键盘。此脚本不调用 Tauri，也不能确认系统输入法表现。
+
 ## 测量准备
 
 在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。自动检查不产生性能或输入体验结论。T105 的独立依赖、构建顺序与 macOS 走查见[桌面实验](../research/desktop-probes.md#复现)。

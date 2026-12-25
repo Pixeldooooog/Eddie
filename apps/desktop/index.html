@@ -1,10 +1,51 @@
 <!doctype html>
 <html lang="zh-CN">
- <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Eddie</title>
+  <link rel="stylesheet" href="editor.css" />
   <script type="module" src="main.js"></script>
- </head>
- <body><div id="app" role="status">正在打开 Eddie…</div></body>
+</head>
+<body>
+ <div id="app">
+  <header class="titlebar">
+   <div class="hstack" id="menus"><img class="brand" src="icon.png" width="28" height="28" alt="Eddie"/></div>
+   <div id="launcher"></div>
+   <div class="hstack" id="layout-tools"></div>
+  </header>
+  <div id="surface">
+   <aside class="region" id="explorer" data-region="left" aria-label="项目" tabindex="-1">
+    <div class="bar" id="sidebar-tabs"></div>
+    <div id="sidebar-content" class="fill"></div>
+   </aside>
+   <main class="region" id="reader" data-region="editor" aria-label="编辑器" tabindex="-1">
+    <div id="tabs"></div>
+    <div id="breadcrumbs"></div>
+    <div id="pages" class="fill">
+     <div id="welcome"><div class="welcome-inner">
+      <img src="icon.png" width="66" height="66" alt="" />
+      <h1>Eddie</h1>
+      <div id="start-actions"></div>
+      <div id="recents"></div>
+     </div></div>
+    </div>
+   </main>
+   <aside class="region" id="assistant" data-region="assistant" aria-label="编程助手" tabindex="-1">
+    <div class="bar" id="assistant-tabs"><strong>编程助手</strong></div>
+    <div id="panels" class="fill"></div>
+   </aside>
+   <section class="region" id="bottom" data-region="bottom" aria-label="工具" tabindex="-1" hidden>
+    <div class="bar" id="tool-tabs"></div>
+    <div id="tool-content" class="fill"></div>
+   </section>
+  </div>
+  <footer id="status">
+   <div class="hstack" id="project-info"></div>
+   <span role="status" aria-live="polite" id="notice"></span>
+   <div class="hstack" id="document-info"></div>
+   <div class="hstack" id="system-info"></div>
+  </footer>
+ </div>
+</body>
 </html>

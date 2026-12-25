@@ -1,15 +1,16 @@
-import { describe } from "../../../contracts/commands/index.js";
 import { element } from "./dom.js";
 import { current } from "./ipc.js";
+import { report } from "./shell/controls.js";
+import { Shell } from "./shell/index.js";
 
-const app = element("app");
 document.addEventListener("click", (e) => {
   if (e.target instanceof Element && e.target.closest("a")) e.preventDefault();
 });
+const shell = new Shell();
 current()
-  .then((w) => {
-    app.textContent = w.roots.length ? "Eddie" : "Eddie · 打开文件或目录";
+  .then((workspace) => {
+    document.title = workspace.roots[0]?.name ?? "Eddie";
+    shell.focus("editor");
   })
-  .catch((err) => {
-    app.textContent = describe(err);
-  });
+  .catch(report);
+element("notice").textContent = "Eddie";

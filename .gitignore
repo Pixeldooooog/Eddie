@@ -10,6 +10,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.tsbuildinfo
+tests/e2e/layout/layout.html
 
 # Local data, logs and caches
 .eddie/
