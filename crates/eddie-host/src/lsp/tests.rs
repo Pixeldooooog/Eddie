@@ -158,3 +158,51 @@ fn ls6_busy_backpressure_and_cancelling_an_inflight_request() {
         assert_eq!(job.join().unwrap(), Err(Fault::Cancelled));
     });
 }
+
+#[test]
+fn ls4_navigation_filters_cross_root_links_commands_and_stale_edits() {
+    use Capability::*;
+    let (_t, s, ticket, _) = workspace();
+    let g = trusted(&s, &ticket);
+    let svc = Service::default();
+    let l = svc.start(&g, "gopls", &[], &mut fixture("delta")).unwrap();
+    svc.with(&g, &l, |c| {
+        c.sync(document(&g, "🍎项()", 42), false)?;
+        let q = |capability, outgoing| navigation::Query {
+            capability,
+            path: "test.go".into(),
+            version: 42,
+            position: eddie_core::documents::Position { line: 0, utf16: 2 },
+            outgoing,
+        };
+        for capability in [Definition, TypeDefinition, References, Implementation] {
+            let r = c.navigate(q(capability, false))?;
+            assert_eq!(r["locations"][0]["target"]["start"]["utf16"], 2);
+            assert_eq!(r["locations"][0]["target"]["end"]["utf16"], 3);
+            assert_eq!(r["locations"][0]["version"], 42);
+            assert_eq!(r["skipped"], 1);
+        }
+        assert_eq!(
+            c.navigate(q(DocumentSymbol, false))?["locations"][1]["target"]["label"],
+            "内"
+        );
+        assert_eq!(
+            c.navigate(q(Hover, false))?["hover"],
+            "<b>literal</b>\n\n第二段"
+        );
+        let r = c.navigate(q(Completion, false))?;
+        assert_eq!(r["choices"].as_array().unwrap().len(), 1);
+        assert_eq!(r["choices"][0]["text"], "可用");
+        for (outgoing, label) in [(true, "to"), (false, "from")] {
+            assert_eq!(
+                c.navigate(q(CallHierarchy, outgoing))?["locations"][0]["target"]["label"],
+                label
+            )
+        }
+        let mut old = q(Definition, false);
+        old.version = 41;
+        assert_eq!(c.navigate(old), Err(Fault::Stale));
+        Ok(())
+    })
+    .unwrap();
+}

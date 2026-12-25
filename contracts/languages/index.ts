@@ -118,3 +118,79 @@ export function diagnostic(v: unknown): v is Diagnostic {
     string(v.message)
   );
 }
+
+export interface Location {
+  target: Anchor;
+  version: number | null;
+  stamp: string;
+}
+export interface Suggestion {
+  label: string;
+  detail: string;
+  text: string;
+  span: { start: Position; end: Position } | null;
+}
+export interface Answer {
+  version: number;
+  generation: number;
+  locations: Location[];
+  choices: Suggestion[];
+  hover: string;
+  skipped: number;
+}
+export interface Diagnostics {
+  version: number;
+  generation: number;
+  items: Diagnostic[] | null;
+  unversioned: boolean;
+  pull: boolean;
+}
+export function answer(v: unknown): v is Answer {
+  return (
+    object(v) &&
+    number(v.version) &&
+    number(v.generation) &&
+    string(v.hover) &&
+    number(v.skipped) &&
+    Array.isArray(v.locations) &&
+    v.locations.length <= 512 &&
+    v.locations.every(
+      (x: unknown) =>
+        object(x) &&
+        anchor(x.target) &&
+        string(x.stamp) &&
+        (x.version === null || number(x.version)),
+    ) &&
+    Array.isArray(v.choices) &&
+    v.choices.length <= 160 &&
+    v.choices.every(
+      (x: unknown) =>
+        object(x) &&
+        string(x.label) &&
+        string(x.detail) &&
+        string(x.text) &&
+        x.text.length > 0 &&
+        x.text.length <= 2048 &&
+        !Array.from(x.text).some((ch) => (ch.codePointAt(0) ?? 0) < 32) &&
+        (x.span === null ||
+          (object(x.span) &&
+            position(x.span.start) &&
+            position(x.span.end) &&
+            x.span.start.line === x.span.end.line &&
+            x.span.start.utf16 <= x.span.end.utf16)),
+    )
+  );
+}
+export function diagnostics(v: unknown): v is Diagnostics {
+  return (
+    object(v) &&
+    number(v.version) &&
+    number(v.generation) &&
+    typeof v.unversioned === "boolean" &&
+    typeof v.pull === "boolean" &&
+    (v.items === null ||
+      (Array.isArray(v.items) &&
+        v.items.length <= 128 &&
+        v.items.every((item: unknown) => diagnostic(item) && item.documentVersion === v.version)))
+  );
+}

@@ -51,6 +51,9 @@ impl Lines {
         let content = text.get(start..end).ok_or(Fault::Invalid)?;
         Ok((start, content.trim_end_matches(['\n', '\r'])))
     }
+    pub fn content<'a>(&self, text: &'a str, line: u32) -> Result<&'a str> {
+        self.row(text, line as usize).map(|(_, row)| row)
+    }
     pub fn offset(&self, text: &str, pos: Point, encoding: Encoding) -> Result<usize> {
         let (start, row) = self.row(text, pos.line as usize)?;
         let mut n = pos.character as usize;

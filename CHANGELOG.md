@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- On-demand language servers with negotiated navigation, hover, call hierarchy, plain text completion and versioned diagnostics.
+
 - Local outlines, project symbols, selection expansion and embedded stream highlighting.
 
 - Local, ad-hoc signed macOS application bundle via `make internal`.

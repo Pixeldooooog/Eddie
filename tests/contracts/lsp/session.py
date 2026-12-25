@@ -80,6 +80,31 @@ while True:
         send(id=req["id"], result=None)
     elif method == "textDocument/diagnostic":
         send(id=req["id"], result={"kind": "full", "items": []})
+    elif method in ("textDocument/definition", "textDocument/typeDefinition",
+                    "textDocument/references", "textDocument/implementation"):
+        assert params["position"] == {"line": 0, "character": 4}
+        span = {"start": {"line": 0, "character": 4}, "end": {"line": 0, "character": 7}}
+        send(id=req["id"], result=[{"targetUri": uri, "targetSelectionRange": span},
+                                    {"uri": "file:///outside", "range": span}])
+    elif method == "textDocument/documentSymbol":
+        span = {"start": {"line": 0, "character": 4}, "end": {"line": 0, "character": 7}}
+        send(id=req["id"], result=[{"name": "outer", "selectionRange": span,
+                                   "children": [{"name": "内", "range": span}]}])
+    elif method == "textDocument/hover":
+        send(id=req["id"], result={"contents": [{"value": "<b>literal</b>"}, "第二段"]})
+    elif method == "textDocument/completion":
+        start = {"line": 0, "character": 4}
+        edit = {"range": {"start": start, "end": start}, "newText": "可用"}
+        send(id=req["id"], result={"items": [
+            {"label": "可用", "textEdit": edit}, {"label": "danger", "command": {"command": "skip"}},
+            {"label": "snippet", "insertTextFormat": 2}, {"label": "extra", "additionalTextEdits": [edit]},
+            {"label": "bad", "insertText": "a\nb"}]})
+    elif method == "textDocument/prepareCallHierarchy":
+        send(id=req["id"], result=[{"uri": uri, "name": "method"}])
+    elif method.startswith("callHierarchy/"):
+        s = {"line": 0, "character": 4}
+        send(id=req["id"], result=[{key: {"uri": params["item"]["uri"], "name": key,
+                                   "range": {"start": s, "end": s}} for key in ("to", "from")}])
     elif method == "shutdown":
         send(id=req["id"], result=None)
     elif method == "exit":

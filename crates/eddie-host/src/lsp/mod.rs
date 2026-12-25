@@ -1,6 +1,7 @@
 //! Language tools are local, trust-gated and requested by the user. Browsing never starts a server.
 mod client;
 mod document;
+pub mod navigation;
 mod negotiate;
 pub mod peer;
 mod service;
@@ -45,6 +46,10 @@ pub enum Action {
         lease: Lease,
         path: String,
         version: u32,
+    },
+    Navigate {
+        lease: Lease,
+        query: navigation::Query,
     },
     Diagnostics {
         lease: Lease,
@@ -107,6 +112,7 @@ impl Service {
                 c.close(&path, version)?;
                 Ok(json!(true))
             }),
+            Action::Navigate { lease, query } => self.with(g, &lease, |c| c.navigate(query)),
             Action::Diagnostics {
                 lease,
                 path,

@@ -1,0 +1,63 @@
+@layer components {
+  #breadcrumbs .language-ready {
+    color: var(--brand);
+  }
+  .problems-toolbar {
+    padding: 4px 10px;
+    gap: 12px;
+    font-size: 12px;
+    border-bottom: var(--border);
+  }
+  .problems-list {
+    flex: 1;
+    overflow: auto;
+    padding: 6px 10px;
+  }
+  .problem {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .problem > button:first-child {
+    flex: 1;
+    justify-content: flex-start;
+    color: var(--ink);
+  }
+  .problem .level {
+    flex: none;
+    width: 35px;
+    color: var(--mark);
+    font-weight: 550;
+  }
+  .problem .push {
+    max-width: 42%;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  :is(.problem, .diagnostic) {
+    --mark: var(--focus);
+  }
+  :is(.problem, .diagnostic).d1 {
+    --mark: var(--remove);
+  }
+  :is(.problem, .diagnostic).d2 {
+    --mark: var(--warn);
+  }
+  .diagnostic {
+    text-decoration: underline wavy var(--mark);
+    text-underline-offset: 3px;
+  }
+  .language-hover {
+    max-width: min(520px, 68vw);
+    max-height: 32vh;
+    overflow: auto;
+    padding: 10px 12px;
+    color: var(--ink);
+    background: var(--canvas);
+    font: 12px / 1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+  }
+}
