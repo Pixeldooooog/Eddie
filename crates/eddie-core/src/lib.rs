@@ -21,3 +21,4 @@ pub mod panels;
 
 #[path = "../../../contracts/changes/mod.rs"]
 pub mod changes;
+pub mod review;
