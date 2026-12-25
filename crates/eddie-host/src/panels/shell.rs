@@ -15,9 +15,6 @@ use serde::Serialize;
 use std::{ffi::OsStr, os::unix::ffi::OsStrExt, path::Path};
 
 impl Pty {
-    pub fn pid(&self) -> u32 {
-        self.child.id()
-    }
     fn cwd(&self) -> Option<std::path::PathBuf> {
         let mut info = std::mem::MaybeUninit::<libc::proc_vnodepathinfo>::zeroed();
         let size = std::mem::size_of_val(&info) as i32;

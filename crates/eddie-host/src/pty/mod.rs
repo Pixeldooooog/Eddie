@@ -1,5 +1,4 @@
 mod paste;
-pub mod shell;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
@@ -190,7 +189,10 @@ impl Pty {
         }
         self.status.and_then(|s| s.code())
     }
-    fn jobs(&self) -> Vec<i32> {
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+    pub(crate) fn jobs(&self) -> Vec<i32> {
         // Darwin PROC_TTY_ONLY enumerates just this controlling terminal.
         // Session ownership is rechecked for every signal, including escalation.
         let mut jobs = vec![0_i32; 4096];
@@ -201,7 +203,7 @@ impl Pty {
         jobs
     }
     fn signal(&self, what: i32, jobs: &[i32]) {
-        let leader = self.child.id() as i32;
+        let leader = self.pid() as i32;
         // The child's private session was created by setsid. The active tty job
         // can have its own group, so signal it only after checking this session.
         unsafe {

@@ -45,6 +45,7 @@
 | [改动与撤销证据](research/review-evidence.md) | 宿主与状态测试通过，桌面待验 | 复现、结果与未验项 |
 | [内部构建和日常自用记录](research/dogfood-evidence.md) | 本地包验证通过，自用未开始 | 复现、结果与未验项 |
 | [多语言阅读与语义服务证据](research/language-evidence.md) | 部分完成，真实 Go 与三种 Clang 模式有本机结果 | 复现、结果与未验项 |
+| [Git、终端与调试证据](research/tools-evidence.md) | 部分完成，实机调试未通过 | 复现、结果与未验项 |
 | [内置助手面板证据](research/panel-evidence.md) | 合成终端通过，官方输入框待验 | 复现、结果与未验项 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |

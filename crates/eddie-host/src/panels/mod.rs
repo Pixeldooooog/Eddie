@@ -2,6 +2,7 @@
 mod insert;
 pub mod launch;
 pub mod locate;
+pub mod shell;
 use crate::{
     lifecycle::{Grant, Sessions},
     lock, opaque,

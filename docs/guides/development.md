@@ -71,6 +71,10 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 
 在左侧“改动”里选择已有会话，或用“记录当前基线”开始手动比较。用 ⇧⌘F 找到待替换文本，确认结果未截断，再预览并选取要写入的块。操作记录包含已完成和中断的本地事务。验证命令与未验步骤见[改动证据](../research/review-evidence.md)。
 
+## Git、终端与调试
+
+信任专用临时目录后在左侧 Git 页选择仓库。确认预览前不更新索引。⌃ 加反引号或右键目录打开终端，⌘ 点击报错返回源文件。F9 切换断点，F5 核对本机调试适配器。执行 `cargo run --offline --locked -p eddie-host --example debug-check -- --synthetic` 只能验证临时程序的调试链路。结果和额外权限要求见[本机工具证据](../research/tools-evidence.md)。
+
 ## 语言工具
 
 在面包屑上选“语言工具”查看发现结果。⌘T 可查离线声明。确认信任并连接语义服务后，用 F12 跳到定义，⇧F12 查引用，⌥Escape 补全，⇧⌘M 看诊断。⌥⇧F 格式化、F2 重命名、⌘. 代码动作均先展示修改。按[合成目录实测步骤](../../tests/live/languages/README.md)核对已装的本机语言服务。
