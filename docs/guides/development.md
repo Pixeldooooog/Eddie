@@ -29,7 +29,7 @@ make build
 
 ## 终端原型
 
-在 `tests/live` 运行 `bun install --frozen-lockfile --ignore-scripts`，回到仓库根执行 `bun tests/live/run.ts claude`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。
+在 `tests/live` 运行 `bun install --frozen-lockfile --ignore-scripts`，回到仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。
 
 ## 检查结果
 

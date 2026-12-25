@@ -6,13 +6,16 @@ import { inspect } from "../../benchmarks/fixtures/inspect.js";
 
 const here = import.meta.dirname;
 const [provider,mode,...extra] = process.argv.slice(2);
-if (provider !== "claude" || (mode && mode !== "--public-help") || extra.length) {
-  throw new Error("Usage: bun tests/live/run.ts claude [--public-help]");
+if ((provider !== "claude" && provider !== "codex") || (mode && mode !== "--public-help") || extra.length) {
+  throw new Error("Usage: bun tests/live/run.ts claude|codex [--public-help]");
 }
 const target = resolve(process.env.CARGO_TARGET_DIR ?? join(here,"target"));
 process.env.CARGO_TARGET_DIR = target;
 const bin = Bun.which(provider);
-if (bin) process.env.EDDIE_CLAUDE_BIN = bin;
+const variable = provider==="codex" ? "EDDIE_CODEX_BIN" : "EDDIE_CLAUDE_BIN";
+if (bin) process.env[variable] = bin;
+else delete process.env[variable];
+process.env.EDDIE_PROVIDER=provider;
 const build = (cmd:string[]) => {
   const result = Bun.spawnSync(cmd,{cwd:here,env:process.env,stdin:"ignore",stdout:"inherit",stderr:"inherit"});
   if (result.exitCode !== 0) throw new Error("Build failed");

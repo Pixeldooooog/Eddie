@@ -30,6 +30,7 @@ fn main() {
     tauri::Builder::default()
         .manage(panel)
         .invoke_handler(tauri::generate_handler![
+            panel::requested,
             panel::start,
             panel::pull,
             panel::resize,

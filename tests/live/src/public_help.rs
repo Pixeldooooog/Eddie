@@ -6,11 +6,16 @@ use std::{
 };
 
 pub fn run(shop: &Path) -> Result<(), &'static str> {
-    let provider = Provider::Claude;
+    let provider = crate::launch::requested()?;
     let home = shop.parent().ok_or("sample")?.join("empty-home");
     std::fs::create_dir(&home).map_err(|_| "home")?;
-    for flag in ["--version", "--help"] {
-        let mut cmd = provider.command(shop, false)?;
+    let flags = if provider == Provider::Codex {
+        vec![("--version", false), ("--help", false), ("--help", true)]
+    } else {
+        vec![("--version", false), ("--help", false)]
+    };
+    for (flag, resume) in flags {
+        let mut cmd = provider.command(shop, resume)?;
         cmd.env_clear()
             .env("HOME", &home)
             .env("TMPDIR", &home)
@@ -34,10 +39,20 @@ pub fn run(shop: &Path) -> Result<(), &'static str> {
         }
         let help = String::from_utf8_lossy(&output);
         if flag == "--help" {
+            let expected = match provider {
+                Provider::Claude => vec!["--permission-mode", "manual"],
+                Provider::Codex => {
+                    vec!["--sandbox", "read-only", "--ask-for-approval", "on-request"]
+                }
+            };
+            if expected.iter().any(|option| !help.contains(option))
+                || (resume && !help.contains("--last"))
+            {
+                return Err("unsupported CLI options");
+            }
             println!(
-                "{} PTY help: manual={}, --ide={}",
+                "{} PTY help: resume={resume}, options present, --ide={}",
                 provider.name(),
-                help.contains("manual"),
                 help.contains("--ide")
             );
         } else {

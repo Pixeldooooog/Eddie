@@ -5,12 +5,22 @@ use std::process::Command;
 #[serde(rename_all = "lowercase")]
 pub enum Provider {
     Claude,
+    Codex,
+}
+
+pub fn requested() -> Result<Provider, &'static str> {
+    match std::env::var("EDDIE_PROVIDER").as_deref() {
+        Ok("claude") => Ok(Provider::Claude),
+        Ok("codex") => Ok(Provider::Codex),
+        _ => Err("cli.unknown"),
+    }
 }
 
 impl Provider {
     pub fn name(self) -> &'static str {
         match self {
             Self::Claude => "claude",
+            Self::Codex => "codex",
         }
     }
 
@@ -21,6 +31,15 @@ impl Provider {
                 if resume {
                     args.push("--continue");
                 }
+                args
+            }
+            Self::Codex => {
+                let mut args = if resume {
+                    vec!["resume", "--last"]
+                } else {
+                    vec![]
+                };
+                args.extend(["--sandbox", "read-only", "--ask-for-approval", "on-request"]);
                 args
             }
         }
@@ -62,6 +81,10 @@ pub fn sample() -> Result<PathBuf, &'static str> {
     }
     Ok(root)
 }
+
+#[cfg(test)]
+#[path = "../codex/launch.rs"]
+mod codex_tests;
 
 #[cfg(test)]
 mod tests {

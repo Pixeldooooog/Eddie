@@ -217,7 +217,7 @@ type Change = {
 - [x] T103 [P] （2026-12-25）生成可重建语料，断言数量、尺寸、目录深度、符号链接与预埋检索结果（[合成语料复核](../research/fixture-evidence.md)，未启动助手或语言服务）— T101
 - [ ] T105 （2026-12-25 [部分实测](../research/desktop-probes.md)，余项暂缓）用相同项目测试 Tauri 系统 WebView、CodeMirror 6 的启动、IME、长行、分屏和资源，同机记录 VS Code 与 Zed 的等价操作作对照（`benchmarks/desktop/`）— T103
 - [ ] T106 （2026-12-25 [原型与实进程](../research/runtime-probes.md#t106-终端原型)，交互未验）在内置终端原型中运行真实 `claude`，验证上表终端项、引用插入、权限模式参数和 `--ide` 联动（`tests/live/claude/`）— T102
-- [ ] T107 在同一原型中运行真实 `codex`，验证终端项、引用插入、审批与沙箱参数，核实是否存在编辑器联动入口（`tests/live/codex/`）— T102
+- [ ] T107 （2026-12-25 [原型与实进程](../research/runtime-probes.md#t107-codex-终端)，交互未验）在同一原型中运行真实 `codex`，验证终端项、引用插入、审批与沙箱参数，核实是否存在编辑器联动入口（`tests/live/codex/`）— T102
 - [ ] T111 用同一棵虚拟目录树比较 Solid 与 React 的渲染、生态和维护成本（`benchmarks/ui/`）— T103
 - [ ] T112 验证 Rust 与 TypeScript 共用契约的生成方式，以及恢复记录的存储选择（`docs/research/foundation-probes.md`）— R24、R27
 - [ ] T113 写明未保存内容的归属、宿主恢复副本的同步时机，以及多窗口打开同一文件的规则（`docs/decisions/0003-document-ownership.md`）— R3、R4、R24
@@ -406,16 +406,18 @@ type Change = {
 
 - 2026-12-25 14:00 T106 在 `faf1600` 后实现[独立终端](../research/runtime-probes.md#t106-终端原型)，新增 @xterm/xterm 6.0.0（终端渲染）与 @xterm/addon-fit 0.11.0（尺寸适配），均为 MIT。沿用 T105 的 Tauri、libc、Serde 版本及许可证用于窗口、PTY 与输入校验。真实 CLI 仅运行公开命令，夹具、真实 PTY 和命令均通过。交互授权、人工手感和官方输入框未验，未做 `--ide` 连接，留到用户试用按项记录。
 
+- 2026-12-25 14:02 T107 在 `bdae93c` 后接入[Codex 终端](../research/runtime-probes.md#t107-codex-终端)。同一原型在新 S7 上真实运行 0.174.0 的版本、主帮助和 resume 帮助。只读与按需审批参数存在，逐次写入审批未证实。没有模型调用，未自动提交，交互待用户试用。无新增依赖。
+
 ### 交接记录
 
 | 项目 | 位置或操作 |
 |---|---|
-| 接手角色 | 阶段 1 开发者，T107 复用内置终端 |
+| 接手角色 | 阶段 1 开发者，T111 接着比较虚拟目录树 |
 | 仓库和工作树 | `apps/eddie`，本地 `main` 基线 `d771ef3`，无远程。用 `git log -1 --oneline` 核对最新任务提交，T102 为 `38e7871`，T101 为 `6aa9ebc` |
 | 核对版本 | 在仓库根执行 `git status --short --branch` 和 `git rev-parse --verify HEAD`。若已有提交，按当时 HEAD 核对本计划、规格和证据，不能把本记录日期当作代码版本 |
 | 首先复验 | 在现有依赖上运行 `make check`，仅覆盖模板与文档，不验证 CLI 使用许可或实际登录 |
 | 评审顺序 | 先看[决策 0002](../decisions/0002-agent-integration.md)和[文件目录与助手面板](../specs/agent-workspace.md)，再看[阶段 1 的通过条件](#阶段-1-先验证最影响选型的风险) |
-| 下一项工作 | 核实 Codex 的审批及沙箱参数。原型试用后另记两家交互结果，未通过不进入阶段 2。 |
+| 下一项工作 | 同一输入比较两个界面库。随后处理 T112、T113、T109、T114。 |
 
 ## 意外发现
 

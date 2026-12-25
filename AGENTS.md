@@ -32,6 +32,7 @@ make build         # 浏览器模块与 Rust 开发库
 bun benchmarks/fixtures/run.ts check  # 全量生成并复核固定样本
 bun benchmarks/desktop/build.ts       # 先安装该目录的锁定依赖，见开发指南
 bun tests/live/run.ts claude          # 仅手动在合成项目中试用
+bun tests/live/run.ts codex           # 独立 S7，在新窗口手动启动
 bun test packages/eddie/test/index.test.ts
 cargo test --locked -p eddie-core --test version
 ```

@@ -3,7 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { type Input,keyboard,paste } from "./input.js";
 
-export type Provider = "claude";
+export type Provider = "claude" | "codex";
 export type Target = {id:number;provider:Provider};
 const messages = new Map([
   ["cli.missing","未找到本机 CLI，请安装后从终端重开。"],

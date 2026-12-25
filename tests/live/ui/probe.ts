@@ -1,4 +1,5 @@
-import { explain,TerminalPanel,type Target } from "./terminal.js";
+import { invoke } from "@tauri-apps/api/core";
+import { explain,TerminalPanel,type Target, type Provider } from "./terminal.js";
 
 function button(id:string){return document.querySelector<HTMLButtonElement>("#"+id) as HTMLButtonElement;}
 const notice = (message:string)=>{document.querySelector("#notice")!.textContent=message;};
@@ -30,8 +31,14 @@ function insert(text:string,target=panel.target){
   );
 }
 const askStop=()=>confirmAction("结束本次终端进程？未提交的草稿将丢失。",()=>void panel.stop());
-button("start").onclick=()=>void panel.start("claude");
-button("resume").onclick=()=>void panel.start("claude",true);
+void invoke<Provider>("requested").then(provider=>{
+  if (provider!=="claude" && provider!=="codex") throw new Error("cli.unknown");
+  button("start").textContent=provider==="claude"?"启动 Claude Code":"启动 Codex";
+  document.querySelector("code")!.textContent=provider==="claude"?"claude --permission-mode manual":"codex --sandbox read-only --ask-for-approval on-request";
+  button("start").onclick=()=>void panel.start(provider);
+  button("resume").onclick=()=>void panel.start(provider,true);
+  button("start").disabled=false;
+}).catch(error=>notice(explain(error)));
 button("stop").onclick=askStop;
 button("path").onclick=()=>insert("api/orders/handler.go:42-61");
 button("text").onclick=()=>insert("// shop — order line 51\n本地订单🍎\n// shop — order line 53");

@@ -27,6 +27,12 @@ pub fn local(window: &WebviewWindow) -> Result<(), &'static str> {
 }
 
 #[tauri::command]
+pub fn requested(window: WebviewWindow) -> Result<Provider, &'static str> {
+    local(&window)?;
+    crate::launch::requested()
+}
+
+#[tauri::command]
 pub fn start(
     window: WebviewWindow,
     panel: State<'_, Panel>,
@@ -36,6 +42,9 @@ pub fn start(
     rows: u16,
 ) -> Result<u32, &'static str> {
     local(&window)?;
+    if crate::launch::requested()? != provider {
+        return Err("cli.unknown");
+    }
     let mut slot = panel.slot.lock().map_err(|_| "panel.lock")?;
     if slot.process.is_some() {
         return Err("panel.busy");

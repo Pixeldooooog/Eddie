@@ -22,9 +22,9 @@
 | 能力 | Claude Code | Codex | 其他 CLI |
 |---|---|---|---|
 | 新建、继续 | `claude`、`--continue`、`--resume` | `codex`、`codex resume` | 用户填写启动命令 |
-| 修改前先询问 | `--permission-mode manual`，帮助已核对，真实审批待验 | `--sandbox` 与 `--ask-for-approval` 的组合待验证 | 不承诺 |
+| 修改前先询问 | `--permission-mode manual`，帮助已核对，真实审批待验 | `--sandbox read-only --ask-for-approval on-request`，支持参数，不保证每次都会询问 | 不承诺 |
 | 插入路径和文本 | 待验证 | 待验证 | 尽力支持 |
-| 选区与 diff 联动 | 有 `--ide` 选项，未证实第三方协议授权，当前不支持 | 主帮助未见同类选项，待验证 | 不支持 |
+| 选区与 diff 联动 | 有 `--ide` 选项，未证实第三方协议授权，当前不支持 | 主帮助与 resume 帮助未见同类选项，当前不支持 | 不支持 |
 
 ## 状态
 
