@@ -12,9 +12,9 @@
 |---|---|---|
 | [开发计划](plans/editor.md) | 阶段 1 进行中 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
 | [架构总览](architecture.md) | 草稿 | 当前仓库和目标分层，数据归属、进程及关键调用 |
-| [0001 桌面底座](decisions/0001-desktop-stack.md) | 提议 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
+| [0001 桌面底座](decisions/0001-desktop-stack.md) | 开发路线已选，验收待补 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
 | [0002 助手接入](decisions/0002-agent-integration.md) | 已接受 | 为什么用内置终端运行官方 CLI，以及 Otto 的边界 |
-| [0003 文档归属](decisions/0003-document-ownership.md) | 提议 | 单一编辑窗口、恢复确认与跨窗口交接 |
+| [0003 文档归属](decisions/0003-document-ownership.md) | 开发规则 | 单一编辑窗口、恢复确认与跨窗口交接 |
 
 ## 产品规格
 
