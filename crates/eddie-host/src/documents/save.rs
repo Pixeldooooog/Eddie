@@ -15,6 +15,15 @@ use eddie_core::{
 use std::fs::File;
 
 pub fn persist(grant: &Grant, path: &str, expected: &Revision, bytes: &[u8]) -> Result<Revision> {
+    persist_in(grant, path, expected, bytes, None)
+}
+pub(super) fn persist_in(
+    grant: &Grant,
+    path: &str,
+    expected: &Revision,
+    bytes: &[u8],
+    directory: Option<Identity>,
+) -> Result<Revision> {
     let b = &grant.boundary;
     let file = b.file(path)?;
     let before = Identity::from(&file.metadata().map_err(io)?);
@@ -27,6 +36,13 @@ pub fn persist(grant: &Grant, path: &str, expected: &Revision, bytes: &[u8]) -> 
     let id = atomic::replace(&parent, leaf, Some(&original), bytes, || {
         b.verify()?;
         b.contains(&parent)?;
+        if let Some(directory) = directory {
+            if Identity::from(&parent.metadata().map_err(io)?) != directory
+                || Identity::from(&b.parent(path)?.0.metadata().map_err(io)?) != directory
+            {
+                return Err(Fault::Changed);
+            }
+        }
         if disk::stamp(&b.file(path)?)? != expected.stamp {
             return Err(Fault::Changed);
         }

@@ -1,17 +1,11 @@
 use super::Panels;
+use crate::sensitivity::SENSITIVE;
 use crate::{documents::disk, lifecycle::Grant};
 use eddie_core::{
     commands::{Fault, Result},
     panels::{Insert, Reference, Source},
     trust::relative,
 };
-use regex::Regex;
-use std::sync::LazyLock;
-
-static SENSITIVE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
- r"(?i)(?:^|[/\s])(?:\.env(?:$|[\s.])|id_(?:rsa|ed25519)|credentials(?:$|[./])|\.npmrc|\.netrc)|\.(?:pem|key|p12|pfx)(?:$|\s)|(?:api[_-]?key|password|secret|access[_-]?token|authorization)\s*[:=]|-----BEGIN .{0,24}PRIVATE KEY|(?:sk-|ghp_|github_pat_|AKIA)[\w-]{8,}").unwrap()
-});
 
 fn format(cwd: &str, r: &Reference) -> Result<String> {
     relative(&r.path, r.directory)?;

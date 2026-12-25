@@ -19,6 +19,9 @@ export const descriptions = {
   "terminal.write": "写入可能只完成一部分，请检查输入框，未自动重试",
   "service.busy": "任务仍在运行",
   "service.timeout": "服务未在限定时间内响应",
+  "change.conflict": "版本或路径变化、另有未保存编辑，请重新比较",
+  "change.partial": "操作只完成了一部分，请逐项核对",
+  "change.noPreimage": "没有可安全恢复的原始内容",
   "storage.unsupported": "记录版本不兼容，已保留原件",
 } as const;
 export type Fault = keyof typeof descriptions;

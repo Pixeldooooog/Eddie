@@ -1,5 +1,6 @@
 mod checkpoint;
 pub use checkpoint::Discard;
+mod batch;
 pub(crate) mod codec;
 pub mod disk;
 mod save;

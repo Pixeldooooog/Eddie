@@ -1,7 +1,9 @@
 //! Native services. WebViews never provide an absolute project path.
 pub mod boundary;
+pub mod changes;
 pub mod lifecycle;
 pub mod local;
+pub mod sensitivity;
 
 use eddie_core::commands::{Fault, Result};
 use std::io::{Error, ErrorKind};

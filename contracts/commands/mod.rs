@@ -43,6 +43,12 @@ pub enum Fault {
     Timeout,
     #[serde(rename = "storage.unsupported")]
     Unsupported,
+    #[serde(rename = "change.conflict")]
+    Conflict,
+    #[serde(rename = "change.partial")]
+    Partial,
+    #[serde(rename = "change.noPreimage")]
+    NoPreimage,
 }
 
 pub type Result<T> = std::result::Result<T, Fault>;
