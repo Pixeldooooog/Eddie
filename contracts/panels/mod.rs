@@ -76,6 +76,8 @@ pub struct Insert {
     pub bracketed: bool,
     pub sensitive: bool,
     pub large: bool,
+    #[serde(default)]
+    pub multiline: bool,
 }
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -80,6 +80,11 @@ export function prepare(
   bracketed: boolean,
 ) {
   if (!same(panel, current)) throw "command.stale";
+  if (
+    panel.provider === "shell" &&
+    (input.source !== "clipboard" || input.references.length || input.text === null)
+  )
+    throw "command.forbidden";
   if (input.references.length > 64) throw "file.limit";
   const refs = input.references.map((r) => format(r, panel.cwd));
   const text = input.text === null ? null : clean(input.text);
@@ -87,11 +92,20 @@ export function prepare(
   const bytes = new TextEncoder().encode(preview).length;
   if (!bytes || bytes > 16384) throw "file.limit";
   if (!bracketed && /[\n\t]/.test(preview)) throw "terminal.paste";
-  const request: Insert = { ...input, panel, bracketed, text, sensitive: false, large: false };
+  const request: Insert = {
+    ...input,
+    panel,
+    bracketed,
+    text,
+    sensitive: false,
+    large: false,
+    multiline: false,
+  };
   return {
     request,
     preview,
     bytes,
+    multiline: input.source === "clipboard" && /[\n\t]/.test(preview),
     long: bytes > 4096,
     changed: text !== input.text,
     sensitive: sensitive(preview) || input.references.some((r) => sensitive(r.path)),

@@ -21,7 +21,7 @@ export async function deliver(endpoint: Endpoint, body: Payload, verify = () => 
   check();
   const plan = prepare(body, panel, view.running, view.term.modes.bracketedPasteMode);
   const { request: input } = plan;
-  const multiline = body.source === "clipboard" && /[\n\t]/.test(plan.preview);
+  const { multiline } = plan;
   if (plan.long || plan.changed || multiline || plan.sensitive) {
     const why = [
       plan.sensitive ? "可能包含密钥或敏感路径，请检查" : "",
@@ -36,6 +36,7 @@ export async function deliver(endpoint: Endpoint, body: Payload, verify = () => 
     );
     if (answer !== 0) throw "command.cancelled";
     input.large = plan.long;
+    input.multiline = multiline;
     input.sensitive = plan.sensitive;
   }
   check();

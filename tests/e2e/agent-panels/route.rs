@@ -96,6 +96,7 @@ fn aw1_to_aw5_real_pty_preserves_target_and_never_adds_return() {
         bracketed: true,
         sensitive: false,
         large: false,
+        multiline: false,
     };
     let mut all = Vec::new();
     for text in [None, Some("第一行\n第二行🍎")] {

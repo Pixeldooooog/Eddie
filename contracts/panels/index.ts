@@ -49,6 +49,7 @@ export type Insert = Payload & {
   bracketed: boolean;
   sensitive: boolean;
   large: boolean;
+  multiline: boolean;
 };
 export type Link = { panel: Panel; path: string; line: number; column: number };
 export type Located = { paths: string[]; outside: boolean; line: number; column: number };

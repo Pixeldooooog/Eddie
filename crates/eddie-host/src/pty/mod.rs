@@ -2,12 +2,14 @@ mod paste;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
+use std::os::unix::fs::MetadataExt;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
 pub struct Pty {
     master: File,
+    tty: u32,
     child: Child,
     mode: [u8; 8],
     bracketed: bool,
@@ -55,6 +57,7 @@ fn open(mut dimensions: libc::winsize) -> io::Result<(File, File)> {
 impl Pty {
     pub fn spawn(command: &mut Command, cols: u16, rows: u16) -> io::Result<Self> {
         let (master, slave) = open(size(cols, rows)?)?;
+        let tty = slave.metadata()?.rdev() as u32;
         command
             .env("TERM", "xterm-256color")
             .env("COLORTERM", "truecolor")
@@ -74,6 +77,7 @@ impl Pty {
         let child = command.spawn()?;
         Ok(Self {
             master,
+            tty,
             child,
             mode: [0; 8],
             bracketed: false,
@@ -185,11 +189,26 @@ impl Pty {
         }
         self.status.and_then(|s| s.code())
     }
-    fn signal(&self, what: i32) {
+    fn jobs(&self) -> Vec<i32> {
+        // Darwin PROC_TTY_ONLY enumerates just this controlling terminal.
+        // Session ownership is rechecked for every signal, including escalation.
+        let mut jobs = vec![0_i32; 4096];
+        let size = std::mem::size_of_val(&jobs[..]);
+        let bytes =
+            unsafe { libc::proc_listpids(3, self.tty, jobs.as_mut_ptr().cast(), size as i32) };
+        jobs.truncate(bytes.max(0) as usize / std::mem::size_of::<i32>());
+        jobs
+    }
+    fn signal(&self, what: i32, jobs: &[i32]) {
         let leader = self.child.id() as i32;
         // The child's private session was created by setsid. The active tty job
         // can have its own group, so signal it only after checking this session.
         unsafe {
+            for &pid in jobs {
+                if pid > 1 && pid != leader && libc::getsid(pid) == leader {
+                    libc::kill(pid, what);
+                }
+            }
             let active = libc::tcgetpgrp(self.master.as_raw_fd());
             if active > 1 && active != leader && libc::getsid(active) == leader {
                 libc::kill(-active, what);
@@ -203,15 +222,18 @@ impl Pty {
         }
         self.closed = true;
         let Ok(done) = self.finished() else { return };
+        let mut jobs = self.jobs();
         if !done {
-            self.signal(libc::SIGINT);
+            self.signal(libc::SIGINT, &jobs);
             std::thread::sleep(Duration::from_millis(85));
         }
-        self.signal(libc::SIGHUP);
+        jobs.extend(self.jobs());
+        self.signal(libc::SIGHUP, &jobs);
         if !done {
             std::thread::sleep(Duration::from_millis(65));
         }
-        self.signal(libc::SIGKILL);
+        jobs.extend(self.jobs());
+        self.signal(libc::SIGKILL, &jobs);
         self.status = self.child.wait().ok();
     }
 }

@@ -3,7 +3,7 @@ use crate::sensitivity::SENSITIVE;
 use crate::{documents::disk, lifecycle::Grant};
 use eddie_core::{
     commands::{Fault, Result},
-    panels::{Insert, Reference, Source},
+    panels::{Insert, Provider, Reference, Source},
     trust::relative,
 };
 
@@ -47,6 +47,11 @@ impl Panels {
     pub fn insert(&self, g: &Grant, request: &Insert) -> Result<()> {
         self.attached(g, &request.panel)?;
         let refs = &request.references;
+        if request.panel.provider == Provider::Shell
+            && (request.source != Source::Clipboard || !refs.is_empty() || request.text.is_none())
+        {
+            return Err(Fault::Forbidden);
+        }
         if refs.len() > 64 || request.text.as_ref().is_some_and(|t| t.len() > 16384) {
             return Err(Fault::Limit);
         }
@@ -73,6 +78,10 @@ impl Panels {
         }
         let paths = names.join(" ");
         let text = request.text.as_deref().unwrap_or(&paths);
+        if request.source == Source::Clipboard && text.contains(['\n', '\t']) && !request.multiline
+        {
+            return Err(Fault::Forbidden);
+        }
         if text.is_empty() || text.len() > 16384 || text.len() > 4096 && !request.large {
             return Err(Fault::Limit);
         }

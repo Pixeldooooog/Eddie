@@ -45,3 +45,7 @@ path="../../tests/contracts/lsp/peer.rs"
 [[example]]
 name="language-check"
 path="../../tests/live/languages/main.rs"
+
+[[test]]
+name="terminal-debug"
+path="../../tests/integration/terminal-debug/transport.rs"
