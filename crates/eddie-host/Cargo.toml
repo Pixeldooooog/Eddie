@@ -28,3 +28,7 @@ path = "../../benchmarks/large-files/measure.rs"
 [[test]]
 name="panels"
 path="../../tests/integration/panels/terminal.rs"
+
+[[test]]
+name="agent-panels"
+path="../../tests/e2e/agent-panels/route.rs"
