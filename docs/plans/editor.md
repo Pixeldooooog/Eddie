@@ -234,7 +234,7 @@ type Change = {
 
 - [x] T201 （2026-12-25，见进度） 定义窗口、工作区代次、能力票据、命令结果和错误协议（`contracts/workspace/`、`contracts/commands/`）— R1、R19、R20
 - [x] T202 （2026-12-25，见进度） [P] 测试跨窗口票据、过期事件、非法相对路径和未信任工作区拒绝执行（`crates/eddie-core/tests/trust.rs`）— T201
-- [ ] T203 [P] 测试仅键盘切换面板、焦点返回、窄窗口和恢复上次布局（`E2E/layout/`）— R26
+- [ ] T203 （2026-12-25 部分，见进度） [P] 测试仅键盘切换面板、焦点返回、窄窗口和恢复上次布局（`E2E/layout/`）— R26
 - [ ] T204 接入桌面入口和最小能力清单，绑定窗口与工作区，收紧 WebView 外链、导航及 IPC 来源（`src-tauri/`）— T202
 - [ ] T205 实现工作区生命周期、根目录授权与切换时取消旧请求（`Core/workspace/`、`Host/lifecycle/`）— T202
 - [ ] T206 实现三栏可调布局、底部面板、状态栏、主题与快捷键冲突提示（`UI/shell/`）— T203
@@ -426,6 +426,8 @@ type Change = {
 - 2026-12-25 14:34 T201 实现 `contracts/workspace`、`contracts/commands` v1。Rust 与 TypeScript 共用样本，检查未知字段、代次、重复根及错误脱敏。沿用 serde、serde_json（MIT 或 Apache-2.0）用于协议与测试。
 
 - 2026-12-25 14:35 T202 `cargo test -p eddie-core --test trust` 三组通过，覆盖 WS-1、WS-7。未信任仅浏览，单文件不允许启动项目进程。实际文件系统解析由 T205 接入。
+
+- 2026-12-25 14:36 T203 `bun test E2E/layout` 通过 3 组布局与焦点状态用例。准备 `E2E/layout/keyboard.py`，T206 提供页面。浏览器实际焦点、读屏和窄屏操作仍待验。
 
 ### 交接记录
 
