@@ -9,3 +9,6 @@ pub mod trust;
 #[path = "../../../contracts/workspace/mod.rs"]
 pub mod workspace;
 pub mod workspace_state;
+
+#[path = "../../../contracts/files/mod.rs"]
+pub mod files;

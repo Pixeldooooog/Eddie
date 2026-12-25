@@ -27,6 +27,7 @@ await check("packages/eddie/src");
 await check("apps/desktop/src", [
   "contracts/commands/index.js",
   "contracts/workspace/index.js",
+  "contracts/files/index.js",
   "@codemirror/commands",
   "@codemirror/state",
   "@codemirror/view",
