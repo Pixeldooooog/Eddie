@@ -142,6 +142,25 @@ pub struct Binding {
     pub key: String,
     pub scope: Scope,
 }
+impl Binding {
+    /// Misaddressed requests do not consume another window's approval. A genuine
+    /// confirmation attempt consumes it even if the selected key was edited meanwhile.
+    pub fn consume(
+        slot: &mut Option<Self>,
+        current: &Self,
+        expected: Option<&Value>,
+        observed: Option<&Value>,
+    ) -> Result<()> {
+        if slot.as_ref() != Some(current) {
+            return Err(Fault::Stale);
+        }
+        slot.take();
+        if expected != observed {
+            return Err(Fault::Stale);
+        }
+        Ok(())
+    }
+}
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Projection {

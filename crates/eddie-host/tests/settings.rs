@@ -96,3 +96,48 @@ fn ot2_intervening_write_and_unsupported_scopes() {
         26
     );
 }
+
+#[test]
+fn ot2_real_settings_undo_conflict_and_cross_window_replay() {
+    let d = tempdir().unwrap();
+    let sessions = Sessions::new(d.path().join("data"));
+    let svc = Service::new(d.path().to_owned(), vec![]);
+    let run = |window: &str, request| {
+        svc.run(
+            &sessions,
+            window,
+            Context {
+                generation: 0,
+                ticket: None,
+            },
+            request,
+        )
+    };
+    let preview = run(
+        "a",
+        Request::Preview {
+            scope: Scope::User,
+            key: "editor.fontSize".into(),
+            value: Some(json!(17)),
+        },
+    )
+    .unwrap();
+    let apply = || Request::Apply {
+        token: preview["token"].as_str().unwrap().into(),
+    };
+    assert_eq!(run("b", apply()), Err(Fault::Stale));
+    let receipt = run("a", apply()).unwrap();
+    assert_eq!(run("a", apply()), Err(Fault::Stale));
+    let path = d.path().join(".eddie/settings.json");
+    fs::write(&path, r#"{"editor.fontSize":22}"#).unwrap();
+    let undo = || Request::Undo {
+        token: receipt["undo"].as_str().unwrap().into(),
+    };
+    assert_eq!(run("a", undo()), Err(Fault::Stale));
+    assert_eq!(
+        fs::read_to_string(&path).unwrap(),
+        r#"{"editor.fontSize":22}"#
+    );
+    fs::write(&path, r#"{"editor.fontSize":17}"#).unwrap();
+    assert_eq!(run("a", undo()), Err(Fault::Stale));
+}

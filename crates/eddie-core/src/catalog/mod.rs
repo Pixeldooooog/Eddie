@@ -2,6 +2,9 @@ use crate::commands::{Fault, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
+mod search;
+pub use search::search;
+
 pub type Settings = Map<String, Value>;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
