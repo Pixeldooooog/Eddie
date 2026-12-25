@@ -117,7 +117,8 @@ export class Project {
           : "信任后可保存文件、读取项目设置，并按需启动本地工具。工具可能执行项目代码。只信任来源可靠的项目，重开后恢复只读。",
       [root.trusted ? "恢复只读" : "信任并允许编辑"],
     );
-    if (yes === 0) await this.change("trust", { ticket: root.ticket, enabled: !root.trusted });
+    if (yes !== 0) return;
+    await this.change("trust", { ticket: root.ticket, enabled: !root.trusted });
     return this.rootFor(root.ticket);
   }
 }

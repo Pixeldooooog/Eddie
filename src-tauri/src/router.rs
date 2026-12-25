@@ -7,6 +7,7 @@ use eddie_core::{
     workspace::Access,
 };
 use eddie_host::files::directory::Directories;
+use eddie_host::files::operations::{Operation, Operations};
 use eddie_host::{lifecycle::Sessions, settings};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -20,14 +21,16 @@ pub struct Host {
     pub sessions: Sessions,
     settings: settings::Service,
     directories: Directories,
+    operations: Operations,
     pending: AtomicUsize,
 }
 impl Host {
     pub fn new(data: std::path::PathBuf, home: std::path::PathBuf) -> Self {
         Self {
             sessions: Sessions::new(data),
-            settings: settings::Service::desktop(home),
+            settings: settings::Service::desktop(home.clone()),
             directories: Directories::default(),
+            operations: Operations::new(home.join(".Trash")),
             pending: AtomicUsize::new(0),
         }
     }
@@ -42,6 +45,10 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    FileOperation {
+        ticket: Ticket,
+        operation: Operation,
+    },
     Directory(Listing),
     Watch {
         ticket: Ticket,
@@ -92,6 +99,12 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
                 host.directories.clear(&ticket.token)?;
             }
             output(event)
+        }
+        Request::FileOperation { ticket, operation } => {
+            let grant = s.grant(label, &ticket, Access::Edit)?;
+            host.operations.apply(&grant, operation)?;
+            host.directories.clear(&ticket.token)?;
+            output(true)
         }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),

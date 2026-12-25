@@ -1,4 +1,5 @@
 import { Commands } from "./commands/index.js";
+import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
 import { Preferences } from "./settings/index.js";
@@ -17,7 +18,8 @@ async function start() {
   const commands = new Commands(shell, project, prefs);
   await Promise.all([prefs.refresh().catch(report), commands.init().catch(report)]);
   const sidebar = new Sections(shell, "left");
-  new Explorer(project, shell, sidebar, prefs);
+  const explorer = new Explorer(project, shell, sidebar, prefs);
+  new FileActions(explorer);
   shell.focus("editor");
 }
 start().catch(report);
