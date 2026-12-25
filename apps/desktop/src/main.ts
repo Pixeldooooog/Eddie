@@ -1,3 +1,4 @@
+import { Changes } from "./changes/index.js";
 import { Commands } from "./commands/index.js";
 import { Context } from "./context/index.js";
 import { commands as editorCommands } from "./editor/commands/index.js";
@@ -40,7 +41,9 @@ async function start() {
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);
   agentLinks(agents);
-  new GitState(editor);
+  const git = new GitState(editor);
+  const changes = new Changes(agents, sidebar);
+  changes.batches.changed.add(() => git.refresh());
   shell.focus("editor");
 }
 start().catch(report);

@@ -15,6 +15,11 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    TextDiff {
+        ticket: Ticket,
+        original: String,
+        local: String,
+    },
     Changes(eddie_host::changes::Request),
     Git(eddie_host::git::Request),
     Locate(eddie_core::panels::Link),

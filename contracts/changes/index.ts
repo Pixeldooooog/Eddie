@@ -80,6 +80,15 @@ export function overview(v: unknown): v is Overview {
     )
   );
 }
+export function hunks(v: unknown): v is Hunk[] {
+  return (
+    Array.isArray(v) &&
+    v.length <= 4096 &&
+    v.every(
+      (h) => object(h) && number(h.old) && number(h.new) && string(h.removed) && string(h.added),
+    )
+  );
+}
 export function comparison(v: unknown): v is Comparison {
   return (
     object(v) &&
@@ -88,10 +97,7 @@ export function comparison(v: unknown): v is Comparison {
     (v.disk === null || revision(v.disk)) &&
     nullable(v.reason) &&
     typeof v.reversible === "boolean" &&
-    Array.isArray(v.hunks) &&
-    v.hunks.every(
-      (h) => object(h) && number(h.old) && number(h.new) && string(h.removed) && string(h.added),
-    )
+    hunks(v.hunks)
   );
 }
 export function preview(v: unknown): v is Preview {

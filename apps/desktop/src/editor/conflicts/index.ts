@@ -4,6 +4,7 @@ import {
   type Format,
   opened,
 } from "../../../../../contracts/documents/index.js";
+import { merge } from "../../changes/merge.js";
 import { node } from "../../dom.js";
 import { request } from "../../ipc.js";
 import { ask, control, dialog, status } from "../../shell/controls.js";
@@ -113,6 +114,14 @@ export async function compare(editor: Editor, tab: DocumentTab) {
       editor.view?.focus();
     };
     actions.append(
+      control("逐块合并", async () => {
+        if (!disk || !box.open) return;
+        const merged = await merge(tab, disk, local);
+        if (merged === undefined || !box.open) return;
+        await adopt(editor, tab, disk, version, merged);
+        box.close();
+        editor.view?.focus();
+      }),
       control("手工合并", () => apply(true)),
       control("采用磁盘版本", () => apply(false)),
     );

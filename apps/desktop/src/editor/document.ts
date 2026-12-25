@@ -74,6 +74,10 @@ export class DocumentTab {
       }
     });
   }
+  async syncVersion() {
+    this.mark(true);
+    await this.marks;
+  }
   async release() {
     if (!this.lease) return;
     await this.marks;

@@ -13,6 +13,8 @@ Trust the selected root to edit, split with ⌘\\, save with ⌘S and export a n
 
 Start a local Claude Code or Codex session from the right panel. Use ⌘L for a path and line range, ⌥⌘L for text and ⇧⌘L to return. Review and submit in the CLI yourself. [Panel evidence](docs/research/panel-evidence.md) lists the limits.
 
+Open **改动** in the sidebar to compare the current project with a session or manual snapshot. Review selected blocks before reverting. Local and external changes can be merged in the editor before saving.
+
 ## Documentation
 
 - [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)

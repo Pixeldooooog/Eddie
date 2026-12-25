@@ -118,6 +118,19 @@ export class BufferModel {
   }
   restoreText(text: string) {
     if (this.isComposing) throw "service.busy";
+    if (!this.lineMap && (text.match(/\r\n?|\n/g) ?? []).some((s) => s !== endings[this.ending])) {
+      const field = endingState(this.raw());
+      this.baseline.codes = codes(this.savedText());
+      this.state = this.state.update({
+        effects: StateEffect.appendConfig.of([
+          field,
+          invertedEffects.of((tr) =>
+            tr.docChanged ? [restore.of(tr.startState.field(field))] : [],
+          ),
+        ]),
+      }).state;
+      this.lineMap = field;
+    }
     const tr = this.state.update({
       changes: { from: 0, to: this.doc.length, insert: Text.of(text.split(/\r\n?|\n/)) },
       effects: this.lineMap ? [restore.of(codes(text))] : [],

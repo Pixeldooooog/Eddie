@@ -237,6 +237,19 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             }
             outcome
         }
+        Request::TextDiff {
+            ticket,
+            original,
+            local,
+        } => {
+            let g = s.grant(label, &ticket, Access::Edit)?;
+            if original.len() + local.len() > 32 * 1024 * 1024 {
+                return Err(Fault::Limit);
+            }
+            let diff = eddie_core::review::diff::hunks(&original, &local)?;
+            g.check()?;
+            output(diff)
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

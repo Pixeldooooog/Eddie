@@ -30,7 +30,9 @@ export interface Session {
 
 export class Agents {
   readonly sessions: Session[] = [];
-  readonly beforeStart = new Set<(root: Root) => Promise<void>>();
+  readonly beforeStart = new Set<
+    (root: Root) => Promise<undefined | ((session?: Session) => void)>
+  >();
   readonly onStart = new Set<(s: Session) => void>();
   readonly onEnd = new Set<(s: Session) => void>();
   readonly onClose = new Set<(s: Session) => void>();
@@ -246,6 +248,7 @@ export class Agents {
     const host = node("div", "agent-session vstack");
     let view: ConsoleView | undefined;
     let created: Panel | undefined;
+    const captured: Array<(session?: Session) => void> = [];
     try {
       if (!this.available.length) await this.refresh();
       const capability = this.available.find((c) => c.provider === provider);
@@ -253,7 +256,10 @@ export class Agents {
       const manual = choose || !capability.available;
       if (!(await confirmLaunch(provider, root.name, resume, capability.mode, manual))) return;
       this.project.check(root.ticket);
-      for (const fn of this.beforeStart) await fn(root);
+      for (const fn of this.beforeStart) {
+        const done = await fn(root);
+        if (done) captured.push(done);
+      }
       this.reveal();
       const { ConsoleView } = await import("../terminal/index.js");
       const mount = node("div", "fill");
@@ -304,6 +310,7 @@ export class Agents {
       host.onpointerdown = () => this.select(local);
       this.context.drop(host, () => this.endpoint(local));
       this.sessions.push(session);
+      for (const done of captured.splice(0)) done(session);
       view.attach(started);
       this.select(session);
       this.focus(session);
@@ -325,6 +332,7 @@ export class Agents {
       this.paint();
       throw e;
     } finally {
+      for (const done of captured) done();
       this.starting = false;
     }
   }
