@@ -311,7 +311,7 @@ type Change = {
 - [ ] T721 （2026-12-25 部分，见进度） 用真实 Claude Code 走通插入、回跳、审批拒绝、修改、撤销、中断和继续会话（`tests/live/claude/`）— R10–R14、T520、T618
 - [ ] T722 （2026-12-25 部分，见进度） 用真实 Codex 走同一剧本，再把 Claude 的一段差异交给 Codex 复核（`tests/live/codex/`）— R15–R17、T520、T618
 - [x] T723 （2026-12-25，见进度） 产出可在本机安装的内部构建，不对外发布（`src-tauri/`、`docs/guides/development.md`）— T721、T722
-- [ ] T724 用户日常自用，记录找错文件、手动复制路径、送错面板和丢失位置的次数，修复阻断问题（`docs/research/dogfood-evidence.md`）— R17、T723
+- [ ] T724 （2026-12-25 部分，见进度） 用户日常自用，记录找错文件、手动复制路径、送错面板和丢失位置的次数，修复阻断问题（`docs/research/dogfood-evidence.md`）— R17、T723
 - [ ] T725 文档同步，按自用结果复核后续阶段的优先级（`docs/specs/product.md`、本计划）— T724
 
 已取消：T701–T711（Claude 协议接入）、T801–T810（Codex 协议接入与跨助手会话）。
@@ -522,6 +522,8 @@ type Change = {
 - 2026-12-25 16:13 T722 补[Codex 与跨面板步骤](../../tests/live/codex/README.md)及独立表单检查。防止复用 Claude 证据或漏掉目标、差异范围。没有触发账号、模型或个人历史。17 项未验，选块传递入口仍依赖 T1007。
 
 - 2026-12-25 16:14 T723 新增 `make internal`。本机 arm64 优化构建、Info.plist、临时签名严格验证与包内 --check-assets 通过。产物 `target/internal/Eddie.app` 不进 Git，未安装或打开窗口。macOS 15.0 为声明下限，兼容性、干净安装和分发公证待验。
+
+- 2026-12-25 16:15 T724 建立[自用记录](../research/dogfood-evidence.md)区分找错、手拷、误送、丢位置和模型耗时。用户暂缓试用，没有数据，未宣称零次或已排除阻断。
 
 ### 交接记录
 
