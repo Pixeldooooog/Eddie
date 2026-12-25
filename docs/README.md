@@ -35,6 +35,7 @@
 |---|---|---|
 | [本地开发](guides/development.md) | 生效 | 准备、检查与运行本地产品及独立实验 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
+| [目录与检索证据](research/tree-evidence.md) | 原生实测，窗口待验 | S2 搜索与 S3 目录、索引和内存诊断 |
 | [T114 合成项目试用](research/desktop-trial.md) | 自动检查通过，真人待验 | 目录、选区引用、终端跳转与只读差异 |
 | [T112 契约与存储](research/foundation-probes.md) | 本机实验完成 | 类型生成、跨端拒绝向量和真实中断恢复 |
 | [T111 界面比较](research/ui-probes.md) | 静态渲染与构建已测 | 同一目录树的输出、依赖与客户端验证缺口 |
