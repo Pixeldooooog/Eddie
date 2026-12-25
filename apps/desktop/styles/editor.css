@@ -1,0 +1,112 @@
+@layer components {
+  #tabs:not(:empty) {
+    display: flex;
+    height: 37px;
+    background: var(--surface);
+    border-bottom: var(--border);
+    flex: none;
+  }
+  .tab-list {
+    display: flex;
+    flex: 1;
+    min-width: 30px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .document-tab {
+    display: flex;
+    max-width: 255px;
+    align-items: center;
+    gap: 2px;
+    padding: 0 4px 0 6px;
+    border-right: var(--border);
+    flex: none;
+    font-size: 12px;
+  }
+  .document-tab.selected {
+    background: var(--canvas);
+    box-shadow: inset 0 2px var(--brand);
+  }
+  .document-tab button {
+    padding-inline: 4px;
+  }
+  .document-tab.selected button {
+    color: var(--ink);
+  }
+  .document-tab .preview {
+    font-style: italic;
+  }
+  .tab-actions {
+    gap: 0;
+    padding-inline: 4px;
+  }
+  .dirty {
+    color: var(--brand);
+    font-size: 9px;
+  }
+  .warning {
+    color: var(--warn);
+  }
+  .editor-views {
+    display: flex;
+    position: absolute;
+    inset: 0;
+  }
+  .editor-pane {
+    min-width: 0;
+    flex: 1;
+    position: relative;
+    background: var(--canvas);
+  }
+  .editor-pane + .editor-pane {
+    border-left: 1px solid var(--edge);
+  }
+  .editor-pane.focused:where(:not(:only-child)) {
+    box-shadow: inset 0 2px var(--brand);
+  }
+}
+.editor-pane .cm-editor {
+  height: 100%;
+  font-size: var(--font-size);
+  color: var(--ink);
+}
+.editor-pane .cm-editor.cm-focused {
+  outline: 0;
+}
+.editor-pane .cm-scroller {
+  font-family: var(--mono);
+  line-height: var(--line-height, 1.6);
+  overflow: auto;
+}
+.editor-pane .cm-content {
+  padding-block: 10px;
+  caret-color: var(--brand);
+}
+.editor-pane .cm-line {
+  padding-inline: 12px;
+}
+.editor-pane .cm-gutters {
+  background: var(--canvas);
+  border: 0;
+  color: var(--dim);
+  padding-left: 10px;
+}
+.editor-pane .cm-lineNumbers .cm-gutterElement {
+  padding-right: 9px;
+  min-width: 38px;
+  font-size: 0.9em;
+}
+.editor-pane .cm-activeLine,
+.editor-pane .cm-activeLineGutter {
+  background: var(--hover);
+}
+.editor-pane .cm-activeLineGutter {
+  color: var(--ink);
+}
+.editor-pane .cm-cursor {
+  border-color: var(--brand);
+}
+.editor-pane .cm-editor .cm-selectionBackground,
+.editor-pane .cm-editor.cm-focused .cm-selectionBackground {
+  background-color: color-mix(in srgb, var(--focus) 29%, transparent);
+}

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Shared CodeMirror documents, previews, pinned tabs, split views, navigation history and one writer per file.
 - Quick Open by relative path and line, incremental content search, cancellation and regex filters.
 - Create, rename, move, copy relative paths and move to the local Trash with conflict checks.
 - A virtualized project explorer with breadcrumbs, natural sorting, selection ranges and branch refresh.

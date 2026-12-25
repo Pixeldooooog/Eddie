@@ -1,4 +1,5 @@
 import { Commands } from "./commands/index.js";
+import { Editor } from "./editor/index.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
@@ -21,7 +22,8 @@ async function start() {
   const sidebar = new Sections(shell, "left");
   const explorer = new Explorer(project, shell, sidebar, prefs);
   const actions = new FileActions(explorer);
-  new Search(explorer, actions);
+  const search = new Search(explorer, actions);
+  new Editor(explorer, prefs, actions, search);
   shell.focus("editor");
 }
 start().catch(report);

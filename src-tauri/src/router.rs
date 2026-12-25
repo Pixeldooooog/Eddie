@@ -2,10 +2,12 @@ use eddie_core::{
     commands::{Fault, Result},
     workspace::Ticket,
 };
+use eddie_core::{documents::Mode, workspace::Location};
 use eddie_core::{
     files::{Listing, Observe},
     workspace::Access,
 };
+use eddie_host::documents::Documents;
 use eddie_host::files::directory::Directories;
 use eddie_host::files::operations::{Operation, Operations};
 use eddie_host::search::{Query, Searches};
@@ -24,6 +26,7 @@ pub struct Host {
     directories: Directories,
     operations: Operations,
     searches: Searches,
+    documents: Documents,
     pending: AtomicUsize,
 }
 impl Host {
@@ -33,6 +36,7 @@ impl Host {
             let _ = self.directories.clear(token);
             let _ = self.searches.release(token);
             let _ = self.operations.release(token);
+            let _ = self.documents.release(token);
         }
     }
     pub fn destroy(&self, window: &str) {
@@ -48,6 +52,7 @@ impl Host {
             directories: Directories::default(),
             operations: Operations::new(home.join(".Trash")),
             searches: Searches::default(),
+            documents: Documents::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -62,6 +67,20 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Read {
+        location: Location,
+        mode: Mode,
+    },
+    Mark {
+        ticket: Ticket,
+        lease: String,
+        version: u32,
+        dirty: bool,
+    },
+    Release {
+        ticket: Ticket,
+        lease: String,
+    },
     SearchStart {
         ticket: Ticket,
         query: Query,
@@ -160,6 +179,26 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::SearchCancel { ticket, id } => {
             host.searches
                 .cancel(&s.grant(label, &ticket, Access::Browse)?, &id)?;
+            output(true)
+        }
+        Request::Read { location, mode } => {
+            let grant = s.grant(label, &location.ticket, Access::Browse)?;
+            output(host.documents.open(&grant, &location.path, mode)?)
+        }
+        Request::Mark {
+            ticket,
+            lease,
+            version,
+            dirty,
+        } => {
+            let grant = s.grant(label, &ticket, Access::Browse)?;
+            host.documents
+                .mark(&grant, &lease, version, dirty, &host.operations)?;
+            output(true)
+        }
+        Request::Release { ticket, lease } => {
+            let grant = s.grant(label, &ticket, Access::Browse)?;
+            host.documents.close(&grant, &lease, &host.operations)?;
             output(true)
         }
         Request::Commands => output(eddie_core::catalog::commands()),

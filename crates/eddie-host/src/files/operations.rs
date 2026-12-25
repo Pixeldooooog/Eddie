@@ -52,6 +52,9 @@ impl Operations {
     }
     pub fn mark(&self, grant: &Grant, path: &str, dirty: bool) -> Result<()> {
         let _live = grant.guard(Access::Browse)?;
+        self.mark_live(grant, path, dirty)
+    }
+    pub(crate) fn mark_live(&self, grant: &Grant, path: &str, dirty: bool) -> Result<()> {
         let (parent, name) = grant.boundary.parent(path)?;
         let mut files = lock(&self.dirty)?;
         let key = (grant.ticket.token.clone(), path.to_owned());
@@ -63,6 +66,10 @@ impl Operations {
         } else {
             files.remove(&key);
         }
+        Ok(())
+    }
+    pub fn forget(&self, token: &str, path: &str) -> Result<()> {
+        lock(&self.dirty)?.remove(&(token.to_owned(), path.to_owned()));
         Ok(())
     }
     pub fn release(&self, token: &str) -> Result<()> {
