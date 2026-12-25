@@ -17,4 +17,4 @@
 
 T518 没有满足前提。Claude Code 的 `--ide` 未证实有可供 Eddie 使用的第三方接口，Codex 同样未启用自动同步。没有伪造 IDE 或建立后台联动。面板只提供基于用户动作的显式插入。敏感内容提示为辅助检查，无法识别所有秘密。普通 CLI 也可能保存自己的历史，Eddie 不复制或清理这些记录。
 
-[真人步骤](../../tests/e2e/agent-panels/README.md)与本地自动检查分开。未测试真实聊天、费用、账号失效、后台任务和模型行为。
+[T721 Claude Code 产品走查](../../tests/live/claude/README.md)与[真人步骤](../../tests/e2e/agent-panels/README.md)均与本地自动检查分开。未测试真实聊天、费用、账号失效、后台任务和模型行为。
