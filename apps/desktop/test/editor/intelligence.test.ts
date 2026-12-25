@@ -64,3 +64,27 @@ test("LS-3 requests stay ordered across failure and bounded backpressure", async
   expect(observed).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   expect(queue.busy).toBeFalse();
 });
+
+import { proposal } from "../../src/intelligence/edits.js";
+
+test("LS-5 only review recognized replies with valid option identifiers and complete version checks", () => {
+  const reply = (result: unknown) => proposal({ generation: 1, version: 4, result });
+  expect(
+    reply({ kind: "options", items: [{ id: "a".repeat(64), title: "change" }], skipped: 0 }),
+  ).toBeTrue();
+  expect(
+    reply({ kind: "options", items: [{ id: "askServerToRun", title: "command" }], skipped: 1 }),
+  ).toBeFalse();
+  expect(reply({ kind: "command", command: "file" })).toBeFalse();
+  const plan = {
+    id: "id",
+    version: 1,
+    items: [{ path: "a.go", parent: "", disk: null, hunks: [], reversible: true, reason: null }],
+  };
+  expect(
+    reply({ kind: "review", plan, checked: [{ path: "a.go", stamp: "a", version: -1 }] }),
+  ).toBeFalse();
+  expect(
+    reply({ kind: "review", plan, checked: [{ path: "a.go", stamp: "a", version: 0 }] }),
+  ).toBeTrue();
+});

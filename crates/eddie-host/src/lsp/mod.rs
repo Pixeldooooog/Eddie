@@ -1,6 +1,7 @@
 //! Language tools are local, trust-gated and requested by the user. Browsing never starts a server.
 mod client;
 mod document;
+pub mod edits;
 pub mod navigation;
 mod negotiate;
 pub mod peer;
@@ -47,6 +48,10 @@ pub enum Action {
         path: String,
         version: u32,
     },
+    Edits {
+        lease: Lease,
+        query: edits::Query,
+    },
     Navigate {
         lease: Lease,
         query: navigation::Query,
@@ -76,7 +81,13 @@ pub fn discover(env: &Environment, language: &str) -> Result<Discovery> {
     })
 }
 impl Service {
-    pub fn run(&self, s: &Sessions, window: &str, request: Request) -> Result<Value> {
+    pub fn run(
+        &self,
+        s: &Sessions,
+        window: &str,
+        review: &crate::changes::Service,
+        request: Request,
+    ) -> Result<Value> {
         let Request { ticket, query } = request;
         if let Action::Discover { language } = query {
             s.grant(window, &ticket, Access::Browse)?;
@@ -112,6 +123,10 @@ impl Service {
                 c.close(&path, version)?;
                 Ok(json!(true))
             }),
+            Action::Edits { lease, query } => {
+                let edit = s.grant(window, &ticket, Access::Edit)?;
+                self.with(g, &lease, |c| c.edits(&edit, review, query))
+            }
             Action::Navigate { lease, query } => self.with(g, &lease, |c| c.navigate(query)),
             Action::Diagnostics {
                 lease,

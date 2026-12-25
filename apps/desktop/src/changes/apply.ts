@@ -73,7 +73,7 @@ export class Batches {
     const plan = await call(root, { action: "preview", intents }, preview);
     return this.review(root, plan, title);
   }
-  async review(root: Root, plan: Preview, title: string) {
+  async review(root: Root, plan: Preview, title: string, verify?: () => void) {
     let consumed = false;
     const { editor } = this;
     const versions = new Map(
@@ -84,12 +84,14 @@ export class Batches {
     );
     try {
       editor.project.check(root.ticket);
+      verify?.();
       const picks = await inspectBlocks(plan.items, {
         title,
         action: "写入所选",
         message: `${root.name} · 只写入勾选的改动。写入前核对全部文件，遇到冲突即停止。记录在本机保存。`,
       });
       if (!picks.length) return;
+      verify?.();
       if (this.active || editor.project.busy) throw "service.busy";
       const watched: Watched[] = [];
       for (const { path } of picks) {

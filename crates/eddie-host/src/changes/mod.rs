@@ -168,6 +168,9 @@ impl Service {
         }
         Ok((base, session.overlap, session.ended.clone()))
     }
+    pub(crate) fn offer(&self, g: &Grant, intents: Vec<Intent>) -> Result<Value> {
+        self.queue(Batch::prepare(g, intents)?, None)
+    }
     fn queue(&self, batch: Batch, source: Option<String>) -> Result<Value> {
         let preview = batch.preview()?;
         let mut book = lock(&self.book)?;
@@ -280,7 +283,7 @@ impl Service {
                 };
                 json!({"plan":plan,"skipped":skipped})
             }
-            Action::Preview { intents } => self.queue(Batch::prepare(&edit()?, intents)?, None)?,
+            Action::Preview { intents } => self.offer(&edit()?, intents)?,
             Action::History => json!(self.archive.receipts(Some(&g.ticket.root))?),
             Action::Undo { id, paths } => {
                 let history = self.archive.history(&id)?;

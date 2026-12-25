@@ -105,6 +105,31 @@ while True:
         s = {"line": 0, "character": 4}
         send(id=req["id"], result=[{key: {"uri": params["item"]["uri"], "name": key,
                                    "range": {"start": s, "end": s}} for key in ("to", "from")}])
+    elif method in ("textDocument/rename", "textDocument/formatting", "textDocument/codeAction"):
+        name = params.get("newName", "updated")
+        a = {"line": 0, "character": 0}
+        b = {"line": 0, "character": 7}
+        edit = {"range": {"start": a, "end": b}, "newText": name}
+        other = uri.rsplit("/", 1)[0] + "/other.go"
+        if method.endswith("formatting"):
+            send(id=req["id"], result=[edit])
+        elif method.endswith("codeAction"):
+            send(id=req["id"], result=[
+                {"title": "plain", "edit": {"changes": {uri: [edit]}}},
+                {"title": "bad", "command": {"command": "unknown"}},
+                {"title": "both", "edit": {}, "command": {"command": "never"}}])
+        else:
+            original = opened[uri]["version"]
+            version = original - 1 if name == "stale" else original
+            entries = [{"textDocument": {"uri": uri, "version": version},
+                        "edits": [edit, edit] if name == "overlap" else [edit]}]
+            if name == "resource":
+                entries.append({"kind": "delete", "uri": uri})
+            else:
+                entries.append({"textDocument": {
+                    "uri": "file:///outside.go" if name == "escape" else other,
+                    "version": None}, "edits": [edit]})
+            send(id=req["id"], result={"documentChanges": entries})
     elif method == "shutdown":
         send(id=req["id"], result=None)
     elif method == "exit":

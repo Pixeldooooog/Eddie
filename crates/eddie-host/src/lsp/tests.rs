@@ -206,3 +206,83 @@ fn ls4_navigation_filters_cross_root_links_commands_and_stale_edits() {
     })
     .unwrap();
 }
+
+#[test]
+fn ls5_language_actions_use_buffer_or_ticketed_review_and_never_write_without_confirmation() {
+    use crate::{changes, documents::Documents, files::operations::Operations};
+    let (temp, s, ticket, _) = workspace();
+    let g = trusted(&s, &ticket);
+    let edit = s.grant("main", &ticket, Access::Edit).unwrap();
+    let root = g.boundary.path();
+    let other = root.join("other.go");
+    fs::write(&other, "package x\n").unwrap();
+    let svc = Service::default();
+    let l = svc.start(&g, "gopls", &[], &mut fixture("delta")).unwrap();
+    let review = changes::Service::new(temp.path().join("history"));
+    let result = svc
+        .with(&g, &l, |c| {
+            let point = json!({"line":0,"utf16":0});
+            let q = |cap: &str, name: &str, choice: Option<&str>| {
+                serde_json::from_value::<edits::Query>(json!({
+            "path":"test.go","version":0,"capability":cap,"span":{"start":point,"end":point},
+            "newName":name,"tabSize":2,"choice":choice
+        })).unwrap()
+            };
+            c.sync(document(&g, "package x\n", 0), false)?;
+            let fmt = c.edits(&edit, &review, q("formatting", "", None))?;
+            assert_eq!(fmt["result"]["kind"], "buffer");
+            assert_eq!(fmt["result"]["hunks"][0]["added"], "updated x\n");
+            let options = c.edits(&edit, &review, q("codeAction", "", None))?;
+            assert_eq!(options["result"]["skipped"], 2);
+            let id = options["result"]["items"][0]["id"].as_str().unwrap();
+            assert_eq!(
+                c.edits(&edit, &review, q("codeAction", "", Some(id)))?["result"]["kind"],
+                "buffer"
+            );
+            assert_eq!(
+                c.edits(&edit, &review, q("codeAction", "", Some("forged"))),
+                Err(Fault::Stale)
+            );
+            assert_eq!(
+                c.edits(&edit, &review, q("rename", "updated", None)),
+                Err(Fault::Conflict)
+            );
+            let mut doc = document(&g, "package x\n", 0);
+            doc.dirty = false;
+            c.sync(doc, true)?;
+            for (name, fault) in [
+                ("resource", Fault::Unsupported),
+                ("overlap", Fault::Conflict),
+                ("stale", Fault::Stale),
+                ("escape", Fault::Denied),
+            ] {
+                assert_eq!(c.edits(&edit, &review, q("rename", name, None)), Err(fault));
+            }
+            c.edits(&edit, &review, q("rename", "updated", None))
+        })
+        .unwrap();
+    assert_eq!(result["result"]["kind"], "review");
+    let plan = &result["result"]["plan"];
+    assert_eq!(plan["items"].as_array().unwrap().len(), 2);
+    assert_eq!(fs::read_to_string(&other).unwrap(), "package x\n");
+    assert_eq!(
+        fs::read_to_string(root.join("test.go")).unwrap(),
+        "package x\n"
+    );
+    let req = || {
+        serde_json::from_value::<changes::Request>(json!({"ticket":ticket,"query":{"action":"apply","id":plan["id"],"bindings":[],"picks":[{"path":"other.go","hunks":[0]}]}})).unwrap()
+    };
+    let docs = Documents::default();
+    let ops = Operations::new(temp.path().join("trash"));
+    let receipt = review.run(&s, "main", &docs, &ops, req()).unwrap();
+    assert_eq!(receipt["receipt"]["complete"], true);
+    assert_eq!(
+        review.run(&s, "main", &docs, &ops, req()),
+        Err(Fault::Stale)
+    );
+    assert_eq!(fs::read_to_string(other).unwrap(), "updated x\n");
+    assert_eq!(
+        fs::read_to_string(root.join("test.go")).unwrap(),
+        "package x\n"
+    );
+}

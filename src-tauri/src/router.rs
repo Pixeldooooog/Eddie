@@ -260,7 +260,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             host.symbols
                 .outline(&s.grant(label, &ticket, Access::Browse)?, query)?,
         ),
-        Request::Lsp(q) => host.lsp.run(s, label, q),
+        Request::Lsp(q) => host.lsp.run(s, label, &host.changes, q),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

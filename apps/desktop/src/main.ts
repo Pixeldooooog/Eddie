@@ -7,6 +7,7 @@ import { saving } from "./editor/save.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { GitState } from "./git/status.js";
+import { semanticEdits } from "./intelligence/edits.js";
 import { Intelligence } from "./intelligence/index.js";
 import { current } from "./ipc.js";
 import { symbols } from "./languages/symbols.js";
@@ -45,10 +46,11 @@ async function start() {
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);
   agentLinks(agents);
-  new Intelligence(editor, bottom);
+  const intelligence = new Intelligence(editor, bottom);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);
   replace(search, changes.batches);
+  semanticEdits(intelligence, changes.batches);
   changes.batches.changed.add(() => git.refresh());
   shell.focus("editor");
 }
