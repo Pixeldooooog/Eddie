@@ -15,6 +15,7 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Changes(eddie_host::changes::Request),
     Git(eddie_host::git::Request),
     Locate(eddie_core::panels::Link),
     ReadExternal(eddie_core::panels::Link),

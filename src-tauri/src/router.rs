@@ -29,6 +29,7 @@ pub struct Host {
     documents: Documents,
     recovery: recovery::Store,
     panels: panels::Panels,
+    changes: eddie_host::changes::Service,
     pending: AtomicUsize,
 }
 impl Host {
@@ -40,6 +41,7 @@ impl Host {
             let _ = self.operations.release(token);
             let _ = self.documents.release(token);
             let _ = self.panels.release(token);
+            let _ = self.changes.release(token);
         }
     }
     pub fn destroy(&self, window: &str) {
@@ -58,6 +60,7 @@ impl Host {
             documents: Documents::default(),
             recovery: recovery::Store::new(data.join("recovery")),
             panels: panels::Panels::default(),
+            changes: eddie_host::changes::Service::new(data.join("changes")),
             pending: AtomicUsize::new(0),
         }
     }
@@ -221,6 +224,18 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::Git(q) => {
             let g = s.grant(label, &q.ticket, Access::Execute)?;
             eddie_host::git::inspect(&g, q)
+        }
+        Request::Changes(q) => {
+            let token = q.ticket.token.clone();
+            let writes = matches!(q.query, eddie_host::changes::Action::Apply { .. });
+            let outcome = host
+                .changes
+                .run(s, label, &host.documents, &host.operations, q);
+            if writes {
+                let _ = host.directories.clear(&token);
+                let _ = host.searches.invalidate(&token);
+            }
+            outcome
         }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),

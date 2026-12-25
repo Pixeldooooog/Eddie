@@ -78,3 +78,55 @@ fn rv2_only_open_non_git_files_with_a_known_preimage_can_be_undone() {
         assert!(!change.reversible());
     }
 }
+
+use eddie_core::review::diff::{hunks, select};
+#[test]
+fn rv1_undo_only_b_preserves_preexisting_a_later_c_and_exact_terminators() {
+    let a = "A 已有\r\nB\r锚点\nC";
+    let b = "A 已有\r\nB 改动\r锚点\nC 之后改了";
+    let changes = hunks(a, b).unwrap();
+    assert_eq!(changes.len(), 2);
+    assert_eq!(
+        select(b, &changes, &[0], true).unwrap(),
+        "A 已有\r\nB\r锚点\nC 之后改了"
+    );
+    assert!(select("A 已有\r\nchanged\r锚点\nC", &changes, &[0], true).is_err());
+    assert!(select(b, &changes, &[0, 0], true).is_err());
+    assert!(select(b, &changes, &[2], true).is_err());
+}
+#[test]
+fn rv1_diff_reconstructs_either_side_with_repeats_and_large_ranges() {
+    let cases = [
+        "",
+        "x",
+        "a\n",
+        "a\na\n",
+        "a\nb\nc\n",
+        "b\nb\na\nc\n",
+        "🍎\r\n末尾",
+        "a\rb\n",
+        "a\r\nb\r",
+        "x\n\n",
+    ];
+    let both = |a: &str, b: &str| {
+        let changes = hunks(a, b).unwrap();
+        if a == b {
+            assert!(changes.is_empty());
+            return;
+        }
+        let all = (0..changes.len()).collect::<Vec<_>>();
+        assert_eq!(select(a, &changes, &all, false).unwrap(), b);
+        assert_eq!(select(b, &changes, &all, true).unwrap(), a);
+    };
+    for a in cases {
+        for b in cases {
+            both(a, b)
+        }
+    }
+    let a = (0..4000).map(|i| format!("line {i}\n")).collect::<String>();
+    let b = a
+        .replace("line 0\n", "extra\nfirst\n")
+        .replace("line 3999\n", "last");
+    assert_eq!(hunks(&a, &b).unwrap().len(), 2);
+    both(&a, &b);
+}

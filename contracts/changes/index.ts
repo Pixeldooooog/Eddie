@@ -29,6 +29,7 @@ export type Item = {
   path: string;
   old: string | null;
   origin: keyof typeof origins;
+  prior: boolean;
   kind: keyof typeof kinds;
   reason: string | null;
 };
@@ -43,6 +44,7 @@ export type Overview = {
 export type Hunk = { old: number; new: number; removed: string; added: string };
 export type Comparison = {
   path: string;
+  parent: string;
   disk: Revision | null;
   hunks: Hunk[];
   reversible: boolean;
@@ -69,6 +71,7 @@ export function overview(v: unknown): v is Overview {
         object(x) &&
         string(x.path) &&
         nullable(x.old) &&
+        typeof x.prior === "boolean" &&
         string(x.origin) &&
         Object.hasOwn(origins, x.origin) &&
         string(x.kind) &&
@@ -81,6 +84,7 @@ export function comparison(v: unknown): v is Comparison {
   return (
     object(v) &&
     string(v.path) &&
+    string(v.parent) &&
     (v.disk === null || revision(v.disk)) &&
     nullable(v.reason) &&
     typeof v.reversible === "boolean" &&

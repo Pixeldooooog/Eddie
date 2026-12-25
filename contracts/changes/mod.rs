@@ -42,6 +42,7 @@ pub struct Seed {
     pub path: String,
     pub old: Option<String>,
     pub index: String,
+    pub stage: Option<String>,
     pub work: String,
     pub before: Before,
 }
@@ -56,6 +57,7 @@ pub struct Baseline {
     pub head: Option<String>,
     pub branch: String,
     pub seeds: Vec<Seed>,
+    pub unlisted: bool,
     pub skipped: usize,
 }
 #[derive(Serialize, Deserialize)]
@@ -64,6 +66,7 @@ pub struct Item {
     pub path: String,
     pub old: Option<String>,
     pub origin: Origin,
+    pub prior: bool,
     pub kind: Kind,
     pub reason: Option<String>,
 }
@@ -86,10 +89,11 @@ pub struct Hunk {
     pub removed: String,
     pub added: String,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Comparison {
     pub path: String,
+    pub parent: String,
     pub disk: Option<Revision>,
     pub hunks: Vec<Hunk>,
     pub reversible: bool,

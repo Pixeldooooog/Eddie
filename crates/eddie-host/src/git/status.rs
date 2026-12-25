@@ -10,6 +10,7 @@ pub struct Entry {
     pub path: String,
     pub old: Option<String>,
     pub index: String,
+    pub stage: Option<String>,
     pub work: String,
     pub conflict: bool,
     pub submodule: bool,
@@ -126,6 +127,15 @@ fn parse(buf: &[u8]) -> Result<Status> {
             path,
             old,
             index: char::from(index).to_string(),
+            stage: if matches!(line[0], b'1' | b'2') {
+                Some(
+                    std::str::from_utf8(parts[7])
+                        .map_err(|_| Fault::Invalid)?
+                        .to_string(),
+                )
+            } else {
+                None
+            },
             work: char::from(work).to_string(),
             conflict: line[0] == b'u',
             submodule: fields > 2 && parts[2].starts_with(b"S"),

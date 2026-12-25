@@ -57,3 +57,4 @@ pub fn classify(first: State<'_>, now: State<'_>, flags: Observation) -> Option<
         content_changed: first != now,
     })
 }
+pub mod diff;
