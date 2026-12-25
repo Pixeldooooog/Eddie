@@ -1,27 +1,9 @@
 use super::{object_id, Repo, MAX};
+pub use eddie_core::tools::git::{Entry, Status};
 use eddie_core::{
     commands::{Fault, Result},
     trust::relative,
 };
-use serde::{Deserialize, Serialize};
-
-#[derive(Serialize, Deserialize, Clone)]
-pub struct Entry {
-    pub path: String,
-    pub old: Option<String>,
-    pub index: String,
-    pub stage: Option<String>,
-    pub work: String,
-    pub conflict: bool,
-    pub submodule: bool,
-}
-#[derive(Serialize, Deserialize)]
-pub struct Status {
-    pub head: Option<String>,
-    pub branch: String,
-    pub entries: Vec<Entry>,
-    pub skipped: usize,
-}
 impl Repo {
     pub fn status(&self) -> Result<Status> {
         parse(&self.bytes(

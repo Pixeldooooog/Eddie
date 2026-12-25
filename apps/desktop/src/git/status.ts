@@ -1,5 +1,6 @@
-import { number, string } from "../../../../contracts/files/index.js";
-import { object, type Root } from "../../../../contracts/workspace/index.js";
+import { string } from "../../../../contracts/files/index.js";
+import { type Entry, type GitStatus, gitStatus } from "../../../../contracts/tools/index.js";
+import type { Root } from "../../../../contracts/workspace/index.js";
 import { picker } from "../commands/palette.js";
 import { element, node } from "../dom.js";
 import type { Editor } from "../editor/index.js";
@@ -7,36 +8,7 @@ import type { Row } from "../explorer/branches.js";
 import { request } from "../ipc.js";
 import { act, control, dialog, report, status } from "../shell/controls.js";
 
-export type Entry = {
-  path: string;
-  old: string | null;
-  index: string;
-  work: string;
-  conflict: boolean;
-  submodule: boolean;
-};
-export type GitStatus = { branch: string; head: string | null; entries: Entry[]; skipped: number };
-export function gitStatus(v: unknown): v is GitStatus | null {
-  return (
-    v === null ||
-    (object(v) &&
-      string(v.branch) &&
-      (v.head === null || string(v.head)) &&
-      number(v.skipped) &&
-      Array.isArray(v.entries) &&
-      v.entries.length <= 100000 &&
-      v.entries.every(
-        (x) =>
-          object(x) &&
-          string(x.path) &&
-          (x.old === null || string(x.old)) &&
-          string(x.index) &&
-          string(x.work) &&
-          typeof x.conflict === "boolean" &&
-          typeof x.submodule === "boolean",
-      ))
-  );
-}
+export { type Entry, type GitStatus, gitStatus };
 export function inspect<T>(root: Root, repo: string, query: object, valid: (v: unknown) => v is T) {
   return request("git", { ticket: root.ticket, repo, query }, valid);
 }

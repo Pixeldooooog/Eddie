@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "ticket": {
+    "version": 1,
+    "window": "main",
+    "workspace": "work",
+    "generation": 3,
+    "root": "root",
+    "token": "token"
+  },
+  "id": "debug-a",
+  "serial": 1,
+  "adapter": "lldb"
+}

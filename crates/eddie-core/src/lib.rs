@@ -25,3 +25,5 @@ pub mod changes;
 pub mod languages;
 pub mod positions;
 pub mod review;
+#[path = "../../../contracts/tools/mod.rs"]
+pub mod tools;
