@@ -2,6 +2,11 @@ use eddie_core::{
     commands::{Fault, Result},
     workspace::Ticket,
 };
+use eddie_core::{
+    files::{Listing, Observe},
+    workspace::Access,
+};
+use eddie_host::files::directory::Directories;
 use eddie_host::{lifecycle::Sessions, settings};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -14,6 +19,7 @@ use tauri::{Manager, WebviewWindow};
 pub struct Host {
     pub sessions: Sessions,
     settings: settings::Service,
+    directories: Directories,
     pending: AtomicUsize,
 }
 impl Host {
@@ -21,6 +27,7 @@ impl Host {
         Self {
             sessions: Sessions::new(data),
             settings: settings::Service::desktop(home),
+            directories: Directories::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -35,6 +42,12 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Directory(Listing),
+    Watch {
+        ticket: Ticket,
+        known: Vec<Observe>,
+        last: u32,
+    },
     Settings {
         context: settings::Context,
         request: settings::Request,
@@ -64,6 +77,22 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
     let s = &host.sessions;
     match body {
         Request::Settings { context, request } => host.settings.run(s, label, context, request),
+        Request::Directory(q) => {
+            let grant = s.grant(label, &q.location.ticket, Access::Browse)?;
+            output(host.directories.page(&grant, &q)?)
+        }
+        Request::Watch {
+            ticket,
+            known,
+            last,
+        } => {
+            let grant = s.grant(label, &ticket, Access::Browse)?;
+            let event = host.directories.watch.poll(&grant, &known, last)?;
+            if event.overflow || !event.changed.is_empty() {
+                host.directories.clear(&ticket.token)?;
+            }
+            output(event)
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

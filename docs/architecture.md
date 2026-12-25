@@ -14,6 +14,8 @@ Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和�
 
 桌面由 `apps/desktop/src/main.ts` 组装。`shell` 管布局、图标与快捷键，`workspace.ts` 维护窗口内的当前根，`commands` 复用本地注册表，`settings` 向宿主请求预览与回执。用户选择项目时由 `src-tauri/src/picker.rs` 调用 AppKit，`router.rs` 把有界并发请求交给宿主。配置与菜单代码独立于任何助手。
 
+目录服务 `eddie-host/src/files` 每次只扫描一层，使用目录句柄枚举，按名称自然排序、过滤并缓存页面。窗口轮询已展开目录的修订，不递归监听整个磁盘。
+
 ## 目标分层
 
 ```mermaid
