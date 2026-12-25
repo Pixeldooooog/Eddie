@@ -25,6 +25,12 @@ make build
 
 布局的本地状态测试为 `bun test tests/e2e/layout`。在已安装 Playwright 和浏览器的图形环境运行 `make desktop-assets`、`bun tests/e2e/layout/build.ts`、`python3 tests/e2e/layout/keyboard.py`，使用相同的布局模块和静态页面检查键盘。此脚本不调用 Tauri，也不能确认系统输入法表现。
 
+## 桌面操作
+
+运行 `make desktop`。⌘O 用系统对话框选择单文件或目录，⇧⌘O 添加根，点底部项目名切换当前根。初次打开默认只读，点击状态栏的「信任」后才允许写入与按需启动工具。⇧⌘P 查找命令或设置，⌘, 打开设置。⌘B、⌥⌘B 与 ⌘J 切换项目、助手和底部面板。设置预览会显示目标文件、当前值及生效来源。
+
+阶段 2 本地证据包括 `tests/e2e/layout` 的状态用例、`apps/desktop/test/commands.test.ts`、`crates/eddie-core/tests/trust.rs`、宿主 `workspace` 和 `settings` 集成测试、Tauri 内嵌资源检查。实际离线重新启动、系统选择文件、前后台焦点、读屏和窄屏交互均待验。原生选择器的取消不应清空当前视图。
+
 ## 测量准备
 
 在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。自动检查不产生性能或输入体验结论。T105 的独立依赖、构建顺序与 macOS 走查见[桌面实验](../research/desktop-probes.md#复现)。

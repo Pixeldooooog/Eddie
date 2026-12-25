@@ -29,6 +29,7 @@ docs/                方案、计划、证据与操作指南
 
 ```sh
 make setup         # 安装模板和实验的锁定依赖，启用提交钩子
+make desktop-assets # 构建产品 WebView 和图标，不打开窗口
 make desktop       # 启动本地 Eddie 产品窗口
 make trial         # 合成目录试用，默认 Claude，另可传 PROVIDER=codex
 make dev           # 监听 TypeScript 测试，Ctrl+C 停止
@@ -45,7 +46,7 @@ cargo test --locked -p eddie-core --test version
 
 ## 架构边界
 
-1. 当前浏览器包只能引用自身源码。Rust 核心库不依赖桌面壳。引入新组件时先明确负责的事实、调用方向和测试，更新边界检查。
+1. `packages/eddie` 只能引用自身源码，`apps/desktop` 的允许依赖在 `scripts/checkDeps.ts` 中声明。Rust 核心库不依赖桌面壳。引入新组件时先明确负责的事实、调用方向和测试，更新边界检查。
 2. 目标架构中，编辑器维护文件身份、文档版本和写入权限。目录树、助手面板、改动视图通过同一套工作区接口定位文件。
 3. Claude Code、Codex 以官方 CLI 在内置终端运行，不改造其界面，不解析其对话，不读取其凭据与历史。**Eddie 不得自动提交输入**，不得默认使用跳过审批的参数。选区联动须可见、可关闭。
 4. Otto 通过固定发布包和校验和接入。编辑器命令、页面定位和修改策略属于 Eddie，**不复制或链接 Otto 源码**。

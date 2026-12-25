@@ -1,6 +1,6 @@
 # Eddie 架构总览
 
-状态：草稿，模板现状已核对，产品架构待验证　　最后更新：2026-12-25
+状态：开发中，已接入离线工作区与设置，实机待验　　最后更新：2026-12-25
 
 Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和改动视图围绕同一个工作区组织。没有安装助手、没有网络或缺少语言 SDK 时，仍应能打开、编辑和保存文件。
 
@@ -11,6 +11,8 @@ Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和�
 `packages/eddie` 提供 TypeScript 模板的版本入口，`crates/eddie-core` 使用 Serde 并引用 `contracts/` 下的版本化工作区与命令协议。`make check` 校验两端清单、包边界、Biome、各实验的类型、资源构建、Rust 代码、本地测试与文档。`apps/desktop` 包含 [T114 只读试用](research/desktop-trial.md)，调用 `tests/live` 的终端控件，共享一个 Tauri 程序。Rust 只按固定清单读取 S7，目录、选区与只读差异留在窗口。独立的 [T105 验证窗口](research/desktop-probes.md)只读取固定样本，由 Rust 校验编号和分块范围，CodeMirror 持有临时状态，不写回磁盘。[内置终端实验](research/runtime-probes.md#t106-终端原型)位于 `tests/live/`，在合成目录启动用户指定的原版 CLI。Rust 持有单个 PTY，WebView 逐块拉取字节交给 xterm.js，不解析对话、保存输出或代答审批。[虚拟树对比](research/ui-probes.md)仅在 `benchmarks/ui` 依赖两个候选框架。[跨端契约与存储实验](research/foundation-probes.md)的生成器和 SQLite 只处理合成向量。实验模块不进入模板包。详见[模板验收](research/template-evidence.md)。
 
 设置定义和有效值计算在 `eddie-core/src/catalog`。`eddie-host/src/settings` 绑定窗口、根、键和值，签发限时单次票据。写入使用 macOS 同目录交换、核验被换出内容并读回。
+
+桌面由 `apps/desktop/src/main.ts` 组装。`shell` 管布局、图标与快捷键，`workspace.ts` 维护窗口内的当前根，`commands` 复用本地注册表，`settings` 向宿主请求预览与回执。用户选择项目时由 `src-tauri/src/picker.rs` 调用 AppKit，`router.rs` 把有界并发请求交给宿主。配置与菜单代码独立于任何助手。
 
 ## 目标分层
 

@@ -2,15 +2,15 @@
 
 状态：生效　　最后更新：2026-12-25
 
-当前有工程模板、开发计划和本地验证原型。尚无可安装的编辑器。所有产品规格都是将来需要通过的验收约定。
+当前有可本地构建的 macOS 桌面程序、工程模板和独立验证原型。各项产品规格保留原验收约定，完成程度按计划和证据分别标注。
 
-**评审建议**　先读[完整使用过程与阶段表](plans/editor.md)，再看[目录如何与助手面板配合](specs/agent-workspace.md)。想知道最后怎么判断产品好不好用，直接看[验收场景](specs/product.md)。已确认的选择见[评审决定](plans/editor.md#评审时需要决定)，下一步见[阶段 1 通过条件](plans/editor.md#阶段-1-先验证最影响选型的风险)。准备接手任务时核对[进度](plans/editor.md#进度)与[模板证据](research/template-evidence.md)。
+**评审建议**　先读[完整使用过程与阶段表](plans/editor.md)，再看[目录如何与助手面板配合](specs/agent-workspace.md)。想知道最后怎么判断产品好不好用，直接看[验收场景](specs/product.md)。已确认的选择见[评审决定](plans/editor.md#评审时需要决定)，执行范围见[开发计划](plans/editor.md)。准备接手任务时核对[进度](plans/editor.md#进度)与[模板证据](research/template-evidence.md)。
 
 ## 计划与架构
 
 | 文档 | 状态 | 解决的问题 |
 |---|---|---|
-| [开发计划](plans/editor.md) | 产品开发中，阶段 1 部分验收 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
+| [开发计划](plans/editor.md) | 产品开发中，实机与用户验收待补 | 需求、风险、阶段、任务、依赖、门禁、验证缺口与接手位置 |
 | [架构总览](architecture.md) | 草稿 | 当前仓库和目标分层，数据归属、进程及关键调用 |
 | [0001 桌面底座](decisions/0001-desktop-stack.md) | 开发路线已选，验收待补 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
 | [0002 助手接入](decisions/0002-agent-integration.md) | 已接受 | 为什么用内置终端运行官方 CLI，以及 Otto 的边界 |
@@ -33,7 +33,7 @@
 
 | 文档 | 状态 | 用途 |
 |---|---|---|
-| [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
+| [本地开发](guides/development.md) | 生效 | 准备、检查与运行本地产品及独立实验 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
 | [T114 合成项目试用](research/desktop-trial.md) | 自动检查通过，真人待验 | 目录、选区引用、终端跳转与只读差异 |
 | [T112 契约与存储](research/foundation-probes.md) | 本机实验完成 | 类型生成、跨端拒绝向量和真实中断恢复 |

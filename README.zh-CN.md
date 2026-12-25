@@ -7,6 +7,8 @@
 
 Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。[macOS 测量原型](docs/research/desktop-probes.md)仅操作合成样本，[终端原型](docs/research/runtime-probes.md)可按需启动本机 CLI，`make trial` 可启动[合成项目只读试用](docs/research/desktop-trial.md)。尚无产品安装包。验证模板不需要 AI 账号或 Otto 私有包。
 
+本地应用通过 ⌘O 打开单文件和文件夹，⇧⌘P 查找命令，⌘, 预览设置。重开项目需重新信任。
+
 ## 文档
 
 - [详细开发计划](docs/plans/editor.md) · [文档索引](docs/README.md)
