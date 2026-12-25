@@ -188,7 +188,8 @@ impl Definition {
     }
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct Source {
     pub scope: Scope,
     pub value: Value,

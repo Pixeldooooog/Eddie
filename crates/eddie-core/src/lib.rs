@@ -23,6 +23,8 @@ pub mod panels;
 pub mod changes;
 #[path = "../../../contracts/languages/mod.rs"]
 pub mod languages;
+#[path = "../../../contracts/otto/mod.rs"]
+pub mod otto;
 pub mod positions;
 pub mod review;
 #[path = "../../../contracts/tools/mod.rs"]
