@@ -87,6 +87,18 @@ pub fn read(dir: &File, leaf: &str, max: u64) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
+/// Platform durability steps. Native tests inject ENOSPC and a process exit between them.
+pub trait Persistence {
+    fn write(&self, temp: &mut File, content: &[u8]) -> std::io::Result<()> {
+        temp.write_all(content)?;
+        temp.sync_all()
+    }
+    fn swapped(&self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+struct Disk;
+impl Persistence for Disk {}
 pub fn replace(
     dir: &File,
     leaf: &str,
@@ -94,12 +106,21 @@ pub fn replace(
     new: &[u8],
     check: impl Fn() -> Result<()>,
 ) -> Result<Identity> {
+    replace_with(dir, leaf, old, new, check, &Disk)
+}
+pub fn replace_with(
+    dir: &File,
+    leaf: &str,
+    old: Option<&[u8]>,
+    new: &[u8],
+    check: impl Fn() -> Result<()>,
+    persistence: &impl Persistence,
+) -> Result<Identity> {
     let slot = format!(".eddie-{}.tmp", opaque());
     let mut temp = exclusive(dir, &slot)?;
     let id = Identity::from(&temp.metadata().map_err(io)?);
     let mut prepare = || -> Result<Option<Identity>> {
-        temp.write_all(new).map_err(io)?;
-        temp.sync_all().map_err(io)?;
+        persistence.write(&mut temp, new).map_err(io)?;
         let before = if let Some(previous) = old {
             let target = child(dir, leaf, false)?;
             let m = target.metadata().map_err(io)?;
@@ -142,6 +163,7 @@ pub fn replace(
             return Err(e);
         }
     };
+    persistence.swapped().map_err(|_| Fault::Incomplete)?;
     let verify = |path: &str, expected: Identity, bytes: &[u8]| -> bool {
         let at = child(dir, path, false).and_then(|f| f.metadata().map_err(io));
         at.is_ok_and(|m| Identity::from(&m) == expected)
