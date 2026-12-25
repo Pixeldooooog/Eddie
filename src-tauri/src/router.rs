@@ -12,6 +12,7 @@ use eddie_host::documents::disk;
 use eddie_host::documents::Documents;
 use eddie_host::files::directory::Directories;
 use eddie_host::files::operations::{Operation, Operations};
+use eddie_host::recovery;
 use eddie_host::search::{Query, Searches};
 use eddie_host::{lifecycle::Sessions, settings};
 use serde::{Deserialize, Serialize};
@@ -29,6 +30,7 @@ pub struct Host {
     operations: Operations,
     searches: Searches,
     documents: Documents,
+    recovery: recovery::Store,
     pending: AtomicUsize,
 }
 impl Host {
@@ -49,12 +51,13 @@ impl Host {
     }
     pub fn new(data: std::path::PathBuf, home: std::path::PathBuf) -> Self {
         Self {
-            sessions: Sessions::new(data),
+            sessions: Sessions::new(data.clone()),
             settings: settings::Service::desktop(home.clone()),
             directories: Directories::default(),
             operations: Operations::new(home.join(".Trash")),
             searches: Searches::default(),
             documents: Documents::default(),
+            recovery: recovery::Store::new(data.join("recovery")),
             pending: AtomicUsize::new(0),
         }
     }
@@ -69,6 +72,12 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    NewWindow,
+    FocusWindow {
+        owner: String,
+    },
+    FinishWindow,
+    Recovery(recovery::Action),
     ExportCopy {
         text: String,
         format: Format,
@@ -126,18 +135,26 @@ pub enum Request {
         request: settings::Request,
     },
     Choose {
+        #[serde(default)]
+        discard: Vec<eddie_host::documents::Discard>,
         generation: u32,
         append: bool,
     },
     Close {
+        #[serde(default)]
+        discard: Vec<eddie_host::documents::Discard>,
         generation: u32,
     },
     Recent,
     Reopen {
+        #[serde(default)]
+        discard: Vec<eddie_host::documents::Discard>,
         generation: u32,
         id: String,
     },
     Trust {
+        #[serde(default)]
+        discard: Vec<eddie_host::documents::Discard>,
         ticket: Ticket,
         enabled: bool,
     },
@@ -148,16 +165,21 @@ pub fn output<T: Serialize>(data: T) -> Result<Value> {
 fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> {
     let label = super::caller(&window)?;
     let s = &host.sessions;
-    let old = if matches!(
-        body,
-        Request::Choose { .. }
-            | Request::Reopen { .. }
-            | Request::Close { .. }
-            | Request::Trust { enabled: false, .. }
-    ) {
-        Some(s.current(label)?)
-    } else {
-        None
+    let old = match &body {
+        Request::Choose { discard, .. }
+        | Request::Close { discard, .. }
+        | Request::Reopen { discard, .. }
+        | Request::Trust {
+            enabled: false,
+            discard,
+            ..
+        } => {
+            if discard.len() > 512 {
+                return Err(Fault::Limit);
+            }
+            Some((s.current(label)?, discard.clone()))
+        }
+        _ => None,
     };
     let response = match body {
         Request::Settings { context, request } => host.settings.run(s, label, context, request),
@@ -250,18 +272,38 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             eddie_host::documents::export_copy(&path, &text, format)?;
             output(true)
         }
+        Request::Recovery(action) => host.recovery.run(s, &host.documents, label, action),
+        Request::NewWindow => {
+            super::windows::new_editor(&window)?;
+            output(true)
+        }
+        Request::FocusWindow { owner } => {
+            super::windows::focus(&window, &owner)?;
+            output(true)
+        }
+        Request::FinishWindow => {
+            window.destroy().map_err(|_| Fault::Unavailable)?;
+            output(true)
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),
-        Request::Choose { generation, append } => {
-            output(s.open(label, generation, super::picker::select(&window)?, append)?)
-        }
-        Request::Reopen { generation, id } => output(s.reopen(label, generation, &id)?),
-        Request::Close { generation } => output(s.close(label, generation)?),
-        Request::Trust { ticket, enabled } => output(s.trust(label, &ticket, enabled)?),
+        Request::Choose {
+            generation, append, ..
+        } => output(s.open(label, generation, super::picker::select(&window)?, append)?),
+        Request::Reopen { generation, id, .. } => output(s.reopen(label, generation, &id)?),
+        Request::Close { generation, .. } => output(s.close(label, generation)?),
+        Request::Trust {
+            ticket, enabled, ..
+        } => output(s.trust(label, &ticket, enabled)?),
     };
-    if let Some(old) = old {
+    if let Some((old, discard)) = old {
         if s.current(label)?.generation != old.generation {
+            for root in &old.roots {
+                let _ = host
+                    .documents
+                    .retire(&host.recovery, &root.ticket, &discard);
+            }
             host.release(&old);
         }
     }

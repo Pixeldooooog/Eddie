@@ -1,3 +1,5 @@
+mod checkpoint;
+pub use checkpoint::Discard;
 pub(crate) mod codec;
 pub mod disk;
 mod save;
@@ -10,6 +12,7 @@ use eddie_core::{
 use std::{collections::HashMap, path::PathBuf, sync::Mutex};
 
 struct Writer {
+    recovery: String,
     token: String,
     window: String,
     path: String,
@@ -124,6 +127,7 @@ impl Documents {
                 path: path.into(),
                 actual,
                 disk: disk.clone(),
+                recovery: opaque(),
                 version: 0,
                 refs: 1,
             },

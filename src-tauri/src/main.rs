@@ -1,4 +1,5 @@
 mod picker;
+mod windows;
 use std::sync::Arc;
 use tauri::Manager;
 mod router;
@@ -39,13 +40,29 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if windows::confirm(window.app_handle(), window.label()) {
+                    api.prevent_close();
+                }
+            }
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 window.state::<Arc<router::Host>>().destroy(window.label());
             }
         })
         .invoke_handler(tauri::generate_handler![router::request])
-        .run(context)
-        .expect("Unable to open Eddie");
+        .build(context)
+        .expect("Unable to open Eddie")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { api, .. } = event {
+                let mut pending = false;
+                for label in app.webview_windows().keys() {
+                    pending |= windows::confirm(app, label);
+                }
+                if pending {
+                    api.prevent_exit();
+                }
+            }
+        });
 }
 
 fn caller(window: &tauri::WebviewWindow) -> Result<&str, Fault> {

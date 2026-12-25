@@ -34,6 +34,7 @@ export class Editor {
   readonly onOpen = new Set<Listener>();
   readonly onClose = new Set<Listener>();
   readonly onSelection = new Set<Listener>();
+  readonly beforeGuard = new Set<() => Promise<void>>();
   readonly beforeDiscard = new Set<(tab: DocumentTab) => Promise<void>>();
   readonly configure = new Set<(pane: Pane, tab: DocumentTab) => Extension>();
   active: Pane;
@@ -289,6 +290,7 @@ export class Editor {
   async close(tab?: DocumentTab) {
     if (!tab) return;
     const pane = this.active;
+    for (const fn of this.beforeGuard) await fn();
     this.gate.begin(pane.id);
     if (!this.panes.some((p) => p !== pane && p.tabs.includes(tab)) && !(await this.guard(tab)))
       return;
@@ -316,6 +318,7 @@ export class Editor {
     return false;
   }
   async guardAll() {
+    for (const fn of this.beforeGuard) await fn();
     for (const tab of this.docs.values()) if (!(await this.guard(tab))) return false;
     return true;
   }

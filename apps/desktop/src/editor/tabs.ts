@@ -1,6 +1,7 @@
 import { encodings, endings } from "../../../../contracts/documents/index.js";
 import { element, node } from "../dom.js";
 import { fileBadge } from "../explorer/row.js";
+import { request } from "../ipc.js";
 import { labels } from "../languages/detect.js";
 import { act, control } from "../shell/controls.js";
 import type { Editor } from "./index.js";
@@ -40,13 +41,18 @@ export function renderTabs(editor: Editor) {
     list.append(item);
   }
   const tools = node("div", "hstack tab-actions");
+  if (doc.unprotected)
+    tools.append(control("恢复未确认 · 重试", () => editor.explorer.shell.run("file.retryBackup")));
   if (doc.conflict) tools.append(control("比较", () => editor.showConflict?.(doc)));
   if (pane.preview === doc) tools.append(control("固定标签", () => editor.pin(doc), "pin", true));
   if (!editor.writable(doc))
     tools.append(
       control(
         doc.owner ? "另一个窗口" : "只读",
-        () => editor.project.trust(doc.target.root),
+        () =>
+          doc.owner
+            ? request("focusWindow", { owner: doc.owner }, (v): v is true => v === true)
+            : editor.project.trust(editor.project.rootFor(doc.location.ticket)),
         "shield",
       ),
     );

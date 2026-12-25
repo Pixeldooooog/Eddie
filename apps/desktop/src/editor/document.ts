@@ -20,6 +20,7 @@ export class DocumentTab {
   readonly lease: string | null;
   readonly owner: string | null;
   conflict = false;
+  unprotected = false;
   lastDirty = false;
   saving = false;
   private marked = false;

@@ -5,6 +5,7 @@ import { saving } from "./editor/save.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
+import { recovery } from "./recovery/index.js";
 import { Search } from "./search/index.js";
 import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
@@ -28,6 +29,7 @@ async function start() {
   const editor = new Editor(explorer, prefs, actions, search);
   editorCommands(editor);
   saving(editor);
+  recovery(editor);
   shell.focus("editor");
 }
 start().catch(report);

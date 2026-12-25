@@ -27,5 +27,6 @@ pub fn io(e: Error) -> Fault {
 pub mod atomic;
 pub mod documents;
 pub mod files;
+pub mod recovery;
 pub mod search;
 pub mod settings;

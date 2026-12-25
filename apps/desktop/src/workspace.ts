@@ -32,6 +32,14 @@ export type Transition = "choose" | "close" | "reopen" | "trust" | "active" | "e
 type Observer = (kind: Transition, previous: Workspace) => unknown;
 type Before = (kind: Transition) => Promise<boolean>;
 export class Project {
+  readonly discard: { lease: string; version: number }[] = [];
+  readonly onCancel = new Set<() => void>();
+  cancel() {
+    for (const fn of this.onCancel) fn();
+  }
+  get busy() {
+    return this.switching;
+  }
   private listeners = new Set<Observer>();
   private checks = new Set<Before>();
   private switching = false;
@@ -80,11 +88,12 @@ export class Project {
   async change(kind: Exclude<Transition, "active" | "exit">, args: Record<string, unknown> = {}) {
     if (this.switching) throw "service.busy";
     this.switching = true;
+    const previous = this.state;
     try {
       if ((kind !== "trust" || !args.enabled) && !(await this.allow(kind))) return;
       const prev = this.state;
       const body = kind === "trust" ? args : { ...args, generation: prev.generation };
-      const next = await request(kind, body, workspace);
+      const next = await request(kind, { ...body, discard: this.discard }, workspace);
       if (next.window !== prev.window || this.state !== prev || next.generation < prev.generation)
         throw "workspace.expired";
       this.state = next;
@@ -92,7 +101,9 @@ export class Project {
       status(next.roots.length ? "" : "工作区已关闭");
       this.notify(kind, prev);
     } finally {
+      this.discard.length = 0;
       this.switching = false;
+      if (previous === this.state) this.cancel();
     }
   }
   async trust(target?: Root) {
