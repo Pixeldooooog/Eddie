@@ -105,6 +105,7 @@ export class Shell {
             "⇧⌘O",
             "⇧⌘N",
             "⌃⌘L",
+            "⌥⌘O",
           ].includes(key)
         )
           return;

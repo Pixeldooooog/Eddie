@@ -77,7 +77,7 @@ export function linkSpans(cells: Cell[], files: Files, root: string): Hit[] {
   return spans;
 }
 
-function hoveredLine(term: Terminal, row: number) {
+export function hoveredLine(term: Terminal, row: number) {
   const buffer = term.buffer.active;
   let first = row - 1,
     last = first;

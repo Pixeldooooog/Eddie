@@ -76,6 +76,8 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Locate(eddie_core::panels::Link),
+    ReadExternal(eddie_core::panels::Link),
     Providers,
     Launch {
         config: eddie_core::panels::Launch,
@@ -313,6 +315,18 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
                 None
             };
             output(host.panels.launch(s, label, config, picked.as_deref())?)
+        }
+        Request::Locate(q) => {
+            let g = s.grant(label, &q.panel.ticket, Access::Browse)?;
+            output(panels::locate::resolve(&g, &q)?)
+        }
+        Request::ReadExternal(q) => {
+            let g = s.grant(label, &q.panel.ticket, Access::Browse)?;
+            let paths = super::picker::select(&window)?;
+            if paths.len() != 1 {
+                return Err(Fault::InvalidPath);
+            }
+            output(panels::locate::external(&g, &q, &paths[0])?)
         }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),

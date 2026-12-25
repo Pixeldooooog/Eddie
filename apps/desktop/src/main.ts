@@ -14,6 +14,7 @@ import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
 import { Sections } from "./shell/sections.js";
+import { agentLinks } from "./terminal/links.js";
 import { Project } from "./workspace.js";
 
 document.addEventListener("click", (e) => {
@@ -36,7 +37,8 @@ async function start() {
   recovery(editor);
   const context = new Context(editor, actions);
   const bottom = new Sections(shell, "bottom");
-  new Agents(editor, context, bottom);
+  const agents = new Agents(editor, context, bottom);
+  agentLinks(agents);
   shell.focus("editor");
 }
 start().catch(report);
