@@ -6,6 +6,7 @@ import { Editor } from "./editor/index.js";
 import { saving } from "./editor/save.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
+import { GitTools } from "./git/index.js";
 import { GitState } from "./git/status.js";
 import { semanticEdits } from "./intelligence/edits.js";
 import { Intelligence } from "./intelligence/index.js";
@@ -49,6 +50,7 @@ async function start() {
   const intelligence = new Intelligence(editor, bottom);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);
+  new GitTools(git, changes.batches, sidebar);
   replace(search, changes.batches);
   semanticEdits(intelligence, changes.batches);
   changes.batches.changed.add(() => git.refresh());

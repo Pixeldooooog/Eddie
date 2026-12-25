@@ -47,6 +47,12 @@ pub enum Fault {
     Conflict,
     #[serde(rename = "change.partial")]
     Partial,
+    #[serde(rename = "git.unsupported")]
+    GitUnsupported,
+    #[serde(rename = "git.dirty")]
+    GitDirty,
+    #[serde(rename = "git.markers")]
+    GitMarkers,
     #[serde(rename = "language.partialRename")]
     PartialRename,
     #[serde(rename = "change.noPreimage")]

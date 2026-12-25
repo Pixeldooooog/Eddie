@@ -49,7 +49,7 @@ export class GitState {
       id: "git.status",
       title: "暂存区与工作树",
       group: "Git",
-      run: () => this.files(),
+      run: () => this.show(),
     });
     project.watch((kind, old) => {
       if (project.generation !== old.generation) {

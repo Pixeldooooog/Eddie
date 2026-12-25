@@ -18,3 +18,50 @@
     border: var(--border);
   }
 }
+@layer components {
+  .git-tools {
+    flex-wrap: wrap;
+  }
+  .git-row {
+    gap: 3px;
+    padding: 2px 4px;
+  }
+  .git-row > button {
+    font-size: 12px;
+    padding: 4px;
+    flex: none;
+  }
+  .git-row > button:first-of-type {
+    flex: 1;
+    min-width: 0;
+    justify-content: start;
+    text-align: left;
+  }
+  .git-row > button:last-of-type {
+    color: var(--brand);
+  }
+  .git-row small {
+    font: 11px var(--mono);
+    min-width: 12px;
+  }
+  .git-compose textarea {
+    padding: 8px;
+    color: var(--ink);
+    background: var(--canvas);
+    font: inherit;
+    border: var(--border);
+    resize: vertical;
+  }
+  .git-sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 8px;
+    overflow: auto;
+  }
+  .git-sides section {
+    min-width: 0;
+  }
+  .git-sides pre {
+    max-height: 42vh;
+  }
+}

@@ -1,4 +1,9 @@
+mod history;
+mod index;
+mod service;
+mod stage;
 pub mod status;
+mod write;
 use crate::{
     boundary::real_path,
     io,
@@ -12,6 +17,7 @@ use eddie_core::{
 };
 use serde::Deserialize;
 use serde_json::Value;
+pub use service::{Action, Edit, Service};
 use std::{
     fs::{self, File},
     os::{fd::AsRawFd, unix::process::CommandExt},
@@ -26,6 +32,7 @@ pub struct Repo {
     dir: File,
     path: PathBuf,
     prefix: String,
+    identity: Option<(String, String)>,
 }
 impl Repo {
     pub fn find(g: &Grant, prefix: &str) -> Result<Option<Self>> {
@@ -44,10 +51,26 @@ impl Repo {
             dir,
             path,
             prefix: prefix.into(),
+            identity: None,
         };
         let actual = repo.line(&["rev-parse", "--show-toplevel"])?;
         if std::path::Path::new(&actual) != repo.path {
             return Err(Fault::Denied);
+        }
+        // A checkout or even a status refresh can invoke project-defined filters.
+        let external = repo.execute(
+            &[
+                "config",
+                "--local",
+                "--name-only",
+                "--get-regexp",
+                r"^filter\..*\.(clean|smudge|process)$",
+            ],
+            None,
+            65536,
+        )?;
+        if external.status.code() != Some(1) {
+            return Err(Fault::GitUnsupported);
         }
         Ok(Some(repo))
     }
@@ -63,6 +86,15 @@ impl Repo {
         })
     }
     fn execute(&self, args: &[&str], input: Option<&[u8]>, max: usize) -> Result<Report> {
+        self.invoke(args, input, max, None)
+    }
+    fn invoke(
+        &self,
+        args: &[&str],
+        input: Option<&[u8]>,
+        max: usize,
+        index: Option<&std::path::Path>,
+    ) -> Result<Report> {
         let _live = self.grant.guard(Access::Execute)?;
         if real_path(&self.dir)? != self.path {
             return Err(Fault::Changed);
@@ -75,6 +107,7 @@ impl Repo {
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .env("GIT_NO_LAZY_FETCH", "1")
+            .env("GIT_NO_REPLACE_OBJECTS", "1")
             .env("GIT_ALLOW_PROTOCOL", "")
             .args([
                 "--no-pager",
@@ -92,8 +125,23 @@ impl Repo {
                 "diff.external=",
                 "-c",
                 "submodule.recurse=false",
+                "-c",
+                "gc.auto=0",
+                "-c",
+                "maintenance.auto=false",
+                "-c",
+                "core.untrackedCache=false",
             ])
             .args(args);
+        if let Some((name, email)) = &self.identity {
+            cmd.env("GIT_AUTHOR_NAME", name)
+                .env("GIT_COMMITTER_NAME", name)
+                .env("GIT_AUTHOR_EMAIL", email)
+                .env("GIT_COMMITTER_EMAIL", email);
+        }
+        if let Some(index) = index {
+            cmd.env("GIT_INDEX_FILE", index);
+        }
         let dir = self.dir.try_clone().map_err(io)?;
         // Use the open, authorized directory after fork, not an unverified path string.
         unsafe {
@@ -139,6 +187,12 @@ pub fn object_id(v: &str) -> bool {
 #[serde(tag = "action", deny_unknown_fields, rename_all = "camelCase")]
 pub enum Read {
     Status,
+    History { path: Option<String>, skip: u32 },
+    Detail { hash: String },
+    Blame { path: String, line: u32 },
+    Branches,
+    Conflict { path: String },
+    Identity,
     Diff { path: String, staged: bool },
 }
 #[derive(Deserialize)]
@@ -156,6 +210,16 @@ pub fn inspect(grant: &Grant, request: Request) -> Result<Value> {
         return Ok(Value::Null);
     };
     match request.query {
+        Read::History { path, skip } => {
+            serde_json::to_value(repo.history(path.as_deref(), skip)?).map_err(|_| Fault::Invalid)
+        }
+        Read::Detail { hash } => Ok(Value::String(repo.detail(&hash)?)),
+        Read::Blame { path, line } => {
+            serde_json::to_value(repo.blame(&path, line)?).map_err(|_| Fault::Invalid)
+        }
+        Read::Branches => serde_json::to_value(repo.branches()?).map_err(|_| Fault::Invalid),
+        Read::Conflict { path } => repo.conflict(&path),
+        Read::Identity => repo.identity(),
         Read::Status => serde_json::to_value(repo.status()?).map_err(|_| Fault::Invalid),
         Read::Diff { path, staged } => Ok(Value::String(repo.diff(&path, staged)?)),
     }

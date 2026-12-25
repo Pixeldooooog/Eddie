@@ -60,7 +60,7 @@ pub fn mkdir(dir: &File, leaf: &str) -> Result<()> {
     }
     Ok(())
 }
-fn unlink_owned(dir: &File, leaf: &str, id: Identity) -> Result<()> {
+pub(crate) fn unlink_owned(dir: &File, leaf: &str, id: Identity) -> Result<()> {
     if Identity::from(&child(dir, leaf, false)?.metadata().map_err(io)?) != id {
         return Err(Fault::Changed);
     }

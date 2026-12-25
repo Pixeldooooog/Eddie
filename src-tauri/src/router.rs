@@ -32,6 +32,7 @@ pub struct Host {
     changes: eddie_host::changes::Service,
     symbols: eddie_host::symbols::Symbols,
     lsp: eddie_host::lsp::Service,
+    git: eddie_host::git::Service,
     pending: AtomicUsize,
 }
 impl Host {
@@ -46,6 +47,7 @@ impl Host {
             let _ = self.documents.release(token);
             let _ = self.panels.release(token);
             let _ = self.changes.release(token);
+            let _ = self.git.release(token);
         }
     }
     pub fn destroy(&self, window: &str) {
@@ -67,6 +69,7 @@ impl Host {
             changes: eddie_host::changes::Service::new(data.join("changes")),
             symbols: eddie_host::symbols::Symbols::default(),
             lsp: eddie_host::lsp::Service::default(),
+            git: eddie_host::git::Service::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -261,6 +264,16 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
                 .outline(&s.grant(label, &ticket, Access::Browse)?, query)?,
         ),
         Request::Lsp(q) => host.lsp.run(s, label, &host.changes, q),
+        Request::GitEdit(q) => {
+            let g = s.grant(label, &q.ticket, Access::Execute)?;
+            let writes = matches!(q.query, eddie_host::git::Action::Apply { .. });
+            let outcome = host.git.run(&g, &host.operations, q);
+            if writes {
+                let _ = host.directories.clear(&g.ticket.token);
+                let _ = host.searches.invalidate(&g.ticket.token);
+            }
+            outcome
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

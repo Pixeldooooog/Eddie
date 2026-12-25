@@ -15,6 +15,7 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    GitEdit(eddie_host::git::Edit),
     Lsp(eddie_host::lsp::Request),
     Symbols {
         ticket: Ticket,

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Git history, line attribution, guarded local branch switching, conflict review, partial staging and commits from a frozen index.
+
 - Reviewed formatting, symbol renaming and code actions for language servers that provide text edits.
 
 - On-demand language servers with negotiated navigation, hover, call hierarchy, plain text completion and versioned diagnostics.
