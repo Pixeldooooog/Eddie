@@ -100,7 +100,9 @@ export function commands(editor: Editor) {
   const loaded = new WeakMap<DocumentTab, Extension>();
   const load = async (tab: DocumentTab, override?: Language) => {
     const selected = detect(tab.target.path, tab.model.doc.line(1).text, override);
+    const changed = tab.language !== selected.language;
     tab.language = selected.language;
+    if (changed) for (const fn of editor.onLanguage) fn(tab);
     tab.languageSource = selected.source;
     try {
       const syntax = await grammar(selected.language);

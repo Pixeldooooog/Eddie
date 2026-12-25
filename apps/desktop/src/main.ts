@@ -8,6 +8,7 @@ import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { GitState } from "./git/status.js";
 import { current } from "./ipc.js";
+import { symbols } from "./languages/symbols.js";
 import { largeFiles } from "./largeFile/index.js";
 import { Agents } from "./panels/index.js";
 import { recovery } from "./recovery/index.js";
@@ -35,6 +36,7 @@ async function start() {
   const search = new Search(explorer, actions);
   const editor = new Editor(explorer, prefs, actions, search);
   editorCommands(editor);
+  symbols(editor);
   saving(editor);
   largeFiles(editor);
   recovery(editor);

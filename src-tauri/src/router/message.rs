@@ -15,6 +15,10 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Symbols {
+        ticket: Ticket,
+        query: eddie_host::symbols::Query,
+    },
     TextDiff {
         ticket: Ticket,
         original: String,

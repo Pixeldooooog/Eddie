@@ -16,7 +16,7 @@ const types = new Set(
     " ",
   ),
 );
-interface State {
+export interface State {
   until: string;
   literal: boolean;
   depth: number;
@@ -34,7 +34,7 @@ function rest(stream: StringStream, state: State) {
   if (state.until.length === 1 && state.until !== "`") state.until = "";
   return state.literal ? "string" : "comment";
 }
-export function grammar(name: Language) {
+export function parser(name: Language): import("@codemirror/language").StreamParser<State> {
   const python = name === "python";
   const hash = [
     "python",
@@ -49,10 +49,13 @@ export function grammar(name: Language) {
     "perl",
     "elixir",
     "graphql",
+    "powershell",
+    "terraform",
+    "cmake",
   ].includes(name);
   const dash = ["sql", "lua", "haskell"].includes(name);
   const line = hash ? "#" : dash ? "--" : "//";
-  return StreamLanguage.define<State>({
+  return {
     name,
     startState: () => ({ until: "", literal: false, depth: 0 }),
     languageData: { commentTokens: { line }, indentOnInput: /^\s*[}\])]\s*$/ },
@@ -61,7 +64,7 @@ export function grammar(name: Language) {
     token(stream, state) {
       if (state.until) return rest(stream, state);
       if (stream.eatSpace()) return null;
-      if (stream.match(line) || (name === "ini" && stream.match(";"))) {
+      if (stream.match(name === "clojure" ? ";" : line) || (name === "ini" && stream.match(";"))) {
         stream.skipToEnd();
         return "comment";
       }
@@ -70,6 +73,15 @@ export function grammar(name: Language) {
         state.literal = false;
         return rest(stream, state);
       }
+      if (name === "css" && stream.match(/^(?:[.#:-][\w-]+|[\w-]+(?=\s*:))/)) return "propertyName";
+      if (name === "json" && stream.match(/^"(?:[^"\\]|\\.)*"(?=\s*:)/)) return "propertyName";
+      if (
+        name === "yaml" &&
+        stream.match(/^[\w.\p{L}-]+(?:[ \t]+[\w.\p{L}-]+)*[ \t]*(?=:(?:\s|$))/u)
+      )
+        return "propertyName";
+      if ((name === "ini" || name === "toml") && stream.sol() && stream.match(/^\[+[^\]]+\]+/))
+        return "heading";
       if (stream.match(/^(?:\d+(?:\.\d*)?(?:[eE][-+]?\d+)?|0x[\da-f]+)/i)) return "number";
       if (stream.match(/^(?:"""|'''|["'`])/)) {
         state.until = stream.current();
@@ -101,5 +113,8 @@ export function grammar(name: Language) {
       if ("+-*=!&%<>|?".includes(c)) return "operator";
       return null;
     },
-  });
+  };
+}
+export function grammar(name: Language) {
+  return StreamLanguage.define<State>(parser(name));
 }

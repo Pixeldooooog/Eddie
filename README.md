@@ -11,6 +11,8 @@ The local app opens files and folders through the macOS picker (⌘O). Use ⇧�
 
 Trust the selected root to edit, split with ⌘\\, save with ⌘S and export a new copy with ⇧⌘S. [Editor evidence](docs/research/editor-evidence.md) covers recovery, encodings and large-file mode.
 
+Use ⌘T for the local outline and ⌥⌘T for approximate project symbols. Change language mode from the status bar.
+
 Start a local Claude Code or Codex session from the right panel. Use ⌘L for a path and line range, ⌥⌘L for text and ⇧⌘L to return. Review and submit in the CLI yourself. [Panel evidence](docs/research/panel-evidence.md) lists the limits.
 
 Open **改动** in the sidebar to compare the current project with a session or manual snapshot. Review selected blocks before reverting. Local and external changes can be merged in the editor before saving. Use ⇧⌘F for project-wide replacement with a preview and a local undo record.

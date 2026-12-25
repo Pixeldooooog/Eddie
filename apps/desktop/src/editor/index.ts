@@ -33,6 +33,8 @@ export class Editor {
   readonly onSaved = new Set<Listener>();
   readonly onOpen = new Set<Listener>();
   readonly onClose = new Set<Listener>();
+  readonly onLanguage = new Set<Listener>();
+  readonly onRender = new Set<Listener>();
   readonly onSelection = new Set<Listener>();
   readonly beforeGuard = new Set<() => Promise<void>>();
   readonly beforeDiscard = new Set<(tab: DocumentTab) => Promise<void>>();
@@ -369,8 +371,10 @@ export class Editor {
     for (const pane of this.panes) pane.dom.classList.toggle("focused", this.active === pane);
     renderTabs(this);
     renderPosition(this);
-    if (tab) this.explorer.showPath(tab.target);
-    else {
+    if (tab) {
+      this.explorer.showPath(tab.target);
+      for (const fn of this.onRender) fn(tab);
+    } else {
       this.explorer.current = undefined;
       breadcrumbs(undefined, () => {});
     }

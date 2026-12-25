@@ -30,6 +30,7 @@ pub struct Host {
     recovery: recovery::Store,
     panels: panels::Panels,
     changes: eddie_host::changes::Service,
+    symbols: eddie_host::symbols::Symbols,
     pending: AtomicUsize,
 }
 impl Host {
@@ -38,6 +39,7 @@ impl Host {
             let token = &root.ticket.token;
             let _ = self.directories.clear(token);
             let _ = self.searches.release(token);
+            let _ = self.symbols.release(token);
             let _ = self.operations.release(token);
             let _ = self.documents.release(token);
             let _ = self.panels.release(token);
@@ -61,6 +63,7 @@ impl Host {
             recovery: recovery::Store::new(data.join("recovery")),
             panels: panels::Panels::default(),
             changes: eddie_host::changes::Service::new(data.join("changes")),
+            symbols: eddie_host::symbols::Symbols::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -250,6 +253,10 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             g.check()?;
             output(diff)
         }
+        Request::Symbols { ticket, query } => output(
+            host.symbols
+                .outline(&s.grant(label, &ticket, Access::Browse)?, query)?,
+        ),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Local outlines, project symbols, selection expansion and embedded stream highlighting.
+
 - Local, ad-hoc signed macOS application bundle via `make internal`.
 - Project-wide plain text and regex replacement with per-block previews and recoverable local operation records.
 - Session snapshots, directory-grouped changes, inline and side-by-side review, selected reversals and conflict merging.
