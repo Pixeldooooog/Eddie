@@ -17,6 +17,8 @@ Start a local Claude Code or Codex session from the right panel. Use ⌘L for a 
 
 Open **改动** in the sidebar to compare the current project with a session or manual snapshot. Review selected blocks before reverting. Local and external changes can be merged in the editor before saving. Use ⇧⌘F for project-wide replacement with a preview and a local undo record.
 
+Select change blocks, a diagnostic, a terminal selection or a commit summary to insert into an assistant. Check the destination and text in the preview.
+
 Open **Git** in the sidebar for local branches, history and line attribution. Stage or unstage selected blocks and review the staged diff before committing. See [Git limits](docs/specs/workspace.md) for hooks and signing.
 
 Press Control plus backtick or use a folder’s context menu to open an independent zsh shell. Command-click a source location to open it in the editor.

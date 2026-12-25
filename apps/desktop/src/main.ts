@@ -1,6 +1,7 @@
 import { Changes } from "./changes/index.js";
 import { Commands } from "./commands/index.js";
 import { Context } from "./context/index.js";
+import { toolSources } from "./context/toolSources.js";
 import { Debugger } from "./debug/index.js";
 import { commands as editorCommands } from "./editor/commands/index.js";
 import { Editor } from "./editor/index.js";
@@ -49,12 +50,13 @@ async function start() {
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);
   agentLinks(agents);
-  new Shells(editor, actions, bottom);
+  const shells = new Shells(editor, actions, bottom);
   new Debugger(editor, bottom);
   const intelligence = new Intelligence(editor, bottom);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);
-  new GitTools(git, changes.batches, sidebar);
+  const gitTools = new GitTools(git, changes.batches, sidebar);
+  toolSources(context, changes, gitTools, intelligence.problems, shells);
   replace(search, changes.batches);
   semanticEdits(intelligence, changes.batches);
   changes.batches.changed.add(() => git.refresh());

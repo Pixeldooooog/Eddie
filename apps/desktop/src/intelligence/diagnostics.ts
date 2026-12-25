@@ -105,6 +105,17 @@ export class Problems {
     this.render();
     if (!data.items && !data.unversioned) this.schedule(tab, attempt);
   }
+  current(tab: DocumentTab, item: Diagnostic) {
+    const data = this.results.get(tab);
+    return (
+      !!data &&
+      data.generation === this.services.get(tab)?.lease.generation &&
+      data.version === tab.model.version &&
+      tab.model.version === item.documentVersion &&
+      data.items?.includes(item) === true &&
+      !tab.model.isComposing
+    );
+  }
   show(tab: DocumentTab) {
     this.bottom.select("diagnostics");
     return this.check(tab, true);

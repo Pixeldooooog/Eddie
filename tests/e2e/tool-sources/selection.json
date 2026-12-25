@@ -1,0 +1,22 @@
+[
+  {
+    "source": "commit",
+    "text": "0123456789abcdef0123456789abcdef01234567 选中的提交",
+    "references": []
+  },
+  {
+    "source": "diff",
+    "text": "src/订单.go\n@@ -8 +10 @@\n-return 7\n+return 8",
+    "references": []
+  },
+  {
+    "source": "diagnostic",
+    "text": "src/订单.go:8:2 缺少参数",
+    "references": []
+  },
+  {
+    "source": "terminal",
+    "text": "only the selected line 🍎",
+    "references": []
+  }
+]

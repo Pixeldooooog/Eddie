@@ -9,6 +9,8 @@
     color: var(--remove);
   }
   .git-diff {
+    user-select: text;
+    -webkit-user-select: text;
     overflow: auto;
     max-height: 60vh;
     color: var(--ink);

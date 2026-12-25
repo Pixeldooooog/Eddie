@@ -10,6 +10,7 @@ import { type Option, picker } from "../commands/palette.js";
 import { node } from "../dom.js";
 import { control, dialog, status } from "../shell/controls.js";
 import type { Repository } from "./operations.js";
+import type { PatchAction } from "./status.js";
 
 const commits = (v: unknown): v is Commit[] =>
   Array.isArray(v) && v.length <= 100 && v.every(commit);
@@ -19,6 +20,7 @@ const caption = (c: Commit) =>
   `${c.hash.slice(0, 8)} · ${c.author} · ${new Date(c.at * 1000).toLocaleDateString()}`;
 
 export class History {
+  patch: PatchAction | undefined;
   send: ((repo: Repository, commit: Commit) => unknown) | undefined;
   async detail(repo: Repository, item: Commit) {
     const patch = await repo.read({ action: "detail", hash: item.hash }, string);
@@ -26,6 +28,7 @@ export class History {
     const view = node("pre", "git-diff", patch);
     view.tabIndex = 0;
     content.append(view);
+    if (this.patch) content.append(this.patch(repo.root, view, box));
     if (this.send)
       content.append(
         control(

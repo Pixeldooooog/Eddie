@@ -110,6 +110,33 @@ fn aw1_to_aw5_real_pty_preserves_target_and_never_adds_return() {
         all.extend(bytes);
     }
     assert_eq!(all.iter().filter(|&&b| b == b'\r').count(), 0);
+    // R12 and R28. These same payloads are produced from nonadjacent UI
+    // selections in the browser-package test. The second PTY must stay empty.
+    let source: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../tool-sources/selection.json")).unwrap();
+    for item in source {
+        let mut body = item.clone();
+        body["panel"] = serde_json::json!(first);
+        body["bracketed"] = serde_json::json!(true);
+        body["large"] = serde_json::json!(false);
+        body["sensitive"] = serde_json::json!(false);
+        let mut selected: Insert = serde_json::from_value(body).unwrap();
+        panels.insert(&grant, &selected).unwrap();
+        let text = item["text"].as_str().unwrap();
+        assert_eq!(
+            read(&first, b"\x1b[201~"),
+            format!("\x1b[200~{text}\x1b[201~").as_bytes()
+        );
+        assert!(panels.pull(&grant, &other).unwrap().data.is_empty());
+        selected.references.push(Reference {
+            path: "src/order.go".into(),
+            directory: false,
+            start: None,
+            end: None,
+            disk: None,
+        });
+        assert_eq!(panels.insert(&grant, &selected), Err(Fault::Invalid));
+    }
     input.text = Some("one\r".into());
     assert!(panels.insert(&grant, &input).is_err());
     input.text = None;

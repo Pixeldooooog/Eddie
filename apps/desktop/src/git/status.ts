@@ -24,7 +24,13 @@ export function details(item: Entry) {
   ];
   return flags.filter(Boolean).join(" · ");
 }
+export type PatchAction = (
+  root: Root,
+  body: HTMLElement,
+  box: HTMLDialogElement,
+) => HTMLButtonElement;
 export class GitState {
+  patch: PatchAction | undefined;
   private cached = new Map<string, Map<string, Entry>>();
   private current: GitStatus | null = null;
   private attempts = new Map<string, number>();
@@ -150,6 +156,7 @@ export class GitState {
     );
     const body = node("pre", "git-diff", text || details(file));
     body.tabIndex = 0;
+    if (this.patch && text) content.append(this.patch(root, body, box));
     content.append(
       body,
       control("转到文件", () => {

@@ -1,4 +1,5 @@
 import {
+  type Comparison,
   comparison,
   type Item,
   kinds,
@@ -29,6 +30,7 @@ export function grouped(items: Item[]) {
   return folders;
 }
 export class Changes {
+  send: ((root: Root, item: Comparison, indices: number[]) => void) | undefined;
   readonly batches: Batches;
   readonly page: HTMLElement;
   private header = node("div", "bar");
@@ -299,6 +301,9 @@ export class Changes {
         .filter(Boolean)
         .join(" "),
       ...(sample.reversible ? { action } : {}),
+      ...(this.send && sample.hunks.length
+        ? { send: (row: Comparison, indices: number[]) => this.send?.(root, row, indices) }
+        : {}),
       ...(item.kind !== "deleted"
         ? {
             edit: (line: number) =>

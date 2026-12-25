@@ -52,6 +52,13 @@ impl Panels {
         {
             return Err(Fault::Forbidden);
         }
+        if matches!(
+            request.source,
+            Source::Diff | Source::Commit | Source::Terminal | Source::Diagnostic
+        ) && (!refs.is_empty() || request.text.is_none())
+        {
+            return Err(Fault::Invalid);
+        }
         if refs.len() > 64 || request.text.as_ref().is_some_and(|t| t.len() > 16384) {
             return Err(Fault::Limit);
         }

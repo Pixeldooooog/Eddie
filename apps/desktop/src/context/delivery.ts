@@ -22,8 +22,10 @@ export async function deliver(endpoint: Endpoint, body: Payload, verify = () => 
   const plan = prepare(body, panel, view.running, view.term.modes.bracketedPasteMode);
   const { request: input } = plan;
   const { multiline } = plan;
-  if (plan.long || plan.changed || multiline || plan.sensitive) {
+  const tool = ["commit", "diff", "diagnostic", "terminal"].includes(body.source);
+  if (tool || plan.long || plan.changed || multiline || plan.sensitive) {
     const why = [
+      tool ? "仅插入以下选中内容，请核对目标" : "",
       plan.sensitive ? "可能包含密钥或敏感路径，请检查" : "",
       plan.changed ? "已移除控制字符或标准化换行" : "",
       multiline ? "多行或制表符粘贴" : "",

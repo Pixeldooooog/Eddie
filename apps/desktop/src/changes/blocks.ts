@@ -46,7 +46,7 @@ export function inspectBlocks(rows: Comparison[], options: Inspect): Promise<Pic
   const footer = node("div", "choices");
   const count = node("strong", "truncate");
   const selectable = Boolean(options.action || options.send);
-  const selected = options.action ? allBlocks(rows) : new Set<string>();
+  const selected = options.action && !options.send ? allBlocks(rows) : new Set<string>();
   let answer: PickBlocks[] = [];
   const apply = control(
     options.action ?? "确认",
@@ -181,10 +181,12 @@ export function inspectBlocks(rows: Comparison[], options: Inspect): Promise<Pic
       control(
         "插入助手",
         () => {
-          const first = rows[0],
-            indices = selections(rows, selected)[0]?.hunks;
+          const picks = selections(rows, selected);
+          const first =
+              picks.length === 1 ? rows.find((row) => row.path === picks[0]?.path) : undefined,
+            indices = picks[0]?.hunks;
           if (!first || !indices?.length) {
-            count.textContent = "请先选择要插入的块";
+            count.textContent = "请在一个文件中选择要插入的块";
             return;
           }
           box.close();

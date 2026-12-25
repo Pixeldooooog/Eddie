@@ -134,9 +134,9 @@ export class Context {
     }
     return dest;
   }
-  async send(root: Root, body: Payload) {
+  async send(root: Root, body: Payload, verify = () => true) {
     const to = this.require(root);
-    if (to) await deliver(to, body, () => !!this.editor.project.rootFor(root.ticket));
+    if (to) await deliver(to, body, () => verify() && !!this.editor.project.rootFor(root.ticket));
   }
   async nodes(items: Row[], target?: Endpoint) {
     const first = items[0];
