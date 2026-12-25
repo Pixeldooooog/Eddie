@@ -6,7 +6,7 @@ Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和�
 
 ## 当前仓库
 
-`packages/eddie` 提供 TypeScript 模板的版本入口，`crates/eddie-core` 是无第三方依赖的 Rust 库。`make check` 校验两端清单、包边界、Rust 代码与文档。`apps/` 为空。独立的 [T105 验证窗口](research/desktop-probes.md)只读取固定样本，由 Rust 校验编号和分块范围，CodeMirror 持有临时状态，不写回磁盘。没有产品级窗口、私有包或模型调用。详见[模板验收](research/template-evidence.md)。
+`packages/eddie` 提供 TypeScript 模板的版本入口，`crates/eddie-core` 是无第三方依赖的 Rust 库。`make check` 校验两端清单、包边界、Rust 代码与文档。`apps/` 为空。独立的 [T105 验证窗口](research/desktop-probes.md)只读取固定样本，由 Rust 校验编号和分块范围，CodeMirror 持有临时状态，不写回磁盘。[内置终端实验](research/runtime-probes.md#t106-终端原型)位于 `tests/live/`，在合成目录启动用户指定的原版 CLI。Rust 持有单个 PTY，WebView 逐块拉取字节交给 xterm.js，不解析对话、保存输出或代答审批。实验模块不进入模板包。详见[模板验收](research/template-evidence.md)。
 
 ## 目标分层
 

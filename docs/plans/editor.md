@@ -216,7 +216,7 @@ type Change = {
 - [x] T102 （2026-12-24）核查在第三方终端内运行官方 CLI 的登录、订阅与使用条款，以及 `--ide` 连接是否允许第三方编辑器使用（[接入核查](../research/runtime-probes.md#官方来源与判定)，Claude 联动未获证实，两家交互待实测）— R14–R16
 - [x] T103 [P] （2026-12-25）生成可重建语料，断言数量、尺寸、目录深度、符号链接与预埋检索结果（[合成语料复核](../research/fixture-evidence.md)，未启动助手或语言服务）— T101
 - [ ] T105 （2026-12-25 [部分实测](../research/desktop-probes.md)，余项暂缓）用相同项目测试 Tauri 系统 WebView、CodeMirror 6 的启动、IME、长行、分屏和资源，同机记录 VS Code 与 Zed 的等价操作作对照（`benchmarks/desktop/`）— T103
-- [ ] T106 在内置终端原型中运行真实 `claude`，验证上表终端项、引用插入、权限模式参数和 `--ide` 联动（`tests/live/claude/`）— T102
+- [ ] T106 （2026-12-25 [原型与实进程](../research/runtime-probes.md#t106-终端原型)，交互未验）在内置终端原型中运行真实 `claude`，验证上表终端项、引用插入、权限模式参数和 `--ide` 联动（`tests/live/claude/`）— T102
 - [ ] T107 在同一原型中运行真实 `codex`，验证终端项、引用插入、审批与沙箱参数，核实是否存在编辑器联动入口（`tests/live/codex/`）— T102
 - [ ] T111 用同一棵虚拟目录树比较 Solid 与 React 的渲染、生态和维护成本（`benchmarks/ui/`）— T103
 - [ ] T112 验证 Rust 与 TypeScript 共用契约的生成方式，以及恢复记录的存储选择（`docs/research/foundation-probes.md`）— R24、R27
@@ -404,16 +404,18 @@ type Change = {
 
 - 2026-12-25 13:54 T105 在 `dc40fb7` 后提交可运行的[桌面原型与首轮证据](../research/desktop-probes.md)。用户要求先做功能，暂缓这一轮走查，保留 PF-1、PF-2、PF-6、D1、D2 与同机对照缺口，不视为通过，不改预算。T114 仅衔接已具备的原型功能。新增 CodeMirror state 6.7.6、view 6.44.5、commands 6.11.2（MIT，编辑与撤销），Tauri 2.12.7、tauri-build 2.7.6、@tauri-apps/api 2.13.0（窗口与 IPC），libc 0.2.191（文件打开和进程采样）、serde 1.0.229、serde_json 1.0.154（有界观测数据），后三组为 MIT 或 Apache-2.0。
 
+- 2026-12-25 14:00 T106 在 `faf1600` 后实现[独立终端](../research/runtime-probes.md#t106-终端原型)，新增 @xterm/xterm 6.0.0（终端渲染）与 @xterm/addon-fit 0.11.0（尺寸适配），均为 MIT。沿用 T105 的 Tauri、libc、Serde 版本及许可证用于窗口、PTY 与输入校验。真实 CLI 仅运行公开命令，夹具、真实 PTY 和命令均通过。交互授权、人工手感和官方输入框未验，未做 `--ide` 连接，留到用户试用按项记录。
+
 ### 交接记录
 
 | 项目 | 位置或操作 |
 |---|---|
-| 接手角色 | 阶段 1 开发者，T105 走查暂缓，T106 继续 |
+| 接手角色 | 阶段 1 开发者，T107 复用内置终端 |
 | 仓库和工作树 | `apps/eddie`，本地 `main` 基线 `d771ef3`，无远程。用 `git log -1 --oneline` 核对最新任务提交，T102 为 `38e7871`，T101 为 `6aa9ebc` |
 | 核对版本 | 在仓库根执行 `git status --short --branch` 和 `git rev-parse --verify HEAD`。若已有提交，按当时 HEAD 核对本计划、规格和证据，不能把本记录日期当作代码版本 |
 | 首先复验 | 在现有依赖上运行 `make check`，仅覆盖模板与文档，不验证 CLI 使用许可或实际登录 |
 | 评审顺序 | 先看[决策 0002](../decisions/0002-agent-integration.md)和[文件目录与助手面板](../specs/agent-workspace.md)，再看[阶段 1 的通过条件](#阶段-1-先验证最影响选型的风险) |
-| 下一项工作 | 优先完成内置终端和最小链路。实测、人工验收和功能分别记录，T114 后等用户反馈。 |
+| 下一项工作 | 核实 Codex 的审批及沙箱参数。原型试用后另记两家交互结果，未通过不进入阶段 2。 |
 
 ## 意外发现
 

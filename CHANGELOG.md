@@ -8,4 +8,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Interactive terminal probe for the locally installed Claude Code CLI in a synthetic project.
 - Local macOS reading and input probe for generated samples, including split views and cancellable large file reads.

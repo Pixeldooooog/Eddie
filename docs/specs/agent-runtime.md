@@ -1,6 +1,6 @@
 # 官方 CLI 助手面板
 
-状态：草稿，全部能力待实现　　最后更新：2026-12-24
+状态：草稿，有合成项目终端原型，未完成真人验收　　最后更新：2026-12-25
 
 对应[开发计划](../plans/editor.md) R10–R17、R19、R28，依据[决策 0002](../decisions/0002-agent-integration.md)。面板是运行官方 CLI 的内置终端。对话内容、账号和执行权限都属于 CLI。
 
@@ -22,7 +22,7 @@
 | 能力 | Claude Code | Codex | 其他 CLI |
 |---|---|---|---|
 | 新建、继续 | `claude`、`--continue`、`--resume` | `codex`、`codex resume` | 用户填写启动命令 |
-| 修改前先询问 | `--permission-mode`，具体取值待验证 | `--sandbox` 与 `--ask-for-approval` 的组合待验证 | 不承诺 |
+| 修改前先询问 | `--permission-mode manual`，帮助已核对，真实审批待验 | `--sandbox` 与 `--ask-for-approval` 的组合待验证 | 不承诺 |
 | 插入路径和文本 | 待验证 | 待验证 | 尽力支持 |
 | 选区与 diff 联动 | 有 `--ide` 选项，未证实第三方协议授权，当前不支持 | 主帮助未见同类选项，待验证 | 不支持 |
 

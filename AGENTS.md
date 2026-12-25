@@ -13,6 +13,7 @@ packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为�
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
 apps/                标准模板保留的应用入口目录，当前为空
 benchmarks/          阶段 1 合成场景、语料生成、桌面原型与测量方法，生成物放在仓库外
+tests/live/          独立终端验证，只用 S7 与本机官方 CLI
 scripts/             依赖边界和文档检查
 docs/                方案、计划、证据与操作指南
 .agents/skills/      仓库流程，.claude/skills 指向此处
@@ -30,6 +31,7 @@ make test          # 仅运行两端测试
 make build         # 浏览器模块与 Rust 开发库
 bun benchmarks/fixtures/run.ts check  # 全量生成并复核固定样本
 bun benchmarks/desktop/build.ts       # 先安装该目录的锁定依赖，见开发指南
+bun tests/live/run.ts claude          # 仅手动在合成项目中试用
 bun test packages/eddie/test/index.test.ts
 cargo test --locked -p eddie-core --test version
 ```
