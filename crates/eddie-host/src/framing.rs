@@ -3,9 +3,11 @@
 use eddie_core::commands::{Fault, Result};
 use serde_json::Value;
 use std::{
+    fs::File,
     io::{ErrorKind, Read, Write},
+    os::unix::net::UnixListener,
     os::{fd::AsRawFd, unix::process::CommandExt},
-    process::{Child, ChildStdin, ChildStdout, Command, Stdio},
+    process::{Child, Command, Stdio},
     time::Instant,
 };
 
@@ -37,8 +39,8 @@ fn nonblocking(fd: &impl AsRawFd) -> Result<()> {
 }
 pub struct Channel {
     child: Child,
-    input: ChildStdin,
-    output: ChildStdout,
+    input: File,
+    output: File,
     buffer: Vec<u8>,
     body: Option<(usize, usize)>,
 }
@@ -53,6 +55,13 @@ impl Channel {
             .map_err(|_| Fault::Unavailable)?;
         let input = child.stdin.take().ok_or(Fault::Unavailable)?;
         let output = child.stdout.take().ok_or(Fault::Unavailable)?;
+        Self::open(
+            child,
+            std::os::fd::OwnedFd::from(input).into(),
+            std::os::fd::OwnedFd::from(output).into(),
+        )
+    }
+    fn open(child: Child, input: File, output: File) -> Result<Self> {
         let io = Self {
             child,
             input,
@@ -63,6 +72,62 @@ impl Channel {
         nonblocking(&io.input)?;
         nonblocking(&io.output)?;
         Ok(io)
+    }
+    /// Delve dials our private socket. No TCP listener and no unauthenticated peer.
+    pub fn local(
+        command: &mut Command,
+        listener: UnixListener,
+        until: Instant,
+        cancel: impl Fn() -> bool,
+    ) -> Result<Self> {
+        listener.set_nonblocking(true).map_err(crate::io)?;
+        let mut child = command
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0)
+            .spawn()
+            .map_err(|_| Fault::Unavailable)?;
+        let accept = || -> Result<(File, File)> {
+            while Instant::now() < until {
+                if cancel() {
+                    return Err(Fault::Cancelled);
+                }
+                if !ready(&listener, libc::POLLIN, until)? {
+                    continue;
+                }
+                let (stream, _) = listener.accept().map_err(crate::io)?;
+                let mut pid = 0_i32;
+                let mut len = std::mem::size_of::<i32>() as libc::socklen_t;
+                // Darwin identifies the process that established this Unix stream.
+                let code = unsafe {
+                    libc::getsockopt(
+                        stream.as_raw_fd(),
+                        libc::SOL_LOCAL,
+                        libc::LOCAL_PEERPID,
+                        (&mut pid as *mut i32).cast(),
+                        &mut len,
+                    )
+                };
+                if code != 0 || pid != child.id() as i32 {
+                    return Err(Fault::Forbidden);
+                }
+                let input = File::from(std::os::fd::OwnedFd::from(stream));
+                let output = input.try_clone().map_err(crate::io)?;
+                return Ok((input, output));
+            }
+            Err(Fault::Timeout)
+        };
+        match accept() {
+            Ok((input, output)) => Self::open(child, input, output),
+            Err(e) => {
+                unsafe {
+                    libc::kill(-(child.id() as i32), libc::SIGKILL);
+                }
+                let _ = child.wait();
+                Err(e)
+            }
+        }
     }
     pub fn pid(&self) -> u32 {
         self.child.id()

@@ -21,6 +21,8 @@ export const descriptions = {
   "service.timeout": "服务未在限定时间内响应",
   "change.conflict": "版本或路径变化、另有未保存编辑，请重新比较",
   "change.partial": "操作只完成了一部分，请逐项核对",
+  "debug.rejected": "适配器拒绝请求。请核对配置、断点和系统调试许可",
+  "debug.exited": "调试器已断开，已停止本次会话",
   "git.unsupported": "此仓库的配置、钩子、文件类型或操作状态需要在外部 Git 中处理",
   "git.dirty": "请先处理未保存、未跟踪、暂存或冲突文件，再切换分支",
   "git.markers": "仍有冲突标记，请先合并并保存",

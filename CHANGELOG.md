@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Launch previews, conditional breakpoints, stepping, stack and variable views for DAP adapters. Live adapter acceptance is pending.
+
 - Independent zsh terminals with directory tracking, source links, clipboard checks and running-job prompts.
 
 - Git history, line attribution, guarded local branch switching, conflict review, partial staging and commits from a frozen index.

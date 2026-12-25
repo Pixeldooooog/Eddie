@@ -21,6 +21,8 @@ Open **Git** in the sidebar for local branches, history and line attribution. St
 
 Press Control plus backtick or use a folder’s context menu to open an independent zsh shell. Command-click a source location to open it in the editor.
 
+Toggle breakpoints in the gutter or with F9 and review the launch configuration with F5. Debugging requires an installed adapter and system permission. Live debugging remains unverified.
+
 ## Documentation
 
 - [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)

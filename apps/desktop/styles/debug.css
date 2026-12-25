@@ -1,0 +1,73 @@
+@layer components {
+  .cm-editor .cm-gutter.debug-gutter {
+    width: 15px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .cm-editor .debug-gutter .cm-gutterElement:hover {
+    background: color-mix(in srgb, var(--remove) 15%, transparent);
+  }
+  .breakpoint-dot {
+    font-size: 12px;
+    color: var(--remove);
+  }
+  .debug-list select {
+    max-width: 100%;
+  }
+  .debug-config {
+    width: min(93vw, 580px);
+  }
+  .debug-config label > span {
+    width: 96px;
+    flex: none;
+  }
+  .debug-config label input:not([type="checkbox"]),
+  .debug-config label select {
+    flex: 1;
+    min-width: 0;
+  }
+  .debug-config input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+  .debug-tools {
+    overflow-x: auto;
+  }
+  .debug-tools button {
+    flex: none;
+  }
+  .debug-panes {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(190px, 1fr) minmax(150px, 1fr);
+    overflow: auto;
+  }
+  .debug-list,
+  .debug-output {
+    min-width: 0;
+    overflow: auto;
+    padding: 6px;
+    border-right: var(--border);
+    font: 12px / 1.55 var(--mono);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .debug-output,
+  .debug-value {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .debug-list button {
+    width: 100%;
+    display: flex;
+    justify-content: start;
+    text-align: left;
+  }
+  .debug-list summary {
+    cursor: pointer;
+  }
+  .debug-indent {
+    padding-left: 10px;
+    border-left: var(--border);
+  }
+}

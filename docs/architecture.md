@@ -30,7 +30,7 @@ Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和�
 
 `changes` 在助手启动前保存可比较的状态，`eddie-core/src/review` 根据已知前像判断能否恢复，并计算保留行尾的差异。`eddie-host/src/changes` 持有预览与本地日志，复用文档写入锁和原子替换。`apps/desktop/src/changes` 在写入前核对打开文档、写入后回读，保留本地撤销历史。详见[改动查看与撤销](specs/review.md)。
 
-`eddie-host/src/git` 使用已授权工作区目录句柄和受限参数调用系统 Git。Git 写入在 `git/service` 产生单次确认，在 `git/index` 锁定索引，提交与本地分支切换独立预检。`process` 约束非交互子进程的输出、等待时间和进程组。`src-tauri/src/router/message.rs` 定义界面请求，处理逻辑按领域委托给宿主。
+`eddie-host/src/git` 使用已授权工作区目录句柄和受限参数调用系统 Git。Git 写入在 `git/service` 产生单次确认，在 `git/index` 锁定索引，提交与本地分支切换独立预检。`debug` 和 `lsp` 复用 `framing` 的有界消息传输。调试适配器独立管理启动预览、暂停身份、断点、条件求值和进程清理。`process` 约束非交互子进程的输出、等待时间和进程组。`src-tauri/src/router/message.rs` 定义界面请求，处理逻辑按领域委托给宿主。
 
 ## 目标分层
 

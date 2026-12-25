@@ -33,6 +33,7 @@ pub struct Host {
     symbols: eddie_host::symbols::Symbols,
     lsp: eddie_host::lsp::Service,
     git: eddie_host::git::Service,
+    debug: eddie_host::debug::Service,
     pending: AtomicUsize,
 }
 impl Host {
@@ -43,6 +44,7 @@ impl Host {
             let _ = self.searches.release(token);
             let _ = self.symbols.release(token);
             let _ = self.lsp.release(token);
+            let _ = self.debug.release(token);
             let _ = self.operations.release(token);
             let _ = self.documents.release(token);
             let _ = self.panels.release(token);
@@ -70,6 +72,7 @@ impl Host {
             symbols: eddie_host::symbols::Symbols::default(),
             lsp: eddie_host::lsp::Service::default(),
             git: eddie_host::git::Service::default(),
+            debug: eddie_host::debug::Service::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -284,6 +287,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             outcome
         }
         Request::Shell(config) => output(host.panels.shell(s, label, config)?),
+        Request::Debug(q) => host.debug.run(s, label, &host.operations, q),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

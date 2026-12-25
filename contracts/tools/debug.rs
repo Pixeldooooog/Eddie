@@ -38,7 +38,7 @@ pub struct Breakpoint {
     pub line: u32,
     pub condition: Option<String>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Config {
     pub adapter: Adapter,

@@ -49,3 +49,7 @@ path="../../tests/live/languages/main.rs"
 [[test]]
 name="terminal-debug"
 path="../../tests/integration/terminal-debug/transport.rs"
+
+[[example]]
+name="debug-check"
+path="../../tests/live/debug/main.rs"

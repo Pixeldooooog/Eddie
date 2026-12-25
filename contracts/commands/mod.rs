@@ -47,6 +47,10 @@ pub enum Fault {
     Conflict,
     #[serde(rename = "change.partial")]
     Partial,
+    #[serde(rename = "debug.rejected")]
+    DebugRejected,
+    #[serde(rename = "debug.exited")]
+    DebugExited,
     #[serde(rename = "git.unsupported")]
     GitUnsupported,
     #[serde(rename = "git.dirty")]
