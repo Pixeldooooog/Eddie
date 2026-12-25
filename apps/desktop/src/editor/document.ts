@@ -20,18 +20,20 @@ export class DocumentTab {
   readonly lease: string | null;
   readonly owner: string | null;
   conflict = false;
+  lastDirty = false;
   saving = false;
   private marked = false;
   private marks = Promise.resolve();
   constructor(
     readonly target: Target,
     source: Data,
+    restoreEndings = false,
   ) {
     this.disk = source.disk;
     this.format = source.format;
     this.lease = source.lease;
     this.owner = source.owner;
-    this.model = new BufferModel(source.text, this.format.ending);
+    this.model = new BufferModel(source.text, this.format.ending, restoreEndings);
   }
   get key() {
     return keyOf(this.target);
@@ -52,8 +54,8 @@ export class DocumentTab {
       (path === target.path || path.startsWith(`${target.path}/`))
     );
   }
-  mark() {
-    if (!this.lease || this.marked === this.dirty) return;
+  mark(force = false) {
+    if (!this.lease || (!force && this.marked === this.dirty)) return;
     const dirty = this.dirty;
     this.marked = dirty;
     const args = {

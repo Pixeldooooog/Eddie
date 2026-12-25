@@ -83,3 +83,15 @@ test("WS-5 an explicit save breaks adjacent typing into two undo groups", () => 
   expect(model.raw()).toBe("ab");
   expect(model.dirty).toBe(false);
 });
+
+test("WS-5 manual merge retains original line endings and a clean undo baseline", () => {
+  const model = new BufferModel("disk\n", "lf", true);
+  model.restoreText("local\r\n下一行\r");
+  expect(model.raw()).toBe("local\r\n下一行\r");
+  expect(model.dirty).toBe(true);
+  expect(model.undo("left")).toBe(true);
+  expect(model.raw()).toBe("disk\n");
+  expect(model.dirty).toBe(false);
+  expect(model.redo("left")).toBe(true);
+  expect(model.raw()).toBe("local\r\n下一行\r");
+});

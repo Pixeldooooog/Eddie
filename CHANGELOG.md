@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Version-checked saves, export to a new file, encoding preview and three-way conflict comparison.
 - Multi-cursor editing, find and replace, folding and lazy code and markup highlighting.
 - Shared CodeMirror documents, previews, pinned tabs, split views, navigation history and one writer per file.
 - Quick Open by relative path and line, incremental content search, cancellation and regex filters.

@@ -133,8 +133,21 @@ pub fn replace_with(
             if read(dir, leaf, previous.len() as u64).map_err(|_| Fault::Changed)? != previous {
                 return Err(Fault::Changed);
             }
+            // Preserve ACLs and extended attributes without copying timestamps or contents.
+            let copied = unsafe {
+                libc::fcopyfile(
+                    target.as_raw_fd(),
+                    temp.as_raw_fd(),
+                    std::ptr::null_mut(),
+                    libc::COPYFILE_ACL | libc::COPYFILE_XATTR,
+                )
+            };
+            if copied != 0 {
+                return Err(io(std::io::Error::last_os_error()));
+            }
             temp.set_permissions(std::fs::Permissions::from_mode(m.mode() & 0o777))
                 .map_err(io)?;
+            temp.sync_all().map_err(io)?;
             Some(Identity::from(&m))
         } else {
             None

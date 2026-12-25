@@ -1,5 +1,6 @@
-mod codec;
+pub(crate) mod codec;
 pub mod disk;
+mod save;
 use crate::{boundary::real_path, files::operations::Operations, lifecycle::Grant, lock, opaque};
 use eddie_core::{
     commands::{Fault, Result},
@@ -23,6 +24,15 @@ pub struct Documents {
 }
 impl Documents {
     pub fn open(&self, grant: &Grant, path: &str, mode: Mode) -> Result<Opened> {
+        self.read_as(grant, path, mode, None)
+    }
+    pub fn read_as(
+        &self,
+        grant: &Grant,
+        path: &str,
+        mode: Mode,
+        hint: Option<eddie_core::documents::Encoding>,
+    ) -> Result<Opened> {
         grant.check()?;
         let file = grant.boundary.file(path)?;
         let actual = real_path(&file)?;
@@ -46,10 +56,15 @@ impl Documents {
         if stamp != disk.stamp {
             return Err(Fault::Changed);
         }
-        if bytes.contains(&0) {
+        if bytes.contains(&0)
+            && !matches!(
+                hint.unwrap_or_else(|| codec::detect(&bytes)),
+                eddie_core::documents::Encoding::Utf16Le | eddie_core::documents::Encoding::Utf16Be
+            )
+        {
             return Ok(Opened::Binary { size, stamp });
         }
-        let (text, format) = match codec::decode(&bytes) {
+        let (text, format) = match codec::decode(&bytes, hint) {
             Ok(value) => value,
             Err(_) => return Ok(Opened::Encoding { size, stamp }),
         };
@@ -91,6 +106,7 @@ impl Documents {
             .find(|(_, w)| w.disk.id == disk.id || w.actual == actual)
         {
             if w.token == g.ticket.token && w.path == path {
+                w.disk = disk.clone();
                 w.refs = w.refs.checked_add(1).ok_or(Fault::Limit)?;
                 return Ok((Some(id.clone()), None));
             }
@@ -153,3 +169,4 @@ impl Documents {
         Ok(())
     }
 }
+pub use save::export_copy;

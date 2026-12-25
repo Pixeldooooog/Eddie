@@ -30,6 +30,7 @@ export class Editor {
   readonly gate = new OpenGate();
   readonly views = node("div", "editor-views");
   readonly onCommit = new Set<Listener>();
+  readonly onSaved = new Set<Listener>();
   readonly onOpen = new Set<Listener>();
   readonly onClose = new Set<Listener>();
   readonly onSelection = new Set<Listener>();
@@ -134,11 +135,11 @@ export class Editor {
   }
   private track(tab: DocumentTab) {
     this.docs.set(tab.key, tab);
-    let previousDirty = tab.dirty;
+    tab.lastDirty = tab.dirty;
     tab.model.onCommit(() => {
       tab.mark();
-      let update = previousDirty !== tab.dirty;
-      previousDirty = tab.dirty;
+      let update = tab.lastDirty !== tab.dirty;
+      tab.lastDirty = tab.dirty;
       for (const pane of this.panes)
         if (pane.preview === tab) {
           pane.preview = undefined;
@@ -201,7 +202,7 @@ export class Editor {
       }
       if (loaded.kind !== "text") return this.special(target, loaded);
       if (doc && options.reload) {
-        if (doc.dirty || doc.saving || doc.model.isComposing) {
+        if (this.docs.get(doc.key) !== doc || doc.dirty || doc.saving || doc.model.isComposing) {
           free();
           doc.conflict = true;
           this.render();
@@ -239,6 +240,9 @@ export class Editor {
       this.explorer.branches.reveal(doc.target).catch(report);
   }
   replace(old: DocumentTab, fresh: DocumentTab) {
+    if (this.docs.get(old.key) !== old) throw "command.stale";
+    fresh.model.version = old.model.version + 1;
+    fresh.mark(true);
     for (const fn of this.onClose) fn(old);
     this.docs.delete(old.key);
     this.track(fresh);

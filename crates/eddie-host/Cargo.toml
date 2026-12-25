@@ -6,6 +6,7 @@ license.workspace=true
 publish=false
 
 [dependencies]
+core-foundation-sys = "=0.8.7"
 eddie-core={path="../eddie-core"}
 libc="=0.2.191"
 serde={version="=1.0.229",features=["derive"]}

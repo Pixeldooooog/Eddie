@@ -75,8 +75,9 @@ export class BufferModel {
   constructor(
     raw: string,
     private ending: Format["ending"],
+    restoreEndings = false,
   ) {
-    const field = ending === "mixed" ? endingState(raw) : undefined;
+    const field = restoreEndings || ending === "mixed" ? endingState(raw) : undefined;
     this.lineMap = field;
     const extensions = [history(), EditorState.allowMultipleSelections.of(true)];
     if (field)
@@ -114,6 +115,15 @@ export class BufferModel {
     return snapshot.doc
       .toString()
       .replaceAll("\n", () => separators[snapshot.codes[i++] ?? "n"] ?? "\n");
+  }
+  restoreText(text: string) {
+    if (this.isComposing) throw "service.busy";
+    const tr = this.state.update({
+      changes: { from: 0, to: this.doc.length, insert: Text.of(text.split(/\r\n?|\n/)) },
+      effects: this.lineMap ? [restore.of(codes(text))] : [],
+      annotations: isolateHistory.of("full"),
+    });
+    this.commit("restore", tr, false);
   }
   savedText() {
     return this.raw(this.baseline);

@@ -38,3 +38,26 @@ fn dialog() -> Result<Vec<PathBuf>> {
         })
         .collect()
 }
+
+pub fn destination(window: &WebviewWindow) -> Result<PathBuf> {
+    let (send, receive) = sync_channel(1);
+    window
+        .run_on_main_thread(move || {
+            let _ = send.send(save_dialog());
+        })
+        .map_err(|_| Fault::Unavailable)?;
+    receive
+        .recv_timeout(std::time::Duration::from_secs(600))
+        .map_err(|_| Fault::Timeout)?
+}
+fn save_dialog() -> Result<PathBuf> {
+    let mtm = MainThreadMarker::new().ok_or(Fault::Unavailable)?;
+    let picker = objc2_app_kit::NSSavePanel::savePanel(mtm);
+    if picker.runModal() != NSModalResponseOK {
+        return Err(Fault::Cancelled);
+    }
+    picker
+        .URL()
+        .and_then(|url| url.to_file_path())
+        .ok_or(Fault::InvalidPath)
+}

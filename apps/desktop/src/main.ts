@@ -1,6 +1,7 @@
 import { Commands } from "./commands/index.js";
 import { commands as editorCommands } from "./editor/commands/index.js";
 import { Editor } from "./editor/index.js";
+import { saving } from "./editor/save.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
@@ -26,6 +27,7 @@ async function start() {
   const search = new Search(explorer, actions);
   const editor = new Editor(explorer, prefs, actions, search);
   editorCommands(editor);
+  saving(editor);
   shell.focus("editor");
 }
 start().catch(report);

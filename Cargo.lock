@@ -774,6 +774,7 @@ dependencies = [
 name = "eddie-host"
 version = "0.1.0"
 dependencies = [
+ "core-foundation-sys",
  "eddie-core",
  "libc",
  "regex",

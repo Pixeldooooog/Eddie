@@ -1,3 +1,4 @@
+use eddie_core::documents::{Edit, Encoding, Format};
 use eddie_core::{
     commands::{Fault, Result},
     workspace::Ticket,
@@ -7,6 +8,7 @@ use eddie_core::{
     files::{Listing, Observe},
     workspace::Access,
 };
+use eddie_host::documents::disk;
 use eddie_host::documents::Documents;
 use eddie_host::files::directory::Directories;
 use eddie_host::files::operations::{Operation, Operations};
@@ -67,9 +69,25 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    ExportCopy {
+        text: String,
+        format: Format,
+    },
+    Save {
+        edit: Edit,
+    },
+    SaveAs {
+        location: Location,
+        text: String,
+        format: Format,
+    },
+    Stamp {
+        location: Location,
+    },
     Read {
         location: Location,
         mode: Mode,
+        encoding: Option<Encoding>,
     },
     Mark {
         ticket: Ticket,
@@ -181,9 +199,16 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
                 .cancel(&s.grant(label, &ticket, Access::Browse)?, &id)?;
             output(true)
         }
-        Request::Read { location, mode } => {
+        Request::Read {
+            location,
+            mode,
+            encoding,
+        } => {
             let grant = s.grant(label, &location.ticket, Access::Browse)?;
-            output(host.documents.open(&grant, &location.path, mode)?)
+            output(
+                host.documents
+                    .read_as(&grant, &location.path, mode, encoding)?,
+            )
         }
         Request::Mark {
             ticket,
@@ -199,6 +224,30 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::Release { ticket, lease } => {
             let grant = s.grant(label, &ticket, Access::Browse)?;
             host.documents.close(&grant, &lease, &host.operations)?;
+            output(true)
+        }
+        Request::Save { edit } => {
+            let grant = s.grant(label, &edit.location.ticket, Access::Edit)?;
+            output(host.documents.save(&grant, &edit)?)
+        }
+        Request::SaveAs {
+            location,
+            text,
+            format,
+        } => {
+            let grant = s.grant(label, &location.ticket, Access::Edit)?;
+            host.documents
+                .save_as(&grant, &location.path, &text, format, &host.operations)?;
+            host.searches.invalidate(&location.ticket.token)?;
+            output(true)
+        }
+        Request::Stamp { location } => {
+            let grant = s.grant(label, &location.ticket, Access::Browse)?;
+            output(disk::stamp(&grant.boundary.file(&location.path)?)?)
+        }
+        Request::ExportCopy { text, format } => {
+            let path = super::picker::destination(&window)?;
+            eddie_host::documents::export_copy(&path, &text, format)?;
             output(true)
         }
         Request::Commands => output(eddie_core::catalog::commands()),
