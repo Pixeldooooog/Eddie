@@ -233,7 +233,7 @@ type Change = {
 完成条件为不配置账号也能启动、切换和重开工作区。打开不可信项目时，仓库里的命令、模型配置和脚本不会执行。
 
 - [x] T201 （2026-12-25，见进度） 定义窗口、工作区代次、能力票据、命令结果和错误协议（`contracts/workspace/`、`contracts/commands/`）— R1、R19、R20
-- [ ] T202 [P] 测试跨窗口票据、过期事件、非法相对路径和未信任工作区拒绝执行（`crates/eddie-core/tests/trust.rs`）— T201
+- [x] T202 （2026-12-25，见进度） [P] 测试跨窗口票据、过期事件、非法相对路径和未信任工作区拒绝执行（`crates/eddie-core/tests/trust.rs`）— T201
 - [ ] T203 [P] 测试仅键盘切换面板、焦点返回、窄窗口和恢复上次布局（`E2E/layout/`）— R26
 - [ ] T204 接入桌面入口和最小能力清单，绑定窗口与工作区，收紧 WebView 外链、导航及 IPC 来源（`src-tauri/`）— T202
 - [ ] T205 实现工作区生命周期、根目录授权与切换时取消旧请求（`Core/workspace/`、`Host/lifecycle/`）— T202
@@ -424,6 +424,8 @@ type Change = {
 - 2026-12-25 14:32 T110 在 `2b67af1` 后完成阶段文档同步。阶段 1 部分完成。T105–T107 和 T114 保持未勾选。依用户最新授权进入产品开发，不使用原型作为对真实项目的授权凭据。
 
 - 2026-12-25 14:34 T201 实现 `contracts/workspace`、`contracts/commands` v1。Rust 与 TypeScript 共用样本，检查未知字段、代次、重复根及错误脱敏。沿用 serde、serde_json（MIT 或 Apache-2.0）用于协议与测试。
+
+- 2026-12-25 14:35 T202 `cargo test -p eddie-core --test trust` 三组通过，覆盖 WS-1、WS-7。未信任仅浏览，单文件不允许启动项目进程。实际文件系统解析由 T205 接入。
 
 ### 交接记录
 
