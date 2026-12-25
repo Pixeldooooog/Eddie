@@ -37,6 +37,7 @@ await check("apps/desktop/src", [
   "@codemirror/view",
   "@tauri-apps/api/core",
   "@xterm/xterm",
+  "@xterm/addon-fit",
   "tests/live/ui/terminal.js",
 ]);
 await check("tests/live/ui", ["@tauri-apps/api/core", "@xterm/addon-fit", "@xterm/xterm"]);

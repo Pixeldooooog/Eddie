@@ -12,6 +12,7 @@ use eddie_host::documents::disk;
 use eddie_host::documents::Documents;
 use eddie_host::files::directory::Directories;
 use eddie_host::files::operations::{Operation, Operations};
+use eddie_host::panels;
 use eddie_host::recovery;
 use eddie_host::search::{Query, Searches};
 use eddie_host::{lifecycle::Sessions, settings};
@@ -31,6 +32,7 @@ pub struct Host {
     searches: Searches,
     documents: Documents,
     recovery: recovery::Store,
+    panels: panels::Panels,
     pending: AtomicUsize,
 }
 impl Host {
@@ -41,6 +43,7 @@ impl Host {
             let _ = self.searches.release(token);
             let _ = self.operations.release(token);
             let _ = self.documents.release(token);
+            let _ = self.panels.release(token);
         }
     }
     pub fn destroy(&self, window: &str) {
@@ -58,6 +61,7 @@ impl Host {
             searches: Searches::default(),
             documents: Documents::default(),
             recovery: recovery::Store::new(data.join("recovery")),
+            panels: panels::Panels::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -72,6 +76,7 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Panel(panels::Action),
     Slice(eddie_host::files::large::Slice),
     NewWindow,
     FocusWindow {
@@ -290,6 +295,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             let grant = s.grant(label, &q.location.ticket, Access::Browse)?;
             output(eddie_host::files::large::read(&grant, &q)?)
         }
+        Request::Panel(action) => host.panels.run(s, label, action),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

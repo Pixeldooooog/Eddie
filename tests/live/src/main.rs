@@ -1,6 +1,6 @@
 mod launch;
 mod panel;
-mod paste;
+#[path = "../../../crates/eddie-host/src/pty/mod.rs"]
 mod pty;
 mod public_help;
 #[path = "../../../apps/desktop/shop.rs"]

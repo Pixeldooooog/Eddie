@@ -14,6 +14,7 @@ const result = await Bun.build({
 });
 if (!result.success) throw new AggregateError(result.logs, "Desktop build failed");
 copyFileSync("index.html", "dist/index.html");
+copyFileSync("../../node_modules/@xterm/xterm/css/xterm.css", "dist/xterm.css");
 writeFileSync(
   "dist/editor.css",
   readdirSync("styles")

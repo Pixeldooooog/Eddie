@@ -1,0 +1,21 @@
+@layer components {
+  .terminal-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #171b20;
+    padding: 8px 4px 6px 10px;
+    color-scheme: dark;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .terminal-view .xterm {
+    height: 100%;
+  }
+  .terminal-view .xterm:focus-within {
+    outline: none;
+  }
+  .terminal-view:focus-within {
+    box-shadow: inset 2px 0 #76c99d;
+  }
+}

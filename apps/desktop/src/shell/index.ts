@@ -84,6 +84,30 @@ export class Shell {
         )
           return;
         const key = keyName(e);
+        // Preserve the CLI's own key bindings and terminal escape handling.
+        if (
+          e.target instanceof Element &&
+          e.target.closest(".terminal-view") &&
+          ![
+            "F6",
+            "⇧F6",
+            "⇧⌘E",
+            "⇧⌘L",
+            "⌘L",
+            "⌘1",
+            "⌘P",
+            "⇧⌘P",
+            "⌘,",
+            "⌘B",
+            "⌥⌘B",
+            "⌘J",
+            "⌘O",
+            "⇧⌘O",
+            "⇧⌘N",
+            "⌘W",
+          ].includes(key)
+        )
+          return;
         if (key === "Escape" && innerWidth < 904 && this.state.focus !== "editor") {
           e.preventDefault();
           this.focus("editor");

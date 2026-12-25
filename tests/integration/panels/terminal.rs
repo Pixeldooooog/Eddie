@@ -1,9 +1,5 @@
 //! Only deterministic local programs. No CLI config, credentials or shell startup files.
-#[path = "../../live/src/paste.rs"]
-mod paste;
-#[path = "../../live/src/pty.rs"]
-mod pty;
-use pty::Pty;
+use eddie_host::pty::Pty;
 use std::{
     process::Command,
     thread,
@@ -51,6 +47,7 @@ fn ag2_redraw_resize_utf8_and_nonzero_exit() {
     p.write(b"x").unwrap();
     assert_eq!(next(&mut p, |_| false), "\r\x1b[K下单33 119\n".as_bytes());
     assert!(!p.succeeded());
+    assert_eq!(p.exit_code(), Some(23));
     assert!(p.write(b"x").is_err());
 }
 
@@ -87,4 +84,90 @@ fn ag1_stop_reaps_only_the_started_group() {
     second.write(b"alive").unwrap();
     assert_eq!(next(&mut second, |v| v.ends_with(b"alive")), b"alive");
     second.stop();
+}
+
+use eddie_core::{
+    commands::Fault,
+    panels::{Keyboard, Launch, Provider},
+    workspace::Access,
+};
+use eddie_host::{
+    lifecycle::Sessions,
+    panels::{Action, Panels},
+};
+#[test]
+fn ag1_pty_registry_isolates_windows_and_invalidates_retired_tickets() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path().join("root");
+    std::fs::create_dir(&root).unwrap();
+    let s = Sessions::new(d.path().join("state"));
+    let ws = s.open("a", 0, vec![root], false).unwrap();
+    let ticket = ws.roots[0].ticket.clone();
+    assert!(s.grant("a", &ticket, Access::Execute).is_err());
+    s.trust("a", &ticket, true).unwrap();
+    let g = s.grant("a", &ticket, Access::Execute).unwrap();
+    let registry = Panels::default();
+    let spawn = || {
+        let mut cmd = Command::new("/bin/sh");
+        cmd.env_clear()
+            .env("PATH", "/bin:/usr/bin")
+            .args(["-c", "stty raw -echo; printf ready; exec cat"]);
+        registry
+            .spawn(
+                &g,
+                Launch {
+                    ticket: ticket.clone(),
+                    provider: Provider::Custom,
+                    resume: false,
+                    cwd: "".into(),
+                    custom: None,
+                    cols: 80,
+                    rows: 26,
+                },
+                &mut cmd,
+            )
+            .unwrap()
+    };
+    let a = spawn();
+    let b = spawn();
+    assert_ne!(a.id, b.id);
+    assert!(registry
+        .run(&s, "other", Action::Pull { panel: a.clone() })
+        .is_err());
+    let mut stale = a.clone();
+    stale.serial += 1;
+    assert_eq!(registry.pull(&g, &stale).err(), Some(Fault::Stale));
+    let read = |p, limit: usize| {
+        let mut data = vec![];
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(2) && data.len() < limit {
+            let part = registry.pull(&g, p).unwrap();
+            assert!(!part.exited);
+            data.extend(&part.data);
+            thread::sleep(Duration::from_millis(2));
+        }
+        String::from_utf8(data).unwrap()
+    };
+    assert_eq!(read(&a, 5), "ready");
+    assert_eq!(read(&b, 5), "ready");
+    let key = |v: &str| {
+        registry.run(
+            &s,
+            "a",
+            Action::Input {
+                panel: a.clone(),
+                key: Keyboard::Key { data: v.into() },
+            },
+        )
+    };
+    assert!(key("bad\r").is_err());
+    assert!(key("\n").is_err());
+    key("订单").unwrap();
+    assert_eq!(read(&a, 6), "订单");
+    assert!(registry.pull(&g, &b).unwrap().data.is_empty());
+    s.close("a", ws.generation).unwrap();
+    assert!(key("late").is_err());
+    registry.release(&ticket.token).unwrap();
+    assert_eq!(registry.stop(&a), Err(Fault::Stale));
+    assert_eq!(registry.stop(&b), Err(Fault::Stale));
 }

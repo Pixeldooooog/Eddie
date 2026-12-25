@@ -33,6 +33,12 @@ pub enum Fault {
     Unavailable,
     #[serde(rename = "service.busy")]
     Busy,
+    #[serde(rename = "terminal.write")]
+    TerminalWrite,
+    #[serde(rename = "terminal.paste")]
+    TerminalPaste,
+    #[serde(rename = "terminal.key")]
+    TerminalKey,
     #[serde(rename = "service.timeout")]
     Timeout,
     #[serde(rename = "storage.unsupported")]

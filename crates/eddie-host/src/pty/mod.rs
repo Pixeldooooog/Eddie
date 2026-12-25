@@ -1,3 +1,4 @@
+mod paste;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
@@ -11,6 +12,7 @@ pub struct Pty {
     mode: [u8; 8],
     bracketed: bool,
     closed: bool,
+    status: Option<std::process::ExitStatus>,
 }
 
 fn size(cols: u16, rows: u16) -> io::Result<libc::winsize> {
@@ -76,6 +78,7 @@ impl Pty {
             mode: [0; 8],
             bracketed: false,
             closed: false,
+            status: None,
         })
     }
 
@@ -97,8 +100,8 @@ impl Pty {
             Err(e) if e.raw_os_error() == Some(libc::EIO) => 0,
             Err(e) => return Err(e),
         };
-        if n == 0 && self.child.try_wait()?.is_some() {
-            self.closed = true;
+        if self.closed || n == 0 && self.finished()? {
+            self.stop();
             return Err(io::Error::other("terminal.exited"));
         }
         for &byte in &buf[..n] {
@@ -117,7 +120,7 @@ impl Pty {
         if self.bracketed != view_bracketed {
             return Err("paste.mode");
         }
-        let encoded = crate::paste::encode(text, self.bracketed)?;
+        let encoded = paste::encode(text, self.bracketed)?;
         // Line discipline must not treat a pasted LF as the user's return key.
         if text.contains(['\n', '\t']) {
             let mut term = std::mem::MaybeUninit::uninit();
@@ -134,7 +137,7 @@ impl Pty {
     }
 
     pub fn write(&mut self, mut bytes: &[u8]) -> io::Result<()> {
-        if self.closed || self.child.try_wait()?.is_some() {
+        if self.closed || self.finished()? {
             return Err(io::Error::other("terminal.exited"));
         }
         let start = Instant::now();
@@ -156,28 +159,60 @@ impl Pty {
         Ok(())
     }
 
+    fn finished(&self) -> io::Result<bool> {
+        // Do not reap the session leader until its group has been cleaned up.
+        let mut info = unsafe { std::mem::zeroed::<libc::siginfo_t>() };
+        let id = self.child.id();
+        let result = unsafe {
+            libc::waitid(
+                libc::P_PID,
+                id,
+                &mut info,
+                libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+            )
+        };
+        if result < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(info.si_pid == id as i32)
+    }
     pub fn succeeded(&mut self) -> bool {
-        matches!(self.child.try_wait(), Ok(Some(status)) if status.success())
+        self.exit_code() == Some(0)
+    }
+    pub fn exit_code(&mut self) -> Option<i32> {
+        if self.status.is_none() && self.finished().ok()? {
+            self.stop();
+        }
+        self.status.and_then(|s| s.code())
+    }
+    fn signal(&self, what: i32) {
+        let leader = self.child.id() as i32;
+        // The child's private session was created by setsid. The active tty job
+        // can have its own group, so signal it only after checking this session.
+        unsafe {
+            let active = libc::tcgetpgrp(self.master.as_raw_fd());
+            if active > 1 && active != leader && libc::getsid(active) == leader {
+                libc::kill(-active, what);
+            }
+            libc::kill(-leader, what);
+        }
     }
     pub fn stop(&mut self) {
         if self.closed {
             return;
         }
         self.closed = true;
-        if !matches!(self.child.try_wait(), Ok(None)) {
-            return;
+        let Ok(done) = self.finished() else { return };
+        if !done {
+            self.signal(libc::SIGINT);
+            std::thread::sleep(Duration::from_millis(85));
         }
-        let group = -(self.child.id() as i32);
-        // SAFETY: the child was started with setsid. Never target the parent's group.
-        unsafe {
-            libc::kill(group, libc::SIGHUP);
+        self.signal(libc::SIGHUP);
+        if !done {
+            std::thread::sleep(Duration::from_millis(65));
         }
-        std::thread::sleep(Duration::from_millis(80));
-        // Keep the leader unreaped until after signalling, preventing PID reuse.
-        unsafe {
-            libc::kill(group, libc::SIGKILL);
-        }
-        let _ = self.child.wait();
+        self.signal(libc::SIGKILL);
+        self.status = self.child.wait().ok();
     }
 }
 impl Drop for Pty {
@@ -212,7 +247,7 @@ mod tests {
             .args(["-c", "stty raw -echo; printf '\\033[?2004h'; exec /bin/cat"]);
         let mut p = Pty::spawn(&mut cmd, 80, 24).unwrap();
         assert_eq!(until(&mut p, b"h"), b"\x1b[?2004h");
-        let data = crate::paste::encode("api/orders/handler.go:42-61\n本地订单🍎", true).unwrap();
+        let data = paste::encode("api/orders/handler.go:42-61\n本地订单🍎", true).unwrap();
         assert_eq!(p.paste("a\nb", false), Err("paste.mode"));
         p.paste("api/orders/handler.go:42-61\n本地订单🍎", true)
             .unwrap();

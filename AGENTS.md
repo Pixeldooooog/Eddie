@@ -12,9 +12,10 @@ Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`�
 packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为消费测试
 contracts/           工作区与命令的 Rust 和 TypeScript 契约与共享样本
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
-crates/eddie-host/   工作区授权、本地文件与应用状态
+crates/eddie-host/   工作区授权、本地文件、恢复、伪终端与应用状态
 apps/desktop/        产品 WebView 与独立的合成项目只读试用
 src-tauri/           macOS 窗口、IPC 来源检查与路由
+tests/integration/   合成程序与真实本地进程的集成测试
 tests/e2e/           交互流程、状态检查与桌面走查脚本
 benchmarks/          合成场景、语料生成、桌面、目录、虚拟树与契约存储诊断，生成物放在仓库外
 tests/live/          独立终端验证，只用 S7 与本机官方 CLI
