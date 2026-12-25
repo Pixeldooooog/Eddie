@@ -15,6 +15,7 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Lsp(eddie_host::lsp::Request),
     Symbols {
         ticket: Ticket,
         query: eddie_host::symbols::Query,

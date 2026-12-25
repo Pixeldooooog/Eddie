@@ -22,6 +22,8 @@ Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和�
 
 `apps/desktop/src/languages` 复用语言清单并按需加载词法规则。`eddie-host/src/symbols` 只在用户查询时建立近似索引，按根和文件修订缓存最多 1024 份、估算 4 MiB 的声明。窗口在文档或语言变化后丢弃旧结果，同根新请求取消上次查询。
 
+`eddie-host/src/lsp` 使用 `framing` 的限时管道联络清单内的程序。`service` 管理每根的服务与取消，`negotiate` 协商能力，`client` 保持打开文档和增量版本，`uri` 核对实际文件。窗口侧只取得工作区相对路径和转换后的 UTF-16 位置。见[语言服务](specs/languages.md)。
+
 宿主的 `recovery` 服务在应用私有目录按写入租约生成独立编号，SQLite 事务提交后才确认恢复点。窗口 `recovery/queue.ts` 合并待写版本，关闭、切换、退出时核对未保存内容。切换时放弃的记录在新工作区生效后删除，取消选择仍保留。
 
 终端原型和产品共用 `eddie-host/src/pty` 的 macOS 伪终端与粘贴编码。产品的 `panels` 按窗口、根和启动实例隔离进程，`apps/desktop/src/terminal` 使用 xterm.js 展示受限滚动历史。单次最多拉取 16 KiB，渲染回执后再取，输入串行排队，不持久化终端正文。

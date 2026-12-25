@@ -63,6 +63,63 @@ impl Environment {
         }
         Self { roots, search }
     }
+    pub fn for_window(s: &crate::lifecycle::Sessions, window: &str) -> Result<Self> {
+        let roots = s
+            .current(window)?
+            .roots
+            .into_iter()
+            .map(|root| {
+                Ok(
+                    s.grant(window, &root.ticket, eddie_core::workspace::Access::Browse)?
+                        .boundary
+                        .path(),
+                )
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Self::new(roots))
+    }
+    pub fn tool(&self, g: &Grant, name: &str, args: &[String]) -> Result<Command> {
+        use std::os::{fd::AsRawFd, unix::process::CommandExt};
+        let exe = self.resolve(name, None)?;
+        let mut cmd = self.command(&exe)?;
+        cmd.env_clear()
+            .env("PATH", self.path()?)
+            .env("LANG", "en_US.UTF-8")
+            .env("GIT_TERMINAL_PROMPT", "0")
+            .env("GOPROXY", "off")
+            .env("CARGO_NET_OFFLINE", "true")
+            .env("GOTOOLCHAIN", "local")
+            .env("GOTELEMETRY", "off");
+        for key in [
+            "HOME",
+            "USER",
+            "TMPDIR",
+            "DEVELOPER_DIR",
+            "SDKROOT",
+            "JAVA_HOME",
+            "GOPATH",
+            "GOROOT",
+            "RUSTUP_HOME",
+            "CARGO_HOME",
+        ] {
+            if let Some(v) = env::var_os(key) {
+                cmd.env(key, v);
+            }
+        }
+        let dir = g.boundary.dir("")?;
+        cmd.args(args);
+        // Keep the verified directory open until exec. No path is interpolated by a shell.
+        unsafe {
+            cmd.pre_exec(move || {
+                if libc::fchdir(dir.as_raw_fd()) == 0 {
+                    Ok(())
+                } else {
+                    Err(std::io::Error::last_os_error())
+                }
+            });
+        }
+        Ok(cmd)
+    }
     pub fn for_root(g: &Grant) -> Self {
         Self::new(vec![g.boundary.path()])
     }
