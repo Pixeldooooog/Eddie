@@ -252,7 +252,7 @@ type Change = {
 - [x] T304 （2026-12-25，见进度） 实现懒加载目录、分页排序、缓存回收及局部重扫（`Host/files/directory.rs`、`Host/files/watch.rs`）— T302
 - [x] T305 （2026-12-25，见进度） 实现虚拟树、路径面包屑、紧凑目录、定位当前文件、过滤与清空后恢复（`UI/explorer/`）— T303、T304
 - [x] T306 （2026-12-25，见进度） 实现新建、改名、移动、复制路径和移到废纸篓，处理重名、脏文件及不可回收位置（`Host/files/operations.rs`、`UI/explorer/actions.ts`）— R2、R19
-- [ ] T307 用固定语料测试正则、取消、忽略规则、截断提示和慢查询晚到（`crates/eddie-host/tests/search.rs`）— R5
+- [x] T307 （2026-12-25，见进度） 用固定语料测试正则、取消、忽略规则、截断提示和慢查询晚到（`crates/eddie-host/tests/search.rs`）— R5
 - [ ] T308 接入文件名索引、增量全文检索和按路径缩小范围的搜索面板（`Host/search/`、`UI/search/`）— T307
 - [ ] T309 比较十万文件首屏、反复展开内存和搜索耗时（`benchmarks/tree/`）— R23
 - [ ] T310 文档同步，记录筛选规则、文件操作边界和基线（`docs/specs/workspace.md`、`docs/research/tree-evidence.md`）— T304–T309
@@ -452,6 +452,8 @@ type Change = {
 - 2026-12-25 14:54 T305 虚拟树、懒加载、面包屑、当前文件定位与局部轮询已接入，单击和双击留出统一打开入口。筛选明确限制为已展开内容，完整文件名查找见 T308。窗口走查待验。
 
 - 2026-12-25 14:55 T306 目录操作已接入右键和键盘，临时文件核对同名、越界、脏子目录、移动、无回收目标与同卷回收。`operations.rs` 只测试隔离的回收目录，真实 macOS 废纸篓权限待验。脏状态在 T404 接入。
+
+- 2026-12-25 14:57 T307 `cargo test -p eddie-host --test search` 重建 S2，10,000 文件准确命中 25 处，另覆盖截断、忽略、正则错误、UTF-16、二进制、未保存覆盖与取消。`tests/e2e/explorer/query.test.ts` 验证过期批次。用例耗时不算性能实测。
 
 ### 交接记录
 
