@@ -1,8 +1,10 @@
 //! Native S4 diagnostics. No GUI start, no access outside the fixed synthetic files.
+use eddie_core::workspace::Location;
 use eddie_core::{
     documents::{Mode, Opened},
     workspace::Access,
 };
+use eddie_host::files::large::{read, Answer, Slice, PAGE};
 use eddie_host::{documents::Documents, lifecycle::Sessions};
 use serde_json::json;
 use std::{fs, mem::MaybeUninit, path::PathBuf, time::Instant};
@@ -71,6 +73,43 @@ fn main() {
         assert_eq!(line_size, 20971520);
         assert!(!line_stamp.is_empty());
         let single = start.elapsed().as_micros();
+        let query = |path: &str, stamp: &str, start: u64| Slice {
+            location: Location {
+                ticket: g.ticket.clone(),
+                path: path.into(),
+            },
+            stamp: stamp.into(),
+            start,
+            seek: None,
+            hex: false,
+        };
+        let page = |q: &Slice| match read(&g, q).unwrap() {
+            Answer::Page {
+                hex: false, text, ..
+            } => text,
+            _ => panic!(),
+        };
+        let head = query("events.log", &stamp, 0);
+        let start = Instant::now();
+        assert!(page(&head).starts_with("event=000001"));
+        let first = start.elapsed().as_micros();
+        let start = Instant::now();
+        assert!(page(&query("events.log", &stamp, size - PAGE)).contains("event=819200"));
+        let last = start.elapsed().as_micros();
+        assert!(page(&query("long.json", &line_stamp, line_size - PAGE)).contains("EDDIE_JSON_END"));
+        if i == 0 {
+            let mut scan = query("events.log", &stamp, 0);
+            scan.seek = Some(819199);
+            while scan.seek.is_some() {
+                let Answer::Cursor { start, remaining } = read(&g, &scan).unwrap() else {
+                    panic!()
+                };
+                assert!(start > scan.start);
+                scan.start = start;
+                scan.seek = (remaining > 0).then_some(remaining);
+            }
+            assert!(page(&scan).starts_with("event=819200"));
+        }
         assert!(matches!(
             docs.open(&g, "all-bytes.bin", Mode::Preview),
             Ok(Opened::Binary { size: 256, .. })
@@ -86,10 +125,26 @@ fn main() {
         assert!(document.text.contains("EDDIE_FIRST_SCREEN"));
         let small = start.elapsed().as_micros();
         if i >= 5 {
-            values.push(json!({"logClassUs":log,"lineClassUs":single,"backToSmallUs":small}));
+            values.push(json!({"logClassUs":log,"lineClassUs":single,"backToSmallUs":small,"logHeadUs":first,"logTailUs":last}));
         }
     }
+    let mut scan = Slice {
+        location: Location {
+            ticket: g.ticket.clone(),
+            path: "events.log".into(),
+        },
+        stamp: eddie_host::documents::disk::stamp(&g.boundary.file("events.log").unwrap()).unwrap(),
+        start: 0,
+        seek: Some(819199),
+        hex: false,
+    };
+    let Answer::Cursor { start, remaining } = read(&g, &scan).unwrap() else {
+        panic!()
+    };
+    scan.start = start;
+    scan.seek = Some(remaining);
     sessions.close("bench", ws.generation).unwrap();
+    assert!(read(&g, &scan).is_err());
     assert!(docs.open(&g, "events.log", Mode::Full).is_err());
     assert!(g.cancelled());
     println!(

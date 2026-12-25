@@ -50,6 +50,7 @@ export class Editor {
   showConflict: ((tab: DocumentTab) => unknown) | undefined;
   chooseLanguage: ((tab: DocumentTab) => unknown) | undefined;
   reopenEncoding: ((tab: DocumentTab) => unknown) | undefined;
+  overlay: (() => void) | undefined;
   private queue = 0;
   private refreshTimer = 0;
   constructor(
@@ -102,10 +103,10 @@ export class Editor {
     this.render();
   }
   get current() {
-    return this.active.current;
+    return this.overlay ? undefined : this.active.current;
   }
   get view() {
-    return this.active.view;
+    return this.overlay ? undefined : this.active.view;
   }
   writable(tab: DocumentTab) {
     return !!tab.lease && !!this.project.rootFor(tab.target.root.ticket)?.trusted;
@@ -158,6 +159,7 @@ export class Editor {
     act(() => tab.release());
   }
   private reset() {
+    this.overlay?.();
     this.gate.reset();
     this.navigation.clear();
     for (const pane of this.panes) pane.dispose();
@@ -222,6 +224,7 @@ export class Editor {
         this.track(doc);
       }
     }
+    this.overlay?.();
     if (!back) this.navigation.push(before, target);
     const replaced = pane.preview;
     if (!pane.tabs.includes(doc) && !target.pin) {
@@ -288,7 +291,10 @@ export class Editor {
     this.render();
   }
   async close(tab?: DocumentTab) {
-    if (!tab) return;
+    if (!tab) {
+      this.overlay?.();
+      return;
+    }
     const pane = this.active;
     for (const fn of this.beforeGuard) await fn();
     this.gate.begin(pane.id);

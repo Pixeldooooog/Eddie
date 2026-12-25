@@ -72,6 +72,7 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    Slice(eddie_host::files::large::Slice),
     NewWindow,
     FocusWindow {
         owner: String,
@@ -284,6 +285,10 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::FinishWindow => {
             window.destroy().map_err(|_| Fault::Unavailable)?;
             output(true)
+        }
+        Request::Slice(q) => {
+            let grant = s.grant(label, &q.location.ticket, Access::Browse)?;
+            output(eddie_host::files::large::read(&grant, &q)?)
         }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),

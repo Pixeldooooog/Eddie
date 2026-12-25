@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Bounded text and hexadecimal pages, byte jumps, progressive line seeking and opt-in full editing.
 - Local recovery checkpoints, disk comparison, guarded window close and additional editor windows.
 - Version-checked saves, export to a new file, encoding preview and three-way conflict comparison.
 - Multi-cursor editing, find and replace, folding and lazy code and markup highlighting.

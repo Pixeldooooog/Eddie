@@ -1,0 +1,36 @@
+@layer components {
+  .large-reader {
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    min-width: 0;
+  }
+  .large-title,
+  .large-controls,
+  .large-progress {
+    padding: 6px 12px;
+    border-bottom: var(--border);
+  }
+  .large-title strong {
+    max-width: 60%;
+  }
+  .large-controls {
+    flex-wrap: wrap;
+  }
+  .large-body {
+    flex: 1;
+    overflow: auto;
+    font: var(--font-size) / 1.6 var(--mono);
+    padding: 12px;
+    white-space: pre;
+  }
+  .large-progress {
+    color: var(--muted);
+    background: var(--surface);
+    border-top: var(--border);
+    font-size: 12px;
+  }
+}
