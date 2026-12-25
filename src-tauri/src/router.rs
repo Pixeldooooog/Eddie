@@ -34,6 +34,7 @@ impl Host {
 )]
 pub enum Request {
     Workspace,
+    Commands,
     Settings {
         context: settings::Context,
         request: settings::Request,
@@ -63,6 +64,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
     let s = &host.sessions;
     match body {
         Request::Settings { context, request } => host.settings.run(s, label, context, request),
+        Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),
         Request::Choose { generation, append } => {

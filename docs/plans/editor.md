@@ -239,7 +239,7 @@ type Change = {
 - [x] T205 （2026-12-25，见进度） 实现工作区生命周期、根目录授权与切换时取消旧请求（`Core/workspace/`、`Host/lifecycle/`）— T202
 - [x] T206 （2026-12-25，见进度） 实现三栏可调布局、底部面板、状态栏、主题与快捷键冲突提示（`UI/shell/`）— T203
 - [x] T207 （2026-12-25，见进度） 建立命令目录、有效配置解析、作用域校验与可撤销设置事务（`Core/commands/`、`Host/settings/`）— R20、R21
-- [ ] T208 将菜单、键盘、命令面板和设置页接到同一命令入口，验证断网可用（`UI/commands/`、`UI/settings/`）— T207
+- [ ] T208 （2026-12-25 部分，见进度） 将菜单、键盘、命令面板和设置页接到同一命令入口，验证断网可用（`UI/commands/`、`UI/settings/`）— T207
 - [ ] T209 文档同步，固化实际入口与开发命令（`docs/architecture.md`、`docs/guides/development.md`、`AGENTS.md`）— T204–T208
 
 ### 阶段 3 项目目录与查找
@@ -436,6 +436,8 @@ type Change = {
 - 2026-12-25 14:43 T206 三栏、工具区、状态栏、深浅主题、布局持久化、快捷键冲突提示。`tests/e2e/layout` 4 组状态测试通过，构建独立键盘走查页面，实际 WebView 待验。
 
 - 2026-12-25 14:45 T207 `catalog` 注册命令与设置，`settings` 按范围解析、预览、读回并撤销。`cargo test -p eddie-host --test settings` 在真实临时文件验证单次确认、继承撤销、保留他项和并发冲突。沿用 serde_json（MIT 或 Apache-2.0）。
+
+- 2026-12-25 14:47 T208 菜单、命令面板、快捷键与设置界面接入离线目录并显示生效来源。`apps/desktop/test/commands.test.ts` 和 Rust 设置测试无账号、无联网依赖。实际断网窗口走查、系统快捷键保留待测。
 
 ### 交接记录
 

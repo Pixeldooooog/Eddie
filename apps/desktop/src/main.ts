@@ -1,16 +1,19 @@
-import { element } from "./dom.js";
+import { Commands } from "./commands/index.js";
 import { current } from "./ipc.js";
+import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
+import { Project } from "./workspace.js";
 
 document.addEventListener("click", (e) => {
   if (e.target instanceof Element && e.target.closest("a")) e.preventDefault();
 });
-const shell = new Shell();
-current()
-  .then((workspace) => {
-    document.title = workspace.roots[0]?.name ?? "Eddie";
-    shell.focus("editor");
-  })
-  .catch(report);
-element("notice").textContent = "Eddie";
+async function start() {
+  const shell = new Shell();
+  const project = new Project(await current());
+  const prefs = new Preferences(project);
+  const commands = new Commands(shell, project, prefs);
+  await Promise.all([prefs.refresh().catch(report), commands.init().catch(report)]);
+  shell.focus("editor");
+}
+start().catch(report);

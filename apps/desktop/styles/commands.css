@@ -1,0 +1,115 @@
+@layer components {
+  .launcher {
+    width: 100%;
+    padding: 4px 8px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--hover);
+    color: var(--muted);
+  }
+  .launcher kbd {
+    border: 0;
+    background: none;
+  }
+  .trust {
+    color: var(--warn);
+  }
+  dialog.palette {
+    width: min(540px, 90vw);
+    margin-top: 12vh;
+  }
+  .palette .dialog-body {
+    padding: 10px;
+    gap: 8px;
+  }
+  .palette .dialog-heading {
+    border: 0;
+    padding: 8px 10px 0 14px;
+  }
+  .palette .dialog-heading h2 {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .palette input {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .palette-results {
+    max-height: 54vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .palette-option {
+    display: flex;
+    width: 100%;
+    justify-content: start;
+    text-align: left;
+    gap: 12px;
+    height: 33px;
+    color: var(--ink);
+    padding-inline: 10px;
+  }
+  .palette-option .muted {
+    font-size: 12px;
+  }
+  .palette-option[aria-current="true"] {
+    background: var(--tint);
+    color: var(--brand);
+  }
+  dialog.settings {
+    width: min(790px, 90vw);
+  }
+  .settings .dialog-body {
+    padding: 12px;
+    gap: 8px;
+  }
+  .settings :where(.dialog-body > .hstack) > input {
+    flex: 1;
+  }
+  .settings-list {
+    overflow: auto;
+    max-height: 56vh;
+  }
+  .setting {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 14px;
+    border-bottom: var(--border);
+  }
+  .setting:focus-within {
+    background: var(--tint);
+    border-radius: 6px;
+  }
+  .setting-name {
+    display: grid;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .setting-name code,
+  .setting-layers {
+    color: var(--muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .setting-layers {
+    grid-column: 1 / -1;
+  }
+  .setting .hstack {
+    flex-wrap: wrap;
+  }
+  .setting input,
+  .setting select {
+    font-variant-numeric: tabular-nums;
+    width: 110px;
+  }
+  .setting .scope {
+    width: 92px;
+  }
+  @media (max-width: 700px) {
+    .setting {
+      grid-template-columns: 1fr;
+    }
+  }
+}
