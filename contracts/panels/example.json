@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "ticket": {
+    "version": 1,
+    "window": "main",
+    "workspace": "work",
+    "generation": 3,
+    "root": "root",
+    "token": "token"
+  },
+  "id": "panel-a",
+  "serial": 2,
+  "provider": "claude",
+  "cwd": ""
+}

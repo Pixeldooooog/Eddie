@@ -15,3 +15,6 @@ pub mod files;
 
 #[path = "../../../contracts/documents/mod.rs"]
 pub mod documents;
+
+#[path = "../../../contracts/panels/mod.rs"]
+pub mod panels;
