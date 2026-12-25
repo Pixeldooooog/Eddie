@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Git badges in the tree and separate read-only comparisons for HEAD, the index and the working tree.
 - Source links in visible terminal output, ambiguous-file selection and keyboard return to the original panel.
 - On-demand Claude Code, Codex and custom executable panels, with explicit resume, stop and split controls.
 - Shared path and selection insertion with explicit unsaved-file choices and sensitive-text confirmation.

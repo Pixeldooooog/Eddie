@@ -1,22 +1,18 @@
-use eddie_core::documents::{Edit, Encoding, Format};
+mod message;
 use eddie_core::{
     commands::{Fault, Result},
-    workspace::Ticket,
-};
-use eddie_core::{documents::Mode, workspace::Location};
-use eddie_core::{
-    files::{Listing, Observe},
     workspace::Access,
 };
 use eddie_host::documents::disk;
 use eddie_host::documents::Documents;
 use eddie_host::files::directory::Directories;
-use eddie_host::files::operations::{Operation, Operations};
+use eddie_host::files::operations::Operations;
 use eddie_host::panels;
 use eddie_host::recovery;
-use eddie_host::search::{Query, Searches};
+use eddie_host::search::Searches;
 use eddie_host::{lifecycle::Sessions, settings};
-use serde::{Deserialize, Serialize};
+pub use message::Request;
+use serde::Serialize;
 use serde_json::Value;
 use std::sync::{
     atomic::{AtomicUsize, Ordering},
@@ -65,112 +61,6 @@ impl Host {
             pending: AtomicUsize::new(0),
         }
     }
-}
-#[derive(Deserialize)]
-#[serde(
-    deny_unknown_fields,
-    rename_all = "camelCase",
-    tag = "service",
-    content = "args"
-)]
-pub enum Request {
-    Workspace,
-    Commands,
-    Locate(eddie_core::panels::Link),
-    ReadExternal(eddie_core::panels::Link),
-    Providers,
-    Launch {
-        config: eddie_core::panels::Launch,
-        choose: bool,
-    },
-    Panel(panels::Action),
-    Slice(eddie_host::files::large::Slice),
-    NewWindow,
-    FocusWindow {
-        owner: String,
-    },
-    FinishWindow,
-    Recovery(recovery::Action),
-    ExportCopy {
-        text: String,
-        format: Format,
-    },
-    Save {
-        edit: Edit,
-    },
-    SaveAs {
-        location: Location,
-        text: String,
-        format: Format,
-    },
-    Stamp {
-        location: Location,
-    },
-    Read {
-        location: Location,
-        mode: Mode,
-        encoding: Option<Encoding>,
-    },
-    Mark {
-        ticket: Ticket,
-        lease: String,
-        version: u32,
-        dirty: bool,
-    },
-    Release {
-        ticket: Ticket,
-        lease: String,
-    },
-    SearchStart {
-        ticket: Ticket,
-        query: Query,
-    },
-    SearchNext {
-        ticket: Ticket,
-        id: String,
-    },
-    SearchCancel {
-        ticket: Ticket,
-        id: String,
-    },
-    FileOperation {
-        ticket: Ticket,
-        operation: Operation,
-    },
-    Directory(Listing),
-    Watch {
-        ticket: Ticket,
-        known: Vec<Observe>,
-        last: u32,
-    },
-    Settings {
-        context: settings::Context,
-        request: settings::Request,
-    },
-    Choose {
-        #[serde(default)]
-        discard: Vec<eddie_host::documents::Discard>,
-        generation: u32,
-        append: bool,
-    },
-    Close {
-        #[serde(default)]
-        discard: Vec<eddie_host::documents::Discard>,
-        generation: u32,
-    },
-    Recent,
-    Reopen {
-        #[serde(default)]
-        discard: Vec<eddie_host::documents::Discard>,
-        generation: u32,
-        id: String,
-    },
-    Trust {
-        #[serde(default)]
-        discard: Vec<eddie_host::documents::Discard>,
-        ticket: Ticket,
-        enabled: bool,
-    },
 }
 pub fn output<T: Serialize>(data: T) -> Result<Value> {
     serde_json::to_value(data).map_err(|_| Fault::Invalid)
@@ -327,6 +217,10 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
                 return Err(Fault::InvalidPath);
             }
             output(panels::locate::external(&g, &q, &paths[0])?)
+        }
+        Request::Git(q) => {
+            let g = s.grant(label, &q.ticket, Access::Execute)?;
+            eddie_host::git::inspect(&g, q)
         }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),

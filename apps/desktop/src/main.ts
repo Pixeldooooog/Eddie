@@ -5,6 +5,7 @@ import { Editor } from "./editor/index.js";
 import { saving } from "./editor/save.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
+import { GitState } from "./git/status.js";
 import { current } from "./ipc.js";
 import { largeFiles } from "./largeFile/index.js";
 import { Agents } from "./panels/index.js";
@@ -39,6 +40,7 @@ async function start() {
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);
   agentLinks(agents);
+  new GitState(editor);
   shell.focus("editor");
 }
 start().catch(report);
