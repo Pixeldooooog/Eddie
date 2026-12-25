@@ -31,6 +31,7 @@ docs/                方案、计划、证据与操作指南
 ```sh
 make setup         # 安装模板和实验的锁定依赖，启用提交钩子
 make desktop-assets # 构建产品 WebView 和图标，不打开窗口
+make internal      # 构建本机临时签名的 target/internal/Eddie.app
 make desktop       # 启动本地 Eddie 产品窗口
 make trial         # 合成目录试用，默认 Claude，另可传 PROVIDER=codex
 make dev           # 监听 TypeScript 测试，Ctrl+C 停止

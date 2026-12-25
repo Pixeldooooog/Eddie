@@ -33,6 +33,12 @@ make build
 
 编辑、分屏、恢复和大文件的验证命令与待验步骤见[阶段 4 证据](../research/editor-evidence.md)。
 
+## 本机内部构建
+
+依赖就绪后执行 `CARGO_NET_OFFLINE=true make internal`，将优化版和 256 像素图标组装为 `target/internal/Eddie.app`。用 `open target/internal/Eddie.app` 在本机启动，也可退出后将应用复制到自己用户目录下的 Applications。不要覆盖自己安装的其他版本。脚本只更新带内部构建标志的旧产物，不写系统目录，不接触分发凭据。该命令不执行手动验收，不会安装任何外部 CLI。
+
+在本机可通过 `/usr/bin/codesign --verify --strict --verbose=2 target/internal/Eddie.app` 和 `target/internal/Eddie.app/Contents/MacOS/Eddie --check-assets` 复核。临时签名只用于本地运行。构建时声明最低系统 15.0，当前只在 macOS 27.3.1 arm64 构建过，其他系统与架构待核对。普通检查不生成此包，`make clean` 会删除构建目录，已安装的副本与应用数据保留。
+
 ## 测量准备
 
 在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。自动检查不产生性能或输入体验结论。T105 的独立依赖、构建顺序与 macOS 走查见[桌面实验](../research/desktop-probes.md#复现)。
@@ -79,7 +85,8 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 | `make check-rust` | 先构建实验资源，再逐个检查 Rust 工作区的格式与 Clippy，警告视作错误 |
 | `make test` | 构建实验资源，运行本地 Bun 和 Rust 测试（含真实临时 Git、PTY、写入中断）、生成契约检查和静态渲染比对 |
 | `make check` | 执行上述类型、Rust 与测试目标，另运行 Biome 格式、静态检查与导入排序，检查文档索引及链接 |
-| `make build` | 生成 `dist/eddie.js` 和 Cargo 的开发库，未生成桌面安装包 |
+| `make build` | 生成 `dist/eddie.js`、Cargo 开发库与桌面可执行文件 |
+| `make internal` | 生成本机 `target/internal/Eddie.app`，不打开窗口 |
 | `make clean` | 清理 Make 使用的 Cargo 输出、前端构建目录和项目级编译缓存，保留锁文件和已安装包。独立调用 Cargo 所建的子目录 target 需另行处理 |
 
 单独检查某一项可运行下列命令。

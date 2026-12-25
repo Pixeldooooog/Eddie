@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: desktop desktop-assets help setup dev check check-types check-rust probe-assets test build clean trial
+.PHONY: internal desktop desktop-assets help setup dev check check-types check-rust probe-assets test build clean trial
 
 BUN_ROOTS := . benchmarks/desktop benchmarks/ui tests/live
 RUST_ROOTS := . benchmarks/desktop benchmarks/foundation tests/live
@@ -19,6 +19,10 @@ desktop-assets: ## Bundle the offline editor interface
 
 desktop: desktop-assets ## Open Eddie on macOS
 	cargo run --locked -p eddie-desktop
+
+internal: desktop-assets ## Build an ad-hoc signed Eddie.app for local use only
+	cargo build --locked --release -p eddie-desktop
+	python3 scripts/release/internal.py
 
 dev: ## Watch TypeScript tests while developing the template
 	bun run dev
