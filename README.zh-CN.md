@@ -5,7 +5,7 @@
 
 ## 项目状态
 
-Eddie 处于设计阶段。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。当前尚无桌面应用或安装包。验证模板不需要 AI 账号或 Otto 私有包。
+Eddie 处于设计阶段。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。[macOS 测量原型](docs/research/desktop-probes.md)仅操作合成样本，尚无产品安装包。验证模板不需要 AI 账号或 Otto 私有包。
 
 ## 文档
 

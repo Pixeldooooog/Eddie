@@ -2,7 +2,7 @@
 
 状态：生效　　最后更新：2026-12-25
 
-当前可运行的是工程模板。桌面入口、WebView、语言服务、外部 Agent 与 Otto 均未安装。运行模板不会读取个人 Agent 配置，也不需要登录。
+当前可运行工程模板和独立的样本测量窗口。运行模板不会读取个人 Agent 配置，也不需要登录。
 
 ## 准备环境
 
@@ -23,7 +23,7 @@ make build
 
 ## 测量准备
 
-在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。模板检查不产生性能或输入体验结论。
+在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。模板检查不产生性能或输入体验结论。T105 的独立依赖、构建顺序与 macOS 走查见[桌面实验](../research/desktop-probes.md#复现)。
 
 用 `bun benchmarks/fixtures/run.ts check` 在系统临时目录全量生成、核验并清理 S0–S7。用 `bun benchmarks/fixtures/run.ts generate S7` 保留独立的合成冲突项目，目录见末行，勿在个人仓库做破坏性试验。磁盘预算和命中见[复核记录](../research/fixture-evidence.md)。
 

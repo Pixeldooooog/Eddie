@@ -2,7 +2,7 @@
 
 状态：生效　　最后更新：2026-12-25
 
-当前交付是工程模板与开发计划。尚无可安装的编辑器。所有产品规格都是将来需要通过的验收约定。
+当前有工程模板、开发计划和本地验证原型。尚无可安装的编辑器。所有产品规格都是将来需要通过的验收约定。
 
 **评审建议**　先读[完整使用过程与阶段表](plans/editor.md)，再看[目录如何与助手面板配合](specs/agent-workspace.md)。想知道最后怎么判断产品好不好用，直接看[验收场景](specs/product.md)。已确认的选择见[评审决定](plans/editor.md#评审时需要决定)，下一步见[阶段 1 通过条件](plans/editor.md#阶段-1-先验证最影响选型的风险)。准备接手任务时核对[进度](plans/editor.md#进度)与[模板证据](research/template-evidence.md)。
 
@@ -34,6 +34,7 @@
 |---|---|---|
 | [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
+| [T105 桌面实验](research/desktop-probes.md) | 首轮诊断，验收暂缓 | 加载、真实按键、分屏、长行与内存缺口 |
 | [T103 合成语料复核](research/fixture-evidence.md) | 本机夹具通过 | S0–S7 的重新生成、内容与 Git 断言 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |

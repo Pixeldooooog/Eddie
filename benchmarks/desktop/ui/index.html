@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eddie · 阅读与输入实验</title>
+  <link rel="stylesheet" href="probe.css">
+  <script type="module" src="probe.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Eddie</strong><span id="sample"></span>
+    <nav aria-label="样本文件" id="tabs"></nav>
+    <button type="button" id="cancel" hidden>取消加载</button>
+    <button type="button" id="split" aria-pressed="false">分屏</button>
+    <button type="button" id="minus" aria-label="缩小字号">−</button>
+    <output id="scale">100%</output>
+    <button type="button" id="plus" aria-label="放大字号">＋</button>
+  </header>
+  <main aria-label="阅读与输入实验" id="editors"></main>
+  <footer>
+    <span id="status" role="status">读取合成样本…</span>
+    <button type="button" id="head" hidden>开头</button>
+    <button type="button" id="tail" hidden>末尾</button>
+    <span id="keys"></span>
+    <span>本地实验 · 不保存</span>
+  </footer>
+</body>
+</html>

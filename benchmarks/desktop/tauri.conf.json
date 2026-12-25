@@ -1,0 +1,24 @@
+{
+  "productName": "Eddie Probe",
+  "version": "0.0.0",
+  "identifier": "dev.pixeldooooog.eddie.measure",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Eddie · 编辑器测量",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 680,
+        "minHeight": 460,
+        "dragDropEnabled": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["dist/icon.png"] }
+}

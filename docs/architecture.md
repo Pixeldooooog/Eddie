@@ -1,12 +1,12 @@
 # Eddie 架构总览
 
-状态：草稿，模板现状已核对，产品架构待验证　　最后更新：2026-12-24
+状态：草稿，模板现状已核对，产品架构待验证　　最后更新：2026-12-25
 
 Eddie 是独立的桌面应用。文件目录、文档状态、助手面板和改动视图围绕同一个工作区组织。没有安装助手、没有网络或缺少语言 SDK 时，仍应能打开、编辑和保存文件。
 
 ## 当前仓库
 
-`packages/eddie` 提供 TypeScript 模板的版本入口，`crates/eddie-core` 是无第三方依赖的 Rust 库。`make check` 校验两端清单、包边界、Rust 代码与文档。`apps/` 为空。当前没有桌面窗口、私有包、模型调用和对用户项目的操作。详见[模板验收](research/template-evidence.md)。
+`packages/eddie` 提供 TypeScript 模板的版本入口，`crates/eddie-core` 是无第三方依赖的 Rust 库。`make check` 校验两端清单、包边界、Rust 代码与文档。`apps/` 为空。独立的 [T105 验证窗口](research/desktop-probes.md)只读取固定样本，由 Rust 校验编号和分块范围，CodeMirror 持有临时状态，不写回磁盘。没有产品级窗口、私有包或模型调用。详见[模板验收](research/template-evidence.md)。
 
 ## 目标分层
 

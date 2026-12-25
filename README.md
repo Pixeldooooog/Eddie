@@ -5,7 +5,7 @@
 
 ## Project status
 
-Eddie is in design. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. There is no desktop application or installer yet. Checking the template requires no AI account or private Otto package.
+Eddie is in design. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. A [macOS measurement probe](docs/research/desktop-probes.md) runs only on generated samples. There is no product installer. Checking the template requires no AI account or private Otto package.
 
 ## Documentation
 

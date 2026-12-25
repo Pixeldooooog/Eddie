@@ -4,7 +4,7 @@
 
 ## 项目概览
 
-Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`，处于发布前设计阶段。现有工程只验证 TypeScript 和 Rust 模板。目标体验、技术提议和验收均在 [文档索引](docs/README.md) 标出状态。
+Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`，处于发布前设计阶段。现有工程包含 TypeScript 和 Rust 模板及阶段 1 验证原型。目标体验、技术提议和验收均在 [文档索引](docs/README.md) 标出状态。
 
 ## 目录结构
 
@@ -12,7 +12,7 @@ Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`�
 packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为消费测试
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
 apps/                标准模板保留的应用入口目录，当前为空
-benchmarks/          阶段 1 合成场景、语料生成与测量方法，生成物放在仓库外
+benchmarks/          阶段 1 合成场景、语料生成、桌面原型与测量方法，生成物放在仓库外
 scripts/             依赖边界和文档检查
 docs/                方案、计划、证据与操作指南
 .agents/skills/      仓库流程，.claude/skills 指向此处
@@ -29,6 +29,7 @@ make check         # 类型、依赖边界、测试、Rust 格式与 Clippy、�
 make test          # 仅运行两端测试
 make build         # 浏览器模块与 Rust 开发库
 bun benchmarks/fixtures/run.ts check  # 全量生成并复核固定样本
+bun benchmarks/desktop/build.ts       # 先安装该目录的锁定依赖，见开发指南
 bun test packages/eddie/test/index.test.ts
 cargo test --locked -p eddie-core --test version
 ```
