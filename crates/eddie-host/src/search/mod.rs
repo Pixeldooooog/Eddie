@@ -1,3 +1,4 @@
+mod service;
 use crate::{
     atomic,
     files::{
@@ -14,6 +15,7 @@ use eddie_core::{
 };
 use regex::{Regex, RegexBuilder};
 use serde::Deserialize;
+pub use service::Searches;
 use std::{
     collections::HashMap,
     fs::File,
@@ -233,6 +235,10 @@ impl<F: FnMut(Hit) -> Result<()>> Scan<'_, F> {
     }
     fn name(&mut self, path: &str) -> Result<()> {
         if self.pattern.is_match(path) {
+            if self.count >= self.query.limit {
+                self.stats.truncated = true;
+                return Ok(());
+            }
             self.hit(Hit {
                 path: path.to_owned(),
                 line: 0,

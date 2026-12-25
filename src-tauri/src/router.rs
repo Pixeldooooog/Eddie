@@ -8,6 +8,7 @@ use eddie_core::{
 };
 use eddie_host::files::directory::Directories;
 use eddie_host::files::operations::{Operation, Operations};
+use eddie_host::search::{Query, Searches};
 use eddie_host::{lifecycle::Sessions, settings};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -22,6 +23,7 @@ pub struct Host {
     settings: settings::Service,
     directories: Directories,
     operations: Operations,
+    searches: Searches,
     pending: AtomicUsize,
 }
 impl Host {
@@ -31,6 +33,7 @@ impl Host {
             settings: settings::Service::desktop(home.clone()),
             directories: Directories::default(),
             operations: Operations::new(home.join(".Trash")),
+            searches: Searches::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -45,6 +48,18 @@ impl Host {
 pub enum Request {
     Workspace,
     Commands,
+    SearchStart {
+        ticket: Ticket,
+        query: Query,
+    },
+    SearchNext {
+        ticket: Ticket,
+        id: String,
+    },
+    SearchCancel {
+        ticket: Ticket,
+        id: String,
+    },
     FileOperation {
         ticket: Ticket,
         operation: Operation,
@@ -97,13 +112,29 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             let event = host.directories.watch.poll(&grant, &known, last)?;
             if event.overflow || !event.changed.is_empty() {
                 host.directories.clear(&ticket.token)?;
+                host.searches.invalidate(&ticket.token)?;
             }
             output(event)
         }
         Request::FileOperation { ticket, operation } => {
             let grant = s.grant(label, &ticket, Access::Edit)?;
             host.operations.apply(&grant, operation)?;
+            host.searches.invalidate(&ticket.token)?;
             host.directories.clear(&ticket.token)?;
+            output(true)
+        }
+        Request::SearchStart { ticket, query } => {
+            host.searches
+                .start(s.grant(label, &ticket, Access::Browse)?, query)?;
+            output(true)
+        }
+        Request::SearchNext { ticket, id } => output(
+            host.searches
+                .next(&s.grant(label, &ticket, Access::Browse)?, &id)?,
+        ),
+        Request::SearchCancel { ticket, id } => {
+            host.searches
+                .cancel(&s.grant(label, &ticket, Access::Browse)?, &id)?;
             output(true)
         }
         Request::Commands => output(eddie_core::catalog::commands()),

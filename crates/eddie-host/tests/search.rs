@@ -100,3 +100,34 @@ fn ws4_overlay_utf16_invalid_pattern_ignored_binary_and_cancel() {
         Some(Fault::Invalid)
     );
 }
+
+#[test]
+fn ws4_batches_bind_to_a_root_and_can_cancel_while_the_producer_is_blocked() {
+    use eddie_host::search::Searches;
+    let d = tempdir().unwrap();
+    fs::create_dir(d.path().join("app")).unwrap();
+    fs::write(d.path().join("app/a.ts"), "x".repeat(9999)).unwrap();
+    let g = grant(d.path(), "app");
+    let service = Searches::default();
+    let mut q = query("x");
+    q.limit = 9999;
+    let id = q.id.clone();
+    service.start(g.clone(), q).unwrap();
+    let first = service.next(&g, &id).unwrap();
+    assert_eq!(first.query, id);
+    service.cancel(&g, &id).unwrap();
+    assert_eq!(service.next(&g, &id).err(), Some(Fault::Cancelled));
+    let mut q = query("a.ts");
+    q.mode = Mode::Files;
+    service.start(g.clone(), q).unwrap();
+    let mut hits = vec![];
+    loop {
+        let next = service.next(&g, &id).unwrap();
+        hits.extend(next.hits);
+        if next.done {
+            break;
+        }
+    }
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].path, "a.ts");
+}

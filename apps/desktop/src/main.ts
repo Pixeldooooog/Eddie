@@ -2,6 +2,7 @@ import { Commands } from "./commands/index.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
+import { Search } from "./search/index.js";
 import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
@@ -19,7 +20,8 @@ async function start() {
   await Promise.all([prefs.refresh().catch(report), commands.init().catch(report)]);
   const sidebar = new Sections(shell, "left");
   const explorer = new Explorer(project, shell, sidebar, prefs);
-  new FileActions(explorer);
+  const actions = new FileActions(explorer);
+  new Search(explorer, actions);
   shell.focus("editor");
 }
 start().catch(report);

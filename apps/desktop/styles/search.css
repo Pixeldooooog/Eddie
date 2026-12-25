@@ -1,0 +1,58 @@
+@layer components {
+  .search-controls {
+    padding: 9px 10px;
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    border-bottom: var(--border);
+  }
+  .search-controls > .hstack {
+    flex-wrap: wrap;
+  }
+  .search-controls input {
+    font-size: 12px;
+    width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+  .search-controls button,
+  .search-meta button {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .search-controls button[aria-pressed="true"] {
+    background: var(--tint);
+    color: var(--brand);
+  }
+  .search-meta {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 6px 10px;
+    overflow-wrap: anywhere;
+  }
+  .matches {
+    overflow: auto;
+  }
+  .match-spacer {
+    position: relative;
+  }
+  .match {
+    position: absolute;
+    inset-inline: 6px;
+    height: 46px;
+    padding: 4px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .match:hover {
+    background: var(--hover);
+  }
+  .match[aria-selected="true"] {
+    background: var(--tint);
+  }
+  .match .muted {
+    font: 11px / 1.6 var(--mono);
+    padding-left: 20px;
+  }
+}
