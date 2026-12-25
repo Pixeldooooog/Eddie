@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "fixture",
+  "root": "synthetic",
+  "at": 3,
+  "undo": null,
+  "entries": [
+    {
+      "path": "src/0.ts",
+      "before": {
+        "kind": "absent"
+      },
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "phase": "applied",
+      "saved": {
+        "id": "synthetic",
+        "stamp": "a",
+        "size": 1,
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "path": "src/1.ts",
+      "before": {
+        "kind": "absent"
+      },
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "phase": "writing",
+      "saved": null
+    },
+    {
+      "path": "src/2.ts",
+      "before": {
+        "kind": "absent"
+      },
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "phase": "pending",
+      "saved": null
+    }
+  ]
+}
