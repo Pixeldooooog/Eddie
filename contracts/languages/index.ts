@@ -2,7 +2,11 @@ import type { Format, Position, Revision } from "../documents/index.js";
 import { number, string } from "../files/index.js";
 import { object } from "../workspace/index.js";
 import manifest from "./packs.json" with { type: "json" };
-export type Pack = (typeof manifest.packs)[number];
+export type Pack = Omit<(typeof manifest.packs)[number], "filenames" | "extensions" | "args"> & {
+  filenames: string[];
+  extensions: string[];
+  args: string[];
+};
 export const packs: readonly Pack[] = manifest.packs;
 export const capabilities = {
   definition: "跳到定义",

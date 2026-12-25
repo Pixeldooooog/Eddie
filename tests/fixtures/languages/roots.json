@@ -1,0 +1,20 @@
+[
+  {
+    "root": "left",
+    "files": {
+      "go.mod": "module local.invalid/alpha\n\ngo 1.22\n",
+      "src/订单.go": "package orders\nfunc Number() int { return 1 }\n",
+      "web/Order.ts": "export const value = 'left';\n",
+      "web/component.vue": "<script setup>const n=1</script>\n<template>{{n}}</template>"
+    }
+  },
+  {
+    "root": "right",
+    "files": {
+      "go.mod": "module local.invalid/beta\n\ngo 1.22\n",
+      "src/订单.go": "package orders\nfunc Number() int { return 2 }\n",
+      "web/Order.ts": "export const value = 'right';\n",
+      "web/component.vue": "<template>🍎 {{ total }}</template>"
+    }
+  }
+]

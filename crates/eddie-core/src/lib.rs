@@ -23,4 +23,5 @@ pub mod panels;
 pub mod changes;
 #[path = "../../../contracts/languages/mod.rs"]
 pub mod languages;
+pub mod positions;
 pub mod review;

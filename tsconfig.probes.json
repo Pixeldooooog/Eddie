@@ -4,6 +4,7 @@
   "include": [
     "contracts/**/*.ts",
     "tests/e2e/**/*.ts",
+    "tests/fixtures/**/*.ts",
     "apps/desktop/build.ts",
     "apps/desktop/test/**/*.ts",
     "benchmarks/desktop/build.ts",

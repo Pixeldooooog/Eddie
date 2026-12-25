@@ -1,0 +1,232 @@
+[
+  {
+    "language": "typescript",
+    "path": "Order.ts",
+    "text": "export function price<T>(value:T):T { return value }\nexport const order = price(\"订单🍎\")"
+  },
+  {
+    "language": "typescriptreact",
+    "path": "Order.tsx",
+    "text": "export function Basket() { return <div>订单🍎</div> }"
+  },
+  {
+    "language": "javascript",
+    "path": "Order.js",
+    "text": "export function price(item) { return item.value }"
+  },
+  {
+    "language": "javascriptreact",
+    "path": "Order.jsx",
+    "text": "export const Card = () => <b>订单</b>"
+  },
+  {
+    "language": "go",
+    "path": "Order.go",
+    "text": "package shop\n\ntype Stock interface { Count() int }\ntype Order struct{}\nfunc (o Order) Count() int { return 1 }\nfunc total(o Stock) int { return o.Count() }\n"
+  },
+  {
+    "language": "java",
+    "path": "Order.java",
+    "text": "@Deprecated\nclass Order<T> {\n    T item;\n    T price() { return item; }\n}"
+  },
+  {
+    "language": "python",
+    "path": "Order.py",
+    "text": "from dataclasses import dataclass\n@dataclass\nclass Order:\n    count: int\n    def price(self) -> int:\n        return self.count"
+  },
+  {
+    "language": "rust",
+    "path": "Order.rs",
+    "text": "trait Price { fn price(&self) -> usize; }\nstruct Order;\nimpl Price for Order { fn price(&self) -> usize { 1 } }\nfn main() { println!(\"{}\", Order.price()); }"
+  },
+  {
+    "language": "swift",
+    "path": "Order.swift",
+    "text": "protocol Price { func price() -> Int }\nstruct Order {}\nextension Order: Price { func price() -> Int { 1 } }\nlet order = Order().price()\n"
+  },
+  {
+    "language": "c",
+    "path": "Order.c",
+    "text": "int price(int count){ return count; }\nint order(void){ return price(1); }\n"
+  },
+  {
+    "language": "cpp",
+    "path": "Order.cpp",
+    "text": "template<class T>\nT price(T count) { return count; }\nint order() { return price(1); }\n"
+  },
+  {
+    "language": "objectivec",
+    "path": "Order.m",
+    "text": "@interface Order\n- (int)price;\n@end\n@implementation Order\n- (int)price { return 1; }\n@end\n"
+  },
+  {
+    "language": "csharp",
+    "path": "Order.cs",
+    "text": "namespace Shop;\npublic class Order { public int Price() => 1; }"
+  },
+  {
+    "language": "kotlin",
+    "path": "Order.kt",
+    "text": "package shop\nclass Order(val count:Int)\nfun Order.price()=count"
+  },
+  {
+    "language": "html",
+    "path": "Order.html",
+    "text": "<main id=\"shop\">订单</main>\n<script>\nfunction price() {return 1}\n</script>"
+  },
+  {
+    "language": "css",
+    "path": "Order.css",
+    "text": ".order {\n color: tomato;\n}"
+  },
+  {
+    "language": "vue",
+    "path": "Order.vue",
+    "text": "<template><h2>{{ price() }}</h2></template>\n<script setup lang=\"ts\">\nfunction price(): number { return 1 }\n</script>\n<style scoped>.shop{color:red}</style>"
+  },
+  {
+    "language": "svelte",
+    "path": "Order.svelte",
+    "text": "<script>\nconst order = \"🍎\";\n</script>\n<h1>{order}</h1>"
+  },
+  {
+    "language": "json",
+    "path": "Order.json",
+    "text": "{\n  \"order\": { \"count\": 1 },\n  \"items\": [1,2]\n}"
+  },
+  {
+    "language": "yaml",
+    "path": "Order.yml",
+    "text": "order:\n  count: 1\n  items: [1,2]"
+  },
+  {
+    "language": "toml",
+    "path": "Order.toml",
+    "text": "[order]\ncount = 1"
+  },
+  {
+    "language": "xml",
+    "path": "Order.xml",
+    "text": "<shop>\n <order count=\"1\"/>\n</shop>"
+  },
+  {
+    "language": "markdown",
+    "path": "Order.md",
+    "text": "# Orders\n\n## Price\n\n```ts\nconst count = 1\n```"
+  },
+  {
+    "language": "sql",
+    "path": "Order.sql",
+    "text": "CREATE TABLE orders (id integer);\nSELECT * FROM orders;"
+  },
+  {
+    "language": "shellscript",
+    "path": "order",
+    "text": "#!/bin/sh\nprice() {\n  echo \"订单\"\n}"
+  },
+  {
+    "language": "dockerfile",
+    "path": "Dockerfile",
+    "text": "FROM scratch AS base\nCOPY order.json /order.json"
+  },
+  {
+    "language": "plaintext",
+    "path": "Order.unrecognized",
+    "text": "12:00:01 INFO 订单🍎é\tready\r\nnext\rlast"
+  },
+  {
+    "language": "ruby",
+    "path": "Order.rb",
+    "text": "class Order\n  def price\n    1\n  end\nend"
+  },
+  {
+    "language": "php",
+    "path": "Order.php",
+    "text": "<?php\nfunction price() { return 1; }"
+  },
+  {
+    "language": "lua",
+    "path": "Order.lua",
+    "text": "local function price()\n return 1\nend"
+  },
+  {
+    "language": "scala",
+    "path": "Order.scala",
+    "text": "object Order {\n  def price: Int = 1\n}"
+  },
+  {
+    "language": "dart",
+    "path": "Order.dart",
+    "text": "class Order {\n int price() => 1;\n}"
+  },
+  {
+    "language": "zig",
+    "path": "Order.zig",
+    "text": "pub fn price() u32 { return 1; }"
+  },
+  {
+    "language": "r",
+    "path": "Order.r",
+    "text": "price <- function(count) { count }"
+  },
+  {
+    "language": "perl",
+    "path": "Order.pl",
+    "text": "sub price { return 1; }"
+  },
+  {
+    "language": "elixir",
+    "path": "Order.ex",
+    "text": "defmodule Order do\n  def price(), do: 1\nend"
+  },
+  {
+    "language": "haskell",
+    "path": "Order.hs",
+    "text": "module Order where\nprice :: Int -> Int\nprice count = count"
+  },
+  {
+    "language": "proto",
+    "path": "Order.proto",
+    "text": "syntax = \"proto3\";\nmessage Order { int32 count = 1; }"
+  },
+  {
+    "language": "graphql",
+    "path": "Order.graphql",
+    "text": "type Order {\n count: Int!\n}"
+  },
+  {
+    "language": "ini",
+    "path": "Order.ini",
+    "text": "[orders]\ncount=1"
+  },
+  {
+    "language": "makefile",
+    "path": "Makefile",
+    "text": "orders:\n\t@echo one"
+  },
+  {
+    "language": "clojure",
+    "path": "Order.clj",
+    "text": "(defn price [count] count)"
+  },
+  {
+    "language": "cmake",
+    "path": "CMakeLists.txt",
+    "text": "project(Orders)\nfunction(price)\nendfunction()"
+  },
+  {
+    "language": "groovy",
+    "path": "Order.gradle",
+    "text": "class Order { int price() { return 1 } }"
+  },
+  {
+    "language": "powershell",
+    "path": "Order.ps1",
+    "text": "function Get-Price { return 1 }"
+  },
+  {
+    "language": "terraform",
+    "path": "Order.tf",
+    "text": "resource \"test_order\" \"apple\" {\n  count = 1\n}"
+  }
+]
