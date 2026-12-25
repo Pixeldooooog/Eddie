@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "disk": {
+    "id": "synthetic",
+    "size": 12,
+    "stamp": "v1",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "lease": "test",
+  "owner": null,
+  "format": { "encoding": "utf8", "bom": false, "ending": "crLf" },
+  "text": "中文🐕\r\n"
+}

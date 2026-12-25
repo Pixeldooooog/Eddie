@@ -12,3 +12,6 @@ pub mod workspace_state;
 
 #[path = "../../../contracts/files/mod.rs"]
 pub mod files;
+
+#[path = "../../../contracts/documents/mod.rs"]
+pub mod documents;
