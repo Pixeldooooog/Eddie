@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "window": "main",
+  "id": "sample",
+  "generation": 2,
+  "roots": [
+    {
+      "name": "shop",
+      "singleFile": false,
+      "trusted": false,
+      "ticket": {
+        "version": 1,
+        "window": "main",
+        "workspace": "sample",
+        "generation": 2,
+        "root": "synthetic",
+        "token": "test-only"
+      }
+    }
+  ]
+}

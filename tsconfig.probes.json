@@ -2,11 +2,13 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "lib": ["ES2023", "DOM", "DOM.Iterable"] },
   "include": [
+    "contracts/**/*.ts",
+    "E2E/**/*.ts",
+    "apps/desktop/test/**/*.ts",
     "benchmarks/desktop/build.ts",
     "benchmarks/desktop/test/*.ts",
     "benchmarks/ui/*.ts",
     "benchmarks/foundation/*.ts",
-    "apps/desktop/test/*.ts",
     "tests/live/*.ts",
     "tests/live/*/*.test.ts"
   ]
