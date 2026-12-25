@@ -71,6 +71,10 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 
 在左侧“改动”里选择已有会话，或用“记录当前基线”开始手动比较。用 ⇧⌘F 找到待替换文本，确认结果未截断，再预览并选取要写入的块。操作记录包含已完成和中断的本地事务。验证命令与未验步骤见[改动证据](../research/review-evidence.md)。
 
+## 语言工具
+
+在面包屑上选“语言工具”查看发现结果。⌘T 可查离线声明。确认信任并连接语义服务后，用 F12 跳到定义，⇧F12 查引用，⌥Escape 补全，⇧⌘M 看诊断。⌥⇧F 格式化、F2 重命名、⌘. 代码动作均先展示修改。按[合成目录实测步骤](../../tests/live/languages/README.md)核对已装的本机语言服务。
+
 ## 终端原型
 
 完成 `make setup` 后在仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。

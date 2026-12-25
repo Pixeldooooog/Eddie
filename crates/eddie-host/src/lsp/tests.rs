@@ -252,6 +252,7 @@ fn ls5_language_actions_use_buffer_or_ticketed_review_and_never_write_without_co
             c.sync(doc, true)?;
             for (name, fault) in [
                 ("resource", Fault::Unsupported),
+                ("partial", Fault::PartialRename),
                 ("overlap", Fault::Conflict),
                 ("stale", Fault::Stale),
                 ("escape", Fault::Denied),

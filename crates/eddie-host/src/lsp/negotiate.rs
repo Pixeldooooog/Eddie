@@ -10,6 +10,7 @@ use std::time::Duration;
 
 pub struct Features {
     pub lease: Lease,
+    pub version: Option<String>,
     pub delta: bool,
     pub pull: bool,
     pub save: Option<bool>,
@@ -64,6 +65,7 @@ fn negotiate(caps: &Value, g: &Grant, server: &str, generation: u32) -> Result<F
         }
     }
     Ok(Features {
+        version: None,
         lease: Lease {
             version: VERSION,
             id: opaque(),
@@ -117,7 +119,16 @@ pub fn initialize(
         cancel,
         |_, _| {},
     )?;
-    let features = negotiate(&response["capabilities"], g, server, generation)?;
+    let mut features = negotiate(&response["capabilities"], g, server, generation)?;
+    features.version = response["serverInfo"]["version"]
+        .as_str()
+        .filter(|v| {
+            !v.is_empty()
+                && v.len() <= 96
+                && v.chars()
+                    .all(|x| x.is_ascii_alphanumeric() || ".-+ _()".contains(x))
+        })
+        .map(str::to_owned);
     peer.notify("initialized", json!({}))?;
     Ok(features)
 }

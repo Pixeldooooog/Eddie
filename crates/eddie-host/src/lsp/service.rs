@@ -178,6 +178,10 @@ impl Service {
         g.check()?;
         result
     }
+    /// Local diagnostics only. Never accept a process identifier from the WebView.
+    pub fn instance(&self, g: &Grant, lease: &Lease) -> Result<(u32, Option<String>)> {
+        self.with(g, lease, |c| Ok((c.peer.pid(), c.features.version.clone())))
+    }
     pub fn stop(&self, g: &Grant, lease: &Lease) -> Result<()> {
         let slot = self.find(g, lease)?;
         if slot.server != lease.server || g.ticket.root != lease.root {

@@ -41,3 +41,7 @@ path="../../tests/e2e/changes/flow.rs"
 [[test]]
 name="lsp-contract"
 path="../../tests/contracts/lsp/peer.rs"
+
+[[example]]
+name="language-check"
+path="../../tests/live/languages/main.rs"

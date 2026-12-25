@@ -47,6 +47,8 @@ pub enum Fault {
     Conflict,
     #[serde(rename = "change.partial")]
     Partial,
+    #[serde(rename = "language.partialRename")]
+    PartialRename,
     #[serde(rename = "change.noPreimage")]
     NoPreimage,
 }

@@ -5,6 +5,7 @@ pub mod edits;
 pub mod navigation;
 mod negotiate;
 pub mod peer;
+mod rename;
 mod service;
 #[cfg(test)]
 mod tests;

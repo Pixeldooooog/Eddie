@@ -82,6 +82,11 @@ while True:
         send(id=req["id"], result={"kind": "full", "items": []})
     elif method in ("textDocument/definition", "textDocument/typeDefinition",
                     "textDocument/references", "textDocument/implementation"):
+        if params["position"] == {"line": 0, "character": 0}:
+            start = {"line": 0, "character": 0}
+            send(id=req["id"], result=[{"uri": uri.rsplit("/", 1)[0] + "/other.go",
+                                        "range": {"start": start, "end": start}}])
+            continue
         assert params["position"] == {"line": 0, "character": 4}
         span = {"start": {"line": 0, "character": 4}, "end": {"line": 0, "character": 7}}
         send(id=req["id"], result=[{"targetUri": uri, "targetSelectionRange": span},
@@ -125,10 +130,10 @@ while True:
                         "edits": [edit, edit] if name == "overlap" else [edit]}]
             if name == "resource":
                 entries.append({"kind": "delete", "uri": uri})
-            else:
+            elif name != "partial":
                 entries.append({"textDocument": {
                     "uri": "file:///outside.go" if name == "escape" else other,
-                    "version": None}, "edits": [edit]})
+                    "version": opened[other]["version"]}, "edits": [edit]})
             send(id=req["id"], result={"documentChanges": entries})
     elif method == "shutdown":
         send(id=req["id"], result=None)

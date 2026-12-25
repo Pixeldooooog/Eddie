@@ -167,8 +167,14 @@ impl Client {
         q: &Query,
         edit: &Value,
         start: SystemTime,
+        related: Option<&super::rename::Related>,
     ) -> Result<Value> {
         let groups = groups(g, edit)?;
+        if related.is_some_and(|r| {
+            !groups.is_empty() && r.definitions.iter().any(|path| !groups.contains_key(path))
+        }) {
+            return Err(Fault::PartialRename);
+        }
         let buffer = groups.len() == 1 && groups.contains_key(&q.path);
         let mut intents = Vec::new();
         let mut checked = vec![];
@@ -196,9 +202,11 @@ impl Client {
                 {
                     return Err(Fault::Conflict);
                 }
-                checked.push(
-                    json!({"path":path,"version":open.doc.document_version,"stamp":disk.stamp}),
-                );
+                if !related.is_some_and(|r| r.temporary.contains(&path)) {
+                    checked.push(
+                        json!({"path":path,"version":open.doc.document_version,"stamp":disk.stamp}),
+                    );
+                }
                 (open.doc.text.clone(), open.doc.format)
             } else {
                 codec::decode(&raw, None)?
@@ -264,10 +272,19 @@ impl Client {
                 {
                     return Err(Fault::Invalid);
                 }
-                self.ask(
-                    "textDocument/rename",
-                    json!({"textDocument":params,"position":range.start,"newName":name}),
-                )?
+                return self.rename(&q.path, range.start, name, |client, edit, related| {
+                    if edit.is_null() {
+                        return Ok(response(json!({"kind":"none"})));
+                    }
+                    Ok(response(client.propose(
+                        g,
+                        review,
+                        &q,
+                        edit,
+                        start,
+                        Some(related),
+                    )?))
+                });
             }
             Capability::CodeAction => {
                 let mut diagnostics = vec![];
@@ -294,6 +311,6 @@ impl Client {
         if edit.is_null() {
             return Ok(response(json!({"kind":"none"})));
         }
-        Ok(response(self.propose(g, review, &q, &edit, start)?))
+        Ok(response(self.propose(g, review, &q, &edit, start, None)?))
     }
 }
