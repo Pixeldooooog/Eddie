@@ -9,6 +9,8 @@ Eddie is in development. Use `make desktop` for the local macOS app. This reposi
 
 The local app opens files and folders through the macOS picker (⌘O). Use ⇧⌘P to find commands and ⌘, to preview a setting. Project trust expires on reopen. Browse the left-hand tree, press ⌘P to find a path or ⇧⌘F to search text in the current root.
 
+Trust the selected root to edit, split with ⌘\\, save with ⌘S and export a new copy with ⇧⌘S. [Editor evidence](docs/research/editor-evidence.md) covers recovery, encodings and large-file mode.
+
 ## Documentation
 
 - [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)

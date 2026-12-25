@@ -41,6 +41,7 @@
 | [T111 界面比较](research/ui-probes.md) | 静态渲染与构建已测 | 同一目录树的输出、依赖与客户端验证缺口 |
 | [T105 桌面实验](research/desktop-probes.md) | 首轮诊断，验收暂缓 | 加载、真实按键、分屏、长行与内存缺口 |
 | [T103 合成语料复核](research/fixture-evidence.md) | 本机夹具通过 | S0–S7 的重新生成、内容与 Git 断言 |
+| [编辑、恢复与大文件证据](research/editor-evidence.md) | 原生与状态测试通过，桌面待验 | 复现、结果与未验项 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |
 | [阶段 1 官方 CLI 接入核查](research/runtime-probes.md) | T102 已核查，T106 和 T107 部分验证 | 第三方终端、登录与订阅、主动插入和 Claude 编辑器联动的证据边界 |

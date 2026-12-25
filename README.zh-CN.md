@@ -9,6 +9,8 @@ Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可�
 
 本地应用通过 ⌘O 打开单文件和文件夹，⇧⌘P 查找命令，⌘, 预览设置。重开项目需重新信任。左侧浏览文件树，⌘P 找路径，⇧⌘F 搜索当前根目录正文。
 
+信任当前根后可编辑，⌘\\ 分屏，⌘S 保存，⇧⌘S 另存副本。编码、恢复与大文件阅读的实测范围见[编辑证据](docs/research/editor-evidence.md)。
+
 ## 文档
 
 - [详细开发计划](docs/plans/editor.md) · [文档索引](docs/README.md)
