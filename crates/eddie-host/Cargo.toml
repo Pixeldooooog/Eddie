@@ -24,3 +24,7 @@ path = "../../benchmarks/tree/measure.rs"
 [[example]]
 name = "large-measure"
 path = "../../benchmarks/large-files/measure.rs"
+
+[[test]]
+name="panels"
+path="../../tests/integration/panels/terminal.rs"
