@@ -12,7 +12,7 @@ Eddie 是面向开发者的轻量桌面代码编辑器，仓库类型为 `app`�
 packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为消费测试
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
 apps/                标准模板保留的应用入口目录，当前为空
-benchmarks/          阶段 1 合成场景、语料生成、桌面原型与虚拟树对比，生成物放在仓库外
+benchmarks/          阶段 1 合成场景、语料生成、桌面、虚拟树与契约存储实验，生成物放在仓库外
 tests/live/          独立终端验证，只用 S7 与本机官方 CLI
 scripts/             依赖边界和文档检查
 docs/                方案、计划、证据与操作指南

@@ -27,7 +27,7 @@ make build
 
 用 `bun benchmarks/fixtures/run.ts check` 在系统临时目录全量生成、核验并清理 S0–S7。用 `bun benchmarks/fixtures/run.ts generate S7` 保留独立的合成冲突项目，目录见末行，勿在个人仓库做破坏性试验。磁盘预算和命中见[复核记录](../research/fixture-evidence.md)。
 
-对比 Solid 和 React 时按[虚拟树实验](../research/ui-probes.md#方法)单独安装和构建。两个框架不进入产品依赖。
+对比 Solid 和 React 时按[虚拟树实验](../research/ui-probes.md#方法)单独安装和构建。两个框架不进入产品依赖。T112 的命令和数据范围见[契约与存储实验](../research/foundation-probes.md)。
 
 ## 终端原型
 

@@ -219,7 +219,7 @@ type Change = {
 - [ ] T106 （2026-12-25 [原型与实进程](../research/runtime-probes.md#t106-终端原型)，交互未验）在内置终端原型中运行真实 `claude`，验证上表终端项、引用插入、权限模式参数和 `--ide` 联动（`tests/live/claude/`）— T102
 - [ ] T107 （2026-12-25 [原型与实进程](../research/runtime-probes.md#t107-codex-终端)，交互未验）在同一原型中运行真实 `codex`，验证终端项、引用插入、审批与沙箱参数，核实是否存在编辑器联动入口（`tests/live/codex/`）— T102
 - [x] T111 （2026-12-25 [构建、静态渲染和维护比较](../research/ui-probes.md)，未取得客户端帧数据）用同一棵虚拟目录树比较 Solid 与 React 的渲染、生态和维护成本（`benchmarks/ui/`）— T103
-- [ ] T112 验证 Rust 与 TypeScript 共用契约的生成方式，以及恢复记录的存储选择（`docs/research/foundation-probes.md`）— R24、R27
+- [x] T112 （2026-12-25 [实验与限制](../research/foundation-probes.md)）验证 Rust 与 TypeScript 共用契约的生成方式，以及恢复记录的存储选择（`docs/research/foundation-probes.md`）— R24、R27
 - [ ] T113 写明未保存内容的归属、宿主恢复副本的同步时机，以及多窗口打开同一文件的规则（`docs/decisions/0003-document-ownership.md`）— R3、R4、R24
 - [ ] T114 串起最小链路，打开目录、选中代码、插入真实 Claude 输入框、点路径回到源行、查看只读差异。由用户试用并记录问题（`apps/desktop/`）— T105、T106、T111
 - [ ] T109 补齐获授权的开发工具、Biome、混合语言检查和 CI 版本固定，确认普通检查不需要私有令牌（`Makefile`、`.github/`、`biome.json`）— R27
@@ -410,16 +410,18 @@ type Change = {
 
 - 2026-12-25 14:05 T111 在 `04a76af` 后完成[虚拟树比较](../research/ui-probes.md)。实验目录单独引入 solid-js 1.9.21、react 与 react-dom 19.3.1（渲染），@types/react 19.3.4 和 @types/react-dom 19.3.0（类型），均为 MIT。30 轮正式静态渲染输出逐字相等。客户端加载受限，保留未实测项，不据此接受底座或替代 T105。
 
+- 2026-12-25 14:07 T112 在 `8dac5fe` 后完成[合成契约与存储试验](../research/foundation-probes.md)。新增 schemars 1.2.2（生成 JSON Schema，MIT）、rusqlite 0.43.0（事务试验，MIT，附带的 SQLite 3.54.1 为公有领域），沿用 T105 的 Serde 与 serde_json。3 个有效向量往返、10 个无效向量两侧拒绝、类型消费、真实写入进程中断、并发写和旧版本拒绝均通过。未确定产品格式。
+
 ### 交接记录
 
 | 项目 | 位置或操作 |
 |---|---|
-| 接手角色 | 阶段 1 开发者，T112 契约与恢复试验 |
+| 接手角色 | 阶段 1 开发者，T113 文档归属提议 |
 | 仓库和工作树 | `apps/eddie`，本地 `main` 基线 `d771ef3`，无远程。用 `git log -1 --oneline` 核对最新任务提交，T102 为 `38e7871`，T101 为 `6aa9ebc` |
 | 核对版本 | 在仓库根执行 `git status --short --branch` 和 `git rev-parse --verify HEAD`。若已有提交，按当时 HEAD 核对本计划、规格和证据，不能把本记录日期当作代码版本 |
 | 首先复验 | 在现有依赖上运行 `make check`，仅覆盖模板与文档，不验证 CLI 使用许可或实际登录 |
 | 评审顺序 | 先看[决策 0002](../decisions/0002-agent-integration.md)和[文件目录与助手面板](../specs/agent-workspace.md)，再看[阶段 1 的通过条件](#阶段-1-先验证最影响选型的风险) |
-| 下一项工作 | 用合成数据比较跨语言校验与持久化，再写 T113 的文档所有权提议。 |
+| 下一项工作 | 明确恢复确认时机和多窗口同文件写入规则，保持提议状态。 |
 
 ## 意外发现
 
