@@ -196,6 +196,7 @@ export function semanticEdits(intelligence: Intelligence, batches: Batches) {
     editor.explorer.shell.add({
       id: `language.${capability}`,
       group: "语言",
+      scope: "editor",
       title: capabilities[capability],
       keywords: `LSP ${capability}`,
       key,

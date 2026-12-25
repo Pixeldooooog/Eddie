@@ -23,7 +23,7 @@
 | [产品与验收场景](specs/product.md) | 草稿 | 从用户操作检查是否完成 |
 | [文件目录与助手面板联动](specs/agent-workspace.md) | 草稿 | 布局、引用插入、选区联动、路径回跳 |
 | [工作区与编辑](specs/workspace.md) | 草稿 | 文件、编码、预览、分屏、搜索、保存、Git、终端和调试 |
-| [多语言与服务](specs/languages.md) | 草稿 | 各语言能做到哪一层、工具何时启动和释放 |
+| [多语言与服务](specs/languages.md) | 开发中，部分语义实测 | 各语言能做到哪一层、工具何时启动和释放 |
 | [官方 CLI 助手面板](specs/agent-runtime.md) | 草稿 | CLI 与 Eddie 的职责、能力表、进程和安全边界 |
 | [改动查看与撤销](specs/review.md) | 宿主已验，窗口待验 | 会话基线、来源判断、冲突与安全撤销 |
 | [Otto 与编辑器命令](specs/otto.md) | 草稿 | 设置定位、有效值、权限、撤销和资源诊断 |
@@ -44,6 +44,7 @@
 | [编辑、恢复与大文件证据](research/editor-evidence.md) | 原生与状态测试通过，桌面待验 | 复现、结果与未验项 |
 | [改动与撤销证据](research/review-evidence.md) | 宿主与状态测试通过，桌面待验 | 复现、结果与未验项 |
 | [内部构建和日常自用记录](research/dogfood-evidence.md) | 本地包验证通过，自用未开始 | 复现、结果与未验项 |
+| [多语言阅读与语义服务证据](research/language-evidence.md) | 部分完成，真实 Go 与三种 Clang 模式有本机结果 | 复现、结果与未验项 |
 | [内置助手面板证据](research/panel-evidence.md) | 合成终端通过，官方输入框待验 | 复现、结果与未验项 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |

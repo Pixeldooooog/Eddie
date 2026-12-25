@@ -119,7 +119,7 @@ export class Shell {
           notice(`快捷键冲突 · ${key}，请从命令面板执行`);
           return;
         }
-        const action = this.shortcuts.resolve(key);
+        const action = this.shortcuts.resolve(key, this.focusRegion);
         if (!action) return;
         e.preventDefault();
         e.stopPropagation();

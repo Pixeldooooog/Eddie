@@ -33,6 +33,7 @@ export class FileActions {
         title,
         key,
         group: "文件",
+        scope: "left",
         enabled: active,
         run: () => {
           const item = focused();

@@ -48,7 +48,7 @@ Eddie 服务于经常在多个仓库间切换、需要阅读不同语言、用�
 
 ## 当前证据
 
-[本机内部应用包与自用记录](../research/dogfood-evidence.md)区分包校验、合成自动化和真人使用。A06–A10 的[合成面板检查](../research/panel-evidence.md)未验证真实账户与输入行为。A11 的[真实磁盘与进程中断](../research/review-evidence.md)未验证实际窗口。T721、T722 和 T724 仍未完成。当前没有自用结果可用于调整优先级。按用户授权继续阶段 9 的多语言阅读和语义能力，未改变任一通过条件。
+[本机内部应用包与自用记录](../research/dogfood-evidence.md)区分包校验、合成自动化和真人使用。A06–A10 的[合成面板检查](../research/panel-evidence.md)未验证真实账户与输入行为。A11 的[真实磁盘与进程中断](../research/review-evidence.md)未验证实际窗口。T721、T722 和 T724 仍未完成。当前没有自用结果可用于调整优先级。A05 的[语言服务实测](../research/language-evidence.md)仅覆盖部分宿主能力。按用户授权继续开发，未改变任一通过条件。
 
 ## 体验评估
 
