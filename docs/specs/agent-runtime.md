@@ -17,7 +17,7 @@
 
 ## 能力表
 
-[T102](../research/runtime-probes.md#官方来源与判定)记录登录、订阅、使用与联动的条款边界。版本为 Claude Code 2.1.357、Codex 0.174.0，真实能力留给 T106、T107。
+[T102](../research/runtime-probes.md#官方来源与判定)记录登录、订阅、使用与联动的条款边界。版本为 Claude Code 2.1.357、Codex 0.174.0，已测和未测能力见 [T110](../research/runtime-probes.md#t110-阶段基线)。
 
 | 能力 | Claude Code | Codex | 其他 CLI |
 |---|---|---|---|

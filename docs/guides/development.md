@@ -33,6 +33,8 @@ make build
 
 从根目录执行 `make trial`（默认 Claude Code），或 `make trial PROVIDER=codex`。目录和只读差异先可用。启动、插入、回跳与停止见 [T114](../research/desktop-trial.md)。`make check` 另运行 `bun tests/live/run.ts --check-trial`，只核对原生资源和合成文件，不开窗口或启动 CLI。
 
+[阶段基线](../research/runtime-probes.md#t110-阶段基线)与[选型决定](../decisions/0001-desktop-stack.md#t115-建议与授权)区分了可运行代码和实际体验结论。
+
 ## 终端原型
 
 完成 `make setup` 后在仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。

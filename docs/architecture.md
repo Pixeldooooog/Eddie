@@ -61,4 +61,4 @@ flowchart TB
 | Claude Code、Codex 等官方 CLI | 账号、历史、权限和工具配置都由 CLI 保存，Eddie 只保存启动方式与工作目录 | 面板显示缺失或退出原因，本地编辑不受影响 |
 | Otto | 固定版本与 SHA-256 的发布包，独立会话、模型策略与命令权限 | 保留本地搜索、设置、资源页和所有手工入口 |
 
-桌面技术栈、存储和提供方入口均需通过[开发计划](plans/editor.md)的验证。决策依据见[桌面底座](decisions/0001-desktop-stack.md)与[助手接入](decisions/0002-agent-integration.md)。
+开发采用 Tauri、CodeMirror、直接 DOM 和 xterm.js。桌面技术栈、存储和提供方入口仍需通过[开发计划](plans/editor.md)的实测验收。决策依据见[桌面底座](decisions/0001-desktop-stack.md)与[助手接入](decisions/0002-agent-integration.md)。
