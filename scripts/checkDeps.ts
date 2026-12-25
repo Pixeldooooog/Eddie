@@ -30,6 +30,8 @@ await check("apps/desktop/src", [
   "contracts/documents/index.js",
   "contracts/files/index.js",
   "@codemirror/commands",
+  "@codemirror/language",
+  "@lezer/highlight",
   "@codemirror/state",
   "@codemirror/view",
   "@tauri-apps/api/core",

@@ -265,7 +265,7 @@ type Change = {
 - [ ] T402 （2026-12-25 部分，见进度） [P] 测试同文件双视图、中文组合输入、CRLF、代理对、撤销和快速切换（`apps/desktop/test/editor/`）— T401
 - [x] T403 （2026-12-25，见进度） [P] 故障注入外部覆盖、文件被删、写满、失去权限和替换中断（`crates/eddie-host/tests/save.rs`）— R4、R24
 - [x] T404 （2026-12-25，见进度） 接入 CodeMirror 文档、选择与撤销，单击预览、编辑自动固定、双击固定、分屏与位置历史（`UI/editor/`）— T402
-- [ ] T405 增加多光标、缩进、折叠、查找替换、行尾编码显示和语法包懒加载（`UI/editor/commands/`、`UI/languages/grammars/`）— R4、R7
+- [x] T405 （2026-12-25，见进度） 增加多光标、缩进、折叠、查找替换、行尾编码显示和语法包懒加载（`UI/editor/commands/`、`UI/languages/grammars/`）— R4、R7
 - [ ] T406 实现编码探测与显式重开、带版本的安全保存、冲突视图与外部变更提示（`Host/documents/`、`UI/editor/conflicts/`）— T403
 - [ ] T407 写入限量恢复记录，恢复时对照磁盘并让用户选择对比、另存或保留原文（`Host/recovery/`、`UI/recovery/`）— T406
 - [ ] T408 测试 100 MiB 日志、长单行和混合编码，检查中断、峰值内存与切回小文件（`benchmarks/large-files/`）— R6、R23
@@ -468,6 +468,8 @@ type Change = {
 - 2026-12-25 15:05 T403 `cargo test -p eddie-host --test save` 通过 3 组。权限和删除用真实临时文件，写满用写入接口注入 ENOSPC，换出后实际子进程退出并检查两份字节，另模拟预检后外部写入。未做真掉电或把实际磁盘写满。
 
 - 2026-12-25 15:09 T404 编辑区、分屏、预览、固定、历史、未保存搜索覆盖与文件树保护已接入。`crates/eddie-host/tests/document.rs` 以两个逻辑窗口验证同一文件单写者和释放，真实双窗口体验待验。新增 sha2 0.10.9（MIT 或 Apache-2.0）生成磁盘修订内容摘要，沿用 CodeMirror（MIT）。
+
+- 2026-12-25 15:11 T405 多光标、查找替换、缩进、折叠、状态栏、手动语言模式和按需加载的基础词法着色。将已有传递依赖 @codemirror/language 6.13.1 与 @lezer/highlight 1.2.5（均为 MIT）声明为直接依赖。代码、标记语法树和编辑状态单测通过，逐语言覆盖见阶段 9。
 
 ### 交接记录
 

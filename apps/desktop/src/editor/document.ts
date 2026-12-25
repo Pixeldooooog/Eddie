@@ -12,6 +12,8 @@ import { report } from "../shell/controls.js";
 import { BufferModel, positionAt } from "./model.js";
 
 export class DocumentTab {
+  language: import("../languages/detect.js").Language = "plaintext";
+  languageSource = "默认";
   readonly model: BufferModel;
   disk: Revision;
   format: Format;

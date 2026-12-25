@@ -1,4 +1,5 @@
 import { Commands } from "./commands/index.js";
+import { commands as editorCommands } from "./editor/commands/index.js";
 import { Editor } from "./editor/index.js";
 import { FileActions } from "./explorer/actions.js";
 import { Explorer } from "./explorer/index.js";
@@ -23,7 +24,8 @@ async function start() {
   const explorer = new Explorer(project, shell, sidebar, prefs);
   const actions = new FileActions(explorer);
   const search = new Search(explorer, actions);
-  new Editor(explorer, prefs, actions, search);
+  const editor = new Editor(explorer, prefs, actions, search);
+  editorCommands(editor);
   shell.focus("editor");
 }
 start().catch(report);

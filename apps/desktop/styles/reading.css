@@ -1,0 +1,44 @@
+@layer components {
+  :root {
+    --syntax-keyword: light-dark(#934591, #d0a2eb);
+    --syntax-type: light-dark(#8d5209, #ebbf83);
+    --syntax-string: light-dark(#217043, #9ece97);
+    --syntax-number: light-dark(#a14523, #ed9c80);
+    --syntax-property: light-dark(#186997, #86b9e8);
+  }
+  .find-in-file {
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    width: min(420px, 95%);
+    background: var(--surface);
+    padding: 8px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--edge);
+    border-radius: 7px;
+    z-index: 4;
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .find-in-file input {
+    flex: 1;
+  }
+  .find-in-file .muted {
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+}
+.editor-pane .cm-foldGutter span {
+  color: var(--muted);
+  padding-inline: 2px;
+}
+.editor-pane .cm-foldPlaceholder {
+  background: var(--hover);
+  border-color: var(--line);
+  color: var(--brand);
+}
+.editor-pane .cm-matchingBracket {
+  color: var(--brand);
+  text-decoration: underline;
+}

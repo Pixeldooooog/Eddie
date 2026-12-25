@@ -1,6 +1,7 @@
 import { encodings, endings } from "../../../../contracts/documents/index.js";
 import { element, node } from "../dom.js";
 import { fileBadge } from "../explorer/row.js";
+import { labels } from "../languages/detect.js";
 import { act, control } from "../shell/controls.js";
 import type { Editor } from "./index.js";
 import { positionAt } from "./model.js";
@@ -67,6 +68,7 @@ export function renderPosition(editor: Editor) {
   const count = range.empty ? "" : ` · 选中 ${range.to - range.from}`;
   display.replaceChildren(
     node("span", "truncate", `${pos.line + 1}:${pos.utf16 + 1}${count}`),
+    control(labels[current.language], () => editor.chooseLanguage?.(current)),
     node("span", "secondary", endings[current.format.ending]),
     control(`${encodings[current.format.encoding]}${current.format.bom ? " BOM" : ""}`, () =>
       editor.reopenEncoding?.(current),

@@ -46,6 +46,7 @@ export class Editor {
     );
   save: ((tab: DocumentTab) => Promise<boolean>) | undefined;
   showConflict: ((tab: DocumentTab) => unknown) | undefined;
+  chooseLanguage: ((tab: DocumentTab) => unknown) | undefined;
   reopenEncoding: ((tab: DocumentTab) => unknown) | undefined;
   private queue = 0;
   private refreshTimer = 0;
