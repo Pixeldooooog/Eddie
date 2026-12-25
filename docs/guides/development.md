@@ -25,6 +25,8 @@ make build
 
 在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。模板检查不产生性能或输入体验结论。
 
+用 `bun benchmarks/fixtures/run.ts check` 在系统临时目录全量生成、核验并清理 S0–S7。用 `bun benchmarks/fixtures/run.ts generate S7` 保留独立的合成冲突项目，目录见末行，勿在个人仓库做破坏性试验。磁盘预算和命中见[复核记录](../research/fixture-evidence.md)。
+
 ## 检查结果
 
 | 命令 | 预期 |

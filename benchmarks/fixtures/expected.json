@@ -1,0 +1,78 @@
+{
+  "version": "eddie-s1-20261224",
+  "seed": 20261224,
+  "scenarios": {
+    "S0": {
+      "files": 0,
+      "bytes": 0,
+      "depth": 0,
+      "links": 0,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "S1": {
+      "files": 1,
+      "bytes": 1048576,
+      "depth": 0,
+      "links": 0,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "aac0dce52b5985a521317855d4f126baa7ddfd37cb62a18098ce7b3aa48a78cb"
+    },
+    "S2": {
+      "files": 10000,
+      "bytes": 104857600,
+      "depth": 6,
+      "links": 0,
+      "hits": 25,
+      "ignoredHits": 0,
+      "sha256": "710b3f62d3ad7061e656e84d3c45982bccfdc324b1ad43e6c23f294144ccd3e4"
+    },
+    "S3": {
+      "files": 100000,
+      "bytes": 25599753,
+      "depth": 12,
+      "links": 0,
+      "hits": 104,
+      "ignoredHits": 3,
+      "sha256": "046a0dde744439314ae1739edd4bd6fc82598818266932d50784e00a043117cf"
+    },
+    "S4": {
+      "files": 4,
+      "bytes": 125829382,
+      "depth": 0,
+      "links": 0,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "f6a3f6ac4c9c8a2894852c4762aa4bdff720837a341640866d49ba4da501dd01"
+    },
+    "S5": {
+      "files": 1,
+      "bytes": 148,
+      "depth": 0,
+      "links": 0,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "8213482d6af2bd8bf47435a5e5459fa47df645bff63ed0b1397d5ac19c6af547"
+    },
+    "S6": {
+      "files": 603,
+      "bytes": 31477753,
+      "depth": 2,
+      "links": 0,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "d395762d685860bedf8afa9ca2c3c0c3830bfcfc0eb2787e8855720537ce965e"
+    },
+    "S7": {
+      "files": 10,
+      "bytes": 4744,
+      "depth": 4,
+      "links": 4,
+      "hits": 0,
+      "ignoredHits": 0,
+      "sha256": "f19ecc44eeec71679d63ec53474e678e237ae54fbf5618224ef4ee2ea12d4d04"
+    }
+  }
+}

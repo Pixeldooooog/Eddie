@@ -34,6 +34,7 @@
 |---|---|---|
 | [本地开发](guides/development.md) | 生效 | 按锁文件准备、测试与构建现有模板 |
 | [发布边界](guides/release.md) | 生效 | 现有模板工作流与桌面发布前的差距 |
+| [T103 合成语料复核](research/fixture-evidence.md) | 本机夹具通过 | S0–S7 的重新生成、内容与 Git 断言 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |
 | [阶段 1 官方 CLI 接入核查](research/runtime-probes.md) | T102 已核查，交互未测 | 第三方终端、登录与订阅、主动插入和 Claude 编辑器联动的证据边界 |
