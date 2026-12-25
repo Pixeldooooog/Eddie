@@ -14,6 +14,7 @@
 | [架构总览](architecture.md) | 草稿 | 当前仓库和目标分层，数据归属、进程及关键调用 |
 | [0001 桌面底座](decisions/0001-desktop-stack.md) | 提议 | 轻量启动、原生交互、开发成本与扩展兼容之间的选择 |
 | [0002 助手接入](decisions/0002-agent-integration.md) | 已接受 | 为什么用内置终端运行官方 CLI，以及 Otto 的边界 |
+| [0003 文档归属](decisions/0003-document-ownership.md) | 提议 | 单一编辑窗口、恢复确认与跨窗口交接 |
 
 ## 产品规格
 
