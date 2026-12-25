@@ -1,4 +1,5 @@
 import { Commands } from "./commands/index.js";
+import { Context } from "./context/index.js";
 import { commands as editorCommands } from "./editor/commands/index.js";
 import { Editor } from "./editor/index.js";
 import { saving } from "./editor/save.js";
@@ -32,6 +33,7 @@ async function start() {
   saving(editor);
   largeFiles(editor);
   recovery(editor);
+  new Context(editor, actions);
   shell.focus("editor");
 }
 start().catch(report);

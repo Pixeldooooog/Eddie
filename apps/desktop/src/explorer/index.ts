@@ -350,7 +350,7 @@ export class Explorer {
   private build(row: Row, index: number) {
     const item = rowElement(this, row, index, height);
     item.onmousedown = (e) => {
-      if (e.button === 0) e.preventDefault();
+      if (e.button === 0 && !item.draggable) e.preventDefault();
     };
     item.onclick = (e) => {
       this.tree.focus({ preventScroll: true });

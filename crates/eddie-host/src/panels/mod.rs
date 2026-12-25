@@ -1,4 +1,5 @@
 //! Window-bound PTYs. A random ID, launch serial and the full ticket identify the target.
+mod insert;
 use crate::{
     lifecycle::{Grant, Sessions},
     lock, opaque,
@@ -32,10 +33,24 @@ pub struct Panels {
 #[derive(Deserialize)]
 #[serde(tag = "action", deny_unknown_fields, rename_all = "camelCase")]
 pub enum Action {
-    Pull { panel: Panel },
-    Resize { panel: Panel, cols: u16, rows: u16 },
-    Input { panel: Panel, key: Keyboard },
-    Stop { panel: Panel },
+    Insert {
+        request: Box<eddie_core::panels::Insert>,
+    },
+    Pull {
+        panel: Panel,
+    },
+    Resize {
+        panel: Panel,
+        cols: u16,
+        rows: u16,
+    },
+    Input {
+        panel: Panel,
+        key: Keyboard,
+    },
+    Stop {
+        panel: Panel,
+    },
 }
 
 impl Panels {
@@ -159,6 +174,7 @@ impl Panels {
     }
     pub fn run(&self, s: &Sessions, label: &str, action: Action) -> Result<Value> {
         let panel = match &action {
+            Action::Insert { request } => &request.panel,
             Action::Pull { panel }
             | Action::Resize { panel, .. }
             | Action::Input { panel, .. }
@@ -173,6 +189,7 @@ impl Panels {
         }
         let grant = s.grant(label, &panel.ticket, Access::Execute)?;
         match action {
+            Action::Insert { request } => self.insert(&grant, &request)?,
             Action::Pull { panel } => {
                 return serde_json::to_value(self.pull(&grant, &panel)?).map_err(|_| Fault::Invalid)
             }
