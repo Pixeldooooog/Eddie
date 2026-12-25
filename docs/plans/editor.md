@@ -236,7 +236,7 @@ type Change = {
 - [x] T202 （2026-12-25，见进度） [P] 测试跨窗口票据、过期事件、非法相对路径和未信任工作区拒绝执行（`crates/eddie-core/tests/trust.rs`）— T201
 - [ ] T203 （2026-12-25 部分，见进度） [P] 测试仅键盘切换面板、焦点返回、窄窗口和恢复上次布局（`E2E/layout/`）— R26
 - [x] T204 （2026-12-25，见进度） 接入桌面入口和最小能力清单，绑定窗口与工作区，收紧 WebView 外链、导航及 IPC 来源（`src-tauri/`）— T202
-- [ ] T205 实现工作区生命周期、根目录授权与切换时取消旧请求（`Core/workspace/`、`Host/lifecycle/`）— T202
+- [x] T205 （2026-12-25，见进度） 实现工作区生命周期、根目录授权与切换时取消旧请求（`Core/workspace/`、`Host/lifecycle/`）— T202
 - [ ] T206 实现三栏可调布局、底部面板、状态栏、主题与快捷键冲突提示（`UI/shell/`）— T203
 - [ ] T207 建立命令目录、有效配置解析、作用域校验与可撤销设置事务（`Core/commands/`、`Host/settings/`）— R20、R21
 - [ ] T208 将菜单、键盘、命令面板和设置页接到同一命令入口，验证断网可用（`UI/commands/`、`UI/settings/`）— T207
@@ -430,6 +430,8 @@ type Change = {
 - 2026-12-25 14:36 T203 `bun test tests/e2e/layout` 通过 3 组布局与焦点状态用例。准备 `tests/e2e/layout/keyboard.py`，T206 提供页面。浏览器实际焦点、读屏和窄屏操作仍待验。
 
 - 2026-12-25 14:37 T204 产品入口 `make desktop` 与 S7 分离，窗口白名单和 CSP、ACL、IPC 来源检查见 `src-tauri`。测试统一放在计划约定的 `tests/e2e`。沿用 Tauri、tauri-build、Tauri API、Serde 与 serde_json（MIT 或 Apache-2.0）。资源与策略用例不代表已运行 GUI。
+
+- 2026-12-25 14:40 T205 `crates/eddie-host/tests/workspace.rs` 在临时目录核对代次撤销、重开、单文件边界和异常历史。新增 uuid 1.29.3（随机标识）、tempfile 3.27.0（原子暂存与夹具）、沿用 libc（文件句柄），均为 MIT 或 Apache-2.0。objc2 0.6.5 与 objc2-foundation 0.3.2（MIT）、objc2-app-kit 0.3.2（Zlib、Apache-2.0 或 MIT）调用系统选择器。窗口实际选取待验。
 
 ### 交接记录
 

@@ -13,3 +13,7 @@ eddie-core = { path = "../crates/eddie-core" }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
 tauri = { version = "=2.12.7", features = ["custom-protocol"] }
+eddie-host = { path = "../crates/eddie-host" }
+objc2 = "=0.6.5"
+objc2-app-kit = {version="=0.3.2",default-features=false,features=["std","NSApplication","NSPanel","NSOpenPanel","NSSavePanel","NSWindow","NSResponder"]}
+objc2-foundation = {version="=0.3.2",default-features=false,features=["std","NSURL","NSArray"]}

@@ -21,6 +21,8 @@ make build
 
 首次安装需要能访问 npm 和 crates.io 或已有完整缓存。`make setup` 只启用本仓库钩子，按各目录的锁文件安装 Bun 依赖（禁用安装脚本）和拉取本机目标的 Cargo 依赖。实验用到 Tauri、CodeMirror 与 xterm.js。不要求 Otto、Claude Code、Codex、私有仓库令牌或 API 密钥。已备齐缓存时可运行 `CARGO_NET_OFFLINE=true make check`。Make 默认共用根目录 `target/`，直接在子目录调用 Cargo 时沿用 Cargo 自身的输出目录规则。
 
+工作区测试 `cargo test --locked -p eddie-host --test workspace` 只使用临时目录。宿主使用 AppKit 系统文件选择器，测试不需要访问个人项目。
+
 ## 测量准备
 
 在[阶段 1 固定场景](../../benchmarks/scenarios.md)核对设备与运行条件、语料版本、计时事件和用户走查步骤。自动检查不产生性能或输入体验结论。T105 的独立依赖、构建顺序与 macOS 走查见[桌面实验](../research/desktop-probes.md#复现)。

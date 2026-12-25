@@ -1,0 +1,26 @@
+//! Native services. WebViews never provide an absolute project path.
+pub mod boundary;
+pub mod lifecycle;
+pub mod local;
+
+use eddie_core::commands::{Fault, Result};
+use std::io::{Error, ErrorKind};
+use std::sync::{Mutex, MutexGuard};
+
+pub fn lock<T>(cell: &Mutex<T>) -> Result<MutexGuard<'_, T>> {
+    cell.lock().map_err(|_| Fault::Unavailable)
+}
+
+pub fn opaque() -> String {
+    uuid::Uuid::new_v4().simple().to_string()
+}
+
+pub fn io(e: Error) -> Fault {
+    match e.kind() {
+        ErrorKind::NotFound => Fault::Missing,
+        ErrorKind::AlreadyExists => Fault::Changed,
+        ErrorKind::StorageFull | ErrorKind::WriteZero => Fault::Incomplete,
+        ErrorKind::InvalidInput => Fault::InvalidPath,
+        _ => Fault::Denied,
+    }
+}

@@ -1,3 +1,6 @@
+mod picker;
+use std::sync::Arc;
+use tauri::Manager;
 mod router;
 use eddie_core::commands::Fault;
 use tauri::{plugin::Builder, Url};
@@ -30,6 +33,19 @@ fn main() {
                 .on_navigation(|view, url| allowed(view.label(), url))
                 .build(),
         )
+        .setup(|app| {
+            let data = app.path().app_local_data_dir()?.join("private");
+            app.manage(Arc::new(router::Host::new(data)));
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                window
+                    .state::<Arc<router::Host>>()
+                    .sessions
+                    .remove(window.label());
+            }
+        })
         .invoke_handler(tauri::generate_handler![router::request])
         .run(context)
         .expect("Unable to open Eddie");

@@ -1,0 +1,14 @@
+[package]
+name="eddie-host"
+version.workspace=true
+edition.workspace=true
+license.workspace=true
+publish=false
+
+[dependencies]
+eddie-core={path="../eddie-core"}
+libc="=0.2.191"
+serde={version="=1.0.229",features=["derive"]}
+serde_json="=1.0.154"
+uuid={version="=1.29.3",features=["v4"]}
+tempfile="=3.27.0"
