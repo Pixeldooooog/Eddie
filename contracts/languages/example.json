@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "service",
+  "root": "root",
+  "server": "gopls",
+  "generation": 5,
+  "encoding": "utf-16",
+  "capabilities": ["definition", "references", "hover", "callHierarchy", "diagnostics"],
+  "state": "ready"
+}
