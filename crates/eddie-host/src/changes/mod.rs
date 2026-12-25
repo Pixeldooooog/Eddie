@@ -4,6 +4,7 @@ mod archive;
 mod baseline;
 mod compare;
 mod preview;
+mod replace;
 mod transaction;
 pub use preview::Pick;
 pub use transaction::Batch;
@@ -66,6 +67,11 @@ pub enum Action {
         id: String,
         sample: Comparison,
         blocks: Vec<usize>,
+    },
+    Replace {
+        query: crate::search::Query,
+        hits: Vec<eddie_core::files::Hit>,
+        replacement: String,
     },
     Preview {
         intents: Vec<Intent>,
@@ -203,6 +209,17 @@ impl Service {
         ops: &Operations,
         request: Request,
     ) -> Result<Value> {
+        self.run_observed(s, label, docs, ops, request, |_| {})
+    }
+    pub fn run_observed(
+        &self,
+        s: &Sessions,
+        label: &str,
+        docs: &Documents,
+        ops: &Operations,
+        request: Request,
+        mut progress: impl FnMut(&eddie_core::changes::Receipt),
+    ) -> Result<Value> {
         let g = s.grant(label, &request.ticket, Access::Execute)?;
         let edit = || s.grant(label, &request.ticket, Access::Edit);
         let result = match request.query {
@@ -249,6 +266,20 @@ impl Service {
                     Some(id),
                 )?
             }
+            Action::Replace {
+                query,
+                hits,
+                replacement,
+            } => {
+                let editor = edit()?;
+                let (intents, skipped) = replace::matches(&editor, &query, hits, &replacement)?;
+                let plan = if intents.is_empty() {
+                    Value::Null
+                } else {
+                    self.queue(Batch::prepare(&editor, intents)?, None)?
+                };
+                json!({"plan":plan,"skipped":skipped})
+            }
             Action::Preview { intents } => self.queue(Batch::prepare(&edit()?, intents)?, None)?,
             Action::History => json!(self.archive.receipts(Some(&g.ticket.root))?),
             Action::Undo { id, paths } => {
@@ -277,9 +308,11 @@ impl Service {
                         }
                     }
                 }
-                let receipt = q
-                    .batch
-                    .apply(&editor, docs, ops, &bindings, |j| self.archive.record(j))?;
+                let receipt = q.batch.apply(&editor, docs, ops, &bindings, |j| {
+                    self.archive.record(j)?;
+                    progress(&j.receipt());
+                    Ok(())
+                })?;
                 let code = (!receipt.complete).then_some(Fault::Partial);
                 return Ok(json!({"code":code,"receipt":receipt}));
             }

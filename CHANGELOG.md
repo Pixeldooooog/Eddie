@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Project-wide plain text and regex replacement with per-block previews and recoverable local operation records.
 - Session snapshots, directory-grouped changes, inline and side-by-side review, selected reversals and conflict merging.
 - Git badges in the tree and separate read-only comparisons for HEAD, the index and the working tree.
 - Source links in visible terminal output, ambiguous-file selection and keyboard return to the original panel.

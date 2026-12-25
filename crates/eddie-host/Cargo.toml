@@ -32,3 +32,7 @@ path="../../tests/integration/panels/terminal.rs"
 [[test]]
 name="agent-panels"
 path="../../tests/e2e/agent-panels/route.rs"
+
+[[test]]
+name="changes-flow"
+path="../../tests/e2e/changes/flow.rs"

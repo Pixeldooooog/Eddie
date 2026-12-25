@@ -12,6 +12,7 @@ import { largeFiles } from "./largeFile/index.js";
 import { Agents } from "./panels/index.js";
 import { recovery } from "./recovery/index.js";
 import { Search } from "./search/index.js";
+import { replace } from "./search/replace.js";
 import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
@@ -43,6 +44,7 @@ async function start() {
   agentLinks(agents);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);
+  replace(search, changes.batches);
   changes.batches.changed.add(() => git.refresh());
   shell.focus("editor");
 }

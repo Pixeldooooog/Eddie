@@ -25,6 +25,8 @@ export class Search {
   private timer: number | undefined;
   private limit = 500;
   private pending: { root: Root; id: string } | undefined;
+  completed: { root: Root; query: object } | undefined;
+  readonly modeChanged = new Set<(files: boolean) => void>();
   fileMode = false;
   buffers: (root: Root) => Record<string, string> = () => ({});
   constructor(
@@ -119,6 +121,7 @@ export class Search {
   }
   show(files: boolean) {
     this.fileMode = files;
+    for (const fn of this.modeChanged) fn(files);
     this.mode.textContent = files ? "搜正文" : "文件名";
     this.input.placeholder = files ? "文件名或 path:52" : "搜索内容";
     this.explorer.sections.select("search");
@@ -131,6 +134,7 @@ export class Search {
     this.schedule(0);
   }
   cancel() {
+    this.completed = undefined;
     this.epoch.cancel();
     clearTimeout(this.timer);
     const pending = this.pending;
@@ -166,6 +170,20 @@ export class Search {
     const ticket = root.ticket;
     const args = { ticket, id };
     this.pending = { root, id };
+    const criteria = {
+      id,
+      term: query.term,
+      mode: this.fileMode ? "files" : "text",
+      pattern,
+      caseSensitive: this.sensitive.ariaPressed === "true",
+      path: this.path.value.trim(),
+      visibility: {
+        hidden: this.hidden.ariaPressed === "true",
+        ignored: this.ignored.ariaPressed === "true",
+        excluded: false,
+      },
+      limit: this.limit,
+    };
     this.meta.textContent = `正在搜索 ${root.name}…`;
     let finished = false;
     try {
@@ -174,18 +192,7 @@ export class Search {
         {
           ticket,
           query: {
-            id,
-            term: query.term,
-            mode: this.fileMode ? "files" : "text",
-            pattern,
-            caseSensitive: this.sensitive.ariaPressed === "true",
-            path: this.path.value.trim(),
-            visibility: {
-              hidden: this.hidden.ariaPressed === "true",
-              ignored: this.ignored.ariaPressed === "true",
-              excluded: false,
-            },
-            limit: this.limit,
+            ...criteria,
             buffers: this.fileMode ? {} : this.buffers(root),
           },
         },
@@ -199,6 +206,8 @@ export class Search {
         this.meta.textContent = `${root.name} · ${count} 项 · ${result.done ? `检查 ${result.scanned}，跳过 ${result.skipped}` : "搜索中…"}`;
         if (result.done) {
           finished = true;
+          if (!result.truncated && !this.fileMode && count)
+            this.completed = { root, query: { ...criteria, buffers: {} } };
           if (result.truncated) {
             if (this.limit < 10000)
               this.meta.append(
