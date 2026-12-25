@@ -61,6 +61,10 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 
 右侧新建或继续，⌃⌘L 选面板，⌘L 插入选区引用，⌥⌘L 插入正文。仅手动提交。与原型的区别、测试和边界见[面板证据](../research/panel-evidence.md)。
 
+## 改动与撤销
+
+在左侧“改动”里选择已有会话，或用“记录当前基线”开始手动比较。用 ⇧⌘F 找到待替换文本，确认结果未截断，再预览并选取要写入的块。操作记录包含已完成和中断的本地事务。验证命令与未验步骤见[改动证据](../research/review-evidence.md)。
+
 ## 终端原型
 
 完成 `make setup` 后在仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。
