@@ -11,6 +11,8 @@ Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可�
 
 信任当前根后可编辑，⌘\\ 分屏，⌘S 保存，⇧⌘S 另存副本。编码、恢复与大文件阅读的实测范围见[编辑证据](docs/research/editor-evidence.md)。
 
+在右侧新建 Claude Code 或 Codex。⌘L 插入路径与行范围，⌥⌘L 插入正文，⇧⌘L 返回面板。自行核对并在 CLI 中提交。[面板证据](docs/research/panel-evidence.md)列出范围与限制。
+
 ## 文档
 
 - [详细开发计划](docs/plans/editor.md) · [文档索引](docs/README.md)

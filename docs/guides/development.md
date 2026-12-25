@@ -57,6 +57,10 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 
 [阶段基线](../research/runtime-probes.md#t110-阶段基线)与[选型决定](../decisions/0001-desktop-stack.md#t115-建议与授权)区分了可运行代码和实际体验结论。
 
+## 产品助手面板
+
+右侧新建或继续，⌃⌘L 选面板，⌘L 插入选区引用，⌥⌘L 插入正文。仅手动提交。与原型的区别、测试和边界见[面板证据](../research/panel-evidence.md)。
+
 ## 终端原型
 
 完成 `make setup` 后在仓库根执行 `bun tests/live/run.ts claude` 或 `bun tests/live/run.ts codex`。只用新建的 S7 目录，点击窗口中的启动按钮才运行已安装的 CLI。真实账号、用量和审批由官方 CLI 管理。详细步骤和证据见[终端原型](../research/runtime-probes.md#t106-终端原型)。

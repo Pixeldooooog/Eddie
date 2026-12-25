@@ -285,7 +285,7 @@ type Change = {
 - [x] T517 （2026-12-25，见进度） 识别输出中的路径与行号，按工作目录解析，点击打开并可返回面板（`UI/terminal/links.ts`、`Host/panels/locate.rs`）— T514
 - [ ] T518 （2026-12-25 部分，见进度） T106 通过时接入 Claude 的编辑器联动，显示共享范围与开关，版本不符时退回插入（`Host/panels/claude_ide.rs`）— R11、R13、T516
 - [ ] T519 （2026-12-25 部分，见进度） 走通键盘路径，核对插入字符、提交次数为零和返回后的面板状态（`E2E/agent-panels/`）— T515–T518
-- [ ] T520 文档同步，记录 CLI 能力表和面板证据（`docs/specs/agent-workspace.md`、`docs/specs/agent-runtime.md`、`docs/research/panel-evidence.md`）— T519
+- [x] T520 （2026-12-25，见进度） 文档同步，记录 CLI 能力表和面板证据（`docs/specs/agent-workspace.md`、`docs/specs/agent-runtime.md`、`docs/research/panel-evidence.md`）— T519
 
 已取消：T501–T510（自建会话、清单与事件流）。
 
@@ -499,16 +499,18 @@ type Change = {
 
 - 2026-12-25 15:43 T519 两个真实 PTY 运行临时回声程序，经产品启动与插入路径验证 100 次文件定位不写终端，行号、中文多行内容逐字节一致，附加回车 0，关闭后未改投第二个终端。键位单测通过。官方 CLI 输入框、实际提交与窗口焦点未验，步骤在 tests/e2e/agent-panels。
 
+- 2026-12-25 15:44 T520 阶段 5 部分完成。[面板证据](../research/panel-evidence.md)列出能复核的范围。T518 未接入，T519 基线 aab68b9 的真实 PTY 字节通过，官方 CLI 和窗口键盘路径待验。下一项 T611。
+
 ### 交接记录
 
 | 项目 | 位置或操作 |
 |---|---|
-| 接手角色 | 完整产品开发者，阶段 5 官方 CLI 面板与上下文 |
+| 接手角色 | 完整产品开发者，阶段 6 改动查看与撤销 |
 | 仓库和工作树 | `apps/eddie`，本地 `main` 基线 `d771ef3`，无远程。用 `git log -1 --oneline` 核对最新任务提交，T102 为 `38e7871`，T101 为 `6aa9ebc` |
 | 核对版本 | 在仓库根执行 `git status --short --branch` 和 `git rev-parse --verify HEAD`。若已有提交，按当时 HEAD 核对本计划、规格和证据，不能把本记录日期当作代码版本 |
 | 首先复验 | 在现有依赖上运行 `make check`，覆盖产品、模板、实验和文档，不验证账号、真实输入框或整机性能 |
 | 评审顺序 | 先看[决策 0002](../decisions/0002-agent-integration.md)和[文件目录与助手面板](../specs/agent-workspace.md)，再看[阶段 1 的通过条件](#阶段-1-先验证最影响选型的风险) |
-| 下一项工作 | 从 T511 定义面板与插入契约。前面各阶段未验项见任务表。 |
+| 下一项工作 | 从 T611 接入 Git 状态与差异。T518 前提不成立，保留手动插入，前序体验和性能待验。 |
 
 ## 意外发现
 

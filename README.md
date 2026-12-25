@@ -11,6 +11,8 @@ The local app opens files and folders through the macOS picker (⌘O). Use ⇧�
 
 Trust the selected root to edit, split with ⌘\\, save with ⌘S and export a new copy with ⇧⌘S. [Editor evidence](docs/research/editor-evidence.md) covers recovery, encodings and large-file mode.
 
+Start a local Claude Code or Codex session from the right panel. Use ⌘L for a path and line range, ⌥⌘L for text and ⇧⌘L to return. Review and submit in the CLI yourself. [Panel evidence](docs/research/panel-evidence.md) lists the limits.
+
 ## Documentation
 
 - [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)
