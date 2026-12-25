@@ -40,10 +40,7 @@ fn main() {
         })
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::Destroyed) {
-                window
-                    .state::<Arc<router::Host>>()
-                    .sessions
-                    .remove(window.label());
+                window.state::<Arc<router::Host>>().destroy(window.label());
             }
         })
         .invoke_handler(tauri::generate_handler![router::request])

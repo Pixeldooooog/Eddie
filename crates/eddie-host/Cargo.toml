@@ -13,3 +13,7 @@ serde_json="=1.0.154"
 uuid={version="=1.29.3",features=["v4"]}
 tempfile="=3.27.0"
 regex="=1.13.2"
+
+[[example]]
+name = "tree-measure"
+path = "../../benchmarks/tree/measure.rs"

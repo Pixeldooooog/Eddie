@@ -1,6 +1,7 @@
 mod service;
 use crate::{
     atomic,
+    boundary::child,
     files::{
         directory::{excluded, join},
         entries,
@@ -106,6 +107,7 @@ fn search(
         count: 0,
         stats: Summary::default(),
         index_bytes: 0,
+        deferred: Default::default(),
     };
     grant.check()?;
     let result = engine.run(index);
@@ -127,6 +129,7 @@ struct Scan<'a, F> {
     count: usize,
     stats: Summary,
     index_bytes: usize,
+    deferred: std::collections::VecDeque<(String, usize)>,
 }
 impl<F: FnMut(Hit) -> Result<()>> Scan<'_, F> {
     fn check(&self) -> Result<()> {
@@ -151,52 +154,77 @@ impl<F: FnMut(Hit) -> Result<()>> Scan<'_, F> {
             }
             return Ok(());
         }
-        let mut pending = vec![self.query.path.clone()];
-        while let Some(dirpath) = pending.pop() {
+        let directory = self.grant.boundary.dir(&self.query.path)?;
+        let rules = Rules::load(&self.grant.boundary, &self.query.path)?;
+        self.visit(&directory, &self.query.path, &rules, 0)?;
+        while let Some((path, depth)) = self.deferred.pop_front() {
             self.check()?;
-            let directory = self.grant.boundary.dir(&dirpath);
-            let dir = match directory {
-                Ok(dir) => dir,
-                Err(e) if dirpath == self.query.path => return Err(e),
-                Err(_) => {
-                    self.stats.skipped += 1;
-                    continue;
-                }
+            let Ok(directory) = self.grant.boundary.dir(&path) else {
+                self.stats.skipped += 1;
+                continue;
             };
-            let rules = match Rules::load(&self.grant.boundary, &dirpath) {
-                Ok(r) => r,
-                Err(_) => {
-                    self.stats.skipped += 1;
-                    continue;
-                }
+            let Ok(rules) = Rules::load(&self.grant.boundary, &path) else {
+                self.stats.skipped += 1;
+                continue;
             };
-            let skipped = entries::each(&dir, |name, _, kind| {
-                self.check()?;
-                let is_dir = kind == Kind::Directory;
-                let filters = self.query.visibility;
-                if name == ".git"
-                    || (!filters.hidden && name.starts_with('.'))
-                    || (!filters.excluded && excluded(name))
-                {
-                    return Ok(());
-                }
-                let path = join(&dirpath, name);
-                if !filters.ignored && rules.ignored(&path, is_dir) {
-                    return Ok(());
-                }
-                if path.len() > 4096 || path.matches('/').count() > 128 {
-                    self.stats.skipped += 1;
-                    return Ok(());
-                }
-                match kind {
-                    Kind::Directory if pending.len() < 65536 => pending.push(path),
-                    Kind::File => self.file(&dir, name, &path)?,
-                    _ => self.stats.skipped += 1,
-                }
-                Ok(())
-            })?;
-            self.stats.skipped += skipped as usize;
+            self.visit(&directory, &path, &rules, depth)?;
         }
+        Ok(())
+    }
+    fn visit(&mut self, dir: &File, dirpath: &str, rules: &Rules, depth: usize) -> Result<()> {
+        self.check()?;
+        self.grant.boundary.contains(dir)?;
+        let skipped = entries::each(dir, |name, _, kind| {
+            self.check()?;
+            let directory = kind == Kind::Directory;
+            let filters = self.query.visibility;
+            if name == ".git"
+                || (!filters.hidden && name.starts_with('.'))
+                || (!filters.excluded && excluded(name))
+            {
+                return Ok(());
+            }
+            let path = join(dirpath, name);
+            if !filters.ignored && rules.ignored(&path, directory) {
+                return Ok(());
+            }
+            if path.len() > 4096 || depth >= 128 {
+                self.stats.skipped += 1;
+                return Ok(());
+            }
+            match kind {
+                // Return shallow name matches promptly without keeping every subdirectory open.
+                Kind::Directory
+                    if self.query.mode == Mode::Files
+                        && depth == 2
+                        && self.deferred.len() < 2048 =>
+                {
+                    self.deferred.push_back((path, depth + 1));
+                }
+                Kind::Directory => {
+                    let nested = child(dir, name, true).and_then(|next| {
+                        self.grant.boundary.contains(&next)?;
+                        // Reuse the ancestor matcher unless the child contributes its own rules.
+                        let extra = match child(&next, ".gitignore", false) {
+                            Ok(_) => Some(Rules::load(&self.grant.boundary, &path)?),
+                            Err(Fault::Missing) => None,
+                            Err(e) => return Err(e),
+                        };
+                        self.visit(&next, &path, extra.as_ref().unwrap_or(rules), depth + 1)
+                    });
+                    match nested {
+                        Err(Fault::Denied | Fault::Missing | Fault::InvalidPath) => {
+                            self.stats.skipped += 1
+                        }
+                        other => other?,
+                    }
+                }
+                Kind::File => self.file(dir, name, &path)?,
+                _ => self.stats.skipped += 1,
+            }
+            Ok(())
+        })?;
+        self.stats.skipped += skipped as usize;
         Ok(())
     }
     fn file(&mut self, dir: &File, name: &str, path: &str) -> Result<()> {

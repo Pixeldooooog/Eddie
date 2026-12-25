@@ -16,7 +16,7 @@ crates/eddie-host/   工作区授权、本地文件与应用状态
 apps/desktop/        产品 WebView 与独立的合成项目只读试用
 src-tauri/           macOS 窗口、IPC 来源检查与路由
 tests/e2e/           交互流程、状态检查与桌面走查脚本
-benchmarks/          阶段 1 合成场景、语料生成、桌面、虚拟树与契约存储实验，生成物放在仓库外
+benchmarks/          合成场景、语料生成、桌面、目录、虚拟树与契约存储诊断，生成物放在仓库外
 tests/live/          独立终端验证，只用 S7 与本机官方 CLI
 scripts/             依赖边界和文档检查
 docs/                方案、计划、证据与操作指南

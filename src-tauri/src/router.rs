@@ -27,6 +27,20 @@ pub struct Host {
     pending: AtomicUsize,
 }
 impl Host {
+    fn release(&self, workspace: &eddie_core::workspace::Workspace) {
+        for root in &workspace.roots {
+            let token = &root.ticket.token;
+            let _ = self.directories.clear(token);
+            let _ = self.searches.release(token);
+            let _ = self.operations.release(token);
+        }
+    }
+    pub fn destroy(&self, window: &str) {
+        if let Ok(workspace) = self.sessions.current(window) {
+            self.sessions.remove(window);
+            self.release(&workspace);
+        }
+    }
     pub fn new(data: std::path::PathBuf, home: std::path::PathBuf) -> Self {
         Self {
             sessions: Sessions::new(data),
@@ -97,7 +111,18 @@ pub fn output<T: Serialize>(data: T) -> Result<Value> {
 fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> {
     let label = super::caller(&window)?;
     let s = &host.sessions;
-    match body {
+    let old = if matches!(
+        body,
+        Request::Choose { .. }
+            | Request::Reopen { .. }
+            | Request::Close { .. }
+            | Request::Trust { enabled: false, .. }
+    ) {
+        Some(s.current(label)?)
+    } else {
+        None
+    };
+    let response = match body {
         Request::Settings { context, request } => host.settings.run(s, label, context, request),
         Request::Directory(q) => {
             let grant = s.grant(label, &q.location.ticket, Access::Browse)?;
@@ -146,7 +171,13 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::Reopen { generation, id } => output(s.reopen(label, generation, &id)?),
         Request::Close { generation } => output(s.close(label, generation)?),
         Request::Trust { ticket, enabled } => output(s.trust(label, &ticket, enabled)?),
+    };
+    if let Some(old) = old {
+        if s.current(label)?.generation != old.generation {
+            host.release(&old);
+        }
     }
+    response
 }
 
 #[tauri::command]

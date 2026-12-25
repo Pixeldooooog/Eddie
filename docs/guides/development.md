@@ -39,6 +39,16 @@ make build
 
 对比 Solid 和 React 的独立命令见[虚拟树实验](../research/ui-probes.md#方法)。两个框架不进入产品依赖。T112 的命令和数据范围见[契约与存储实验](../research/foundation-probes.md)。
 
+## 十万文件诊断
+
+`bun benchmarks/fixtures/run.ts generate S3` 会生成并核对专用样本。将下面的 `SAMPLES` 指向命令输出末行的目录。诊断只读该合成目录，最近项目记录写到独立临时位置。
+
+```sh
+cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S3" | bun benchmarks/tree/report.ts
+```
+
+计时从宿主接收请求开始，不包含 WebView、输入法或窗口绘制。
+
 ## 合成项目试用
 
 从根目录执行 `make trial`（默认 Claude Code），或 `make trial PROVIDER=codex`。目录和只读差异先可用。启动、插入、回跳与停止见 [T114](../research/desktop-trial.md)。`make check` 另运行 `bun tests/live/run.ts --check-trial`，只核对原生资源和合成文件，不开窗口或启动 CLI。

@@ -9,6 +9,7 @@
     "benchmarks/desktop/build.ts",
     "benchmarks/desktop/test/*.ts",
     "benchmarks/ui/*.ts",
+    "benchmarks/tree/*.ts",
     "benchmarks/foundation/*.ts",
     "tests/live/*.ts",
     "tests/live/*/*.test.ts"
