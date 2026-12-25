@@ -1,8 +1,10 @@
 import { Commands } from "./commands/index.js";
+import { Explorer } from "./explorer/index.js";
 import { current } from "./ipc.js";
 import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
+import { Sections } from "./shell/sections.js";
 import { Project } from "./workspace.js";
 
 document.addEventListener("click", (e) => {
@@ -14,6 +16,8 @@ async function start() {
   const prefs = new Preferences(project);
   const commands = new Commands(shell, project, prefs);
   await Promise.all([prefs.refresh().catch(report), commands.init().catch(report)]);
+  const sidebar = new Sections(shell, "left");
+  new Explorer(project, shell, sidebar, prefs);
   shell.focus("editor");
 }
 start().catch(report);

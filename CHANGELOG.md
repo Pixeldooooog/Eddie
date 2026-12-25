@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A virtualized project explorer with breadcrumbs, natural sorting, selection ranges and branch refresh.
 - Local command search, menus and scoped settings with previews, readback and undo.
 - Resizable panels, keyboard focus navigation, shortcut conflict detection and light or dark themes.
 - File and multi-root grants, session-only trust, recent workspaces and cancellation on switch.
