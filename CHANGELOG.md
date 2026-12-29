@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Inspect project trust, language tool availability, connection state and the last sanitized service failure for the current document.
+
 - Added cross-project recovery, read-only interrupted batch checks, local record cleanup and numeric diagnostic exports.
 - Added local settings lookup, an optional pinned Otto adapter, window terminal placement, format on save and process inspection.
 - Reviewed insertion of selected change blocks, Git text, commit summaries, individual diagnostics and terminal selections into the active assistant.

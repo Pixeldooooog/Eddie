@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { EditorState } from "@codemirror/state";
 import { answer, diagnostics } from "../../../../contracts/languages/index.js";
 import { replacement } from "../../src/intelligence/complete.js";
-import { Lane } from "../../src/intelligence/session.js";
+import { connectionSummary, Lane } from "../../src/intelligence/session.js";
 
 test("LS-4 only insert plain completion at a valid UTF-16 caret or explicit replacement", () => {
   const state = EditorState.create({ doc: "🍎 foo", selection: { anchor: 6 } });
@@ -87,4 +87,15 @@ test("LS-5 only review recognized replies with valid option identifiers and comp
   expect(
     reply({ kind: "review", plan, checked: [{ path: "a.go", stamp: "a", version: 0 }] }),
   ).toBeTrue();
+});
+
+test("R22 inspection reports access, connection and sanitized failure without guessing index progress", () => {
+  expect(connectionSummary(undefined, false, false)).toContain("打开项目目录");
+  expect(connectionSummary(false, false, false)).toContain("未信任");
+  expect(connectionSummary(true, false, true)).toContain("连接中");
+  const report = connectionSummary(true, true, false, "service.timeout");
+  expect(report).toContain("已连接");
+  expect(report).toContain("服务未在限定时间内响应");
+  expect(report).toContain("未知");
+  expect(connectionSummary(true, false, false, "secret/path")).not.toContain("secret");
 });

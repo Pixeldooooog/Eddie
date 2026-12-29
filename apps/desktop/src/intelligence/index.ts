@@ -19,7 +19,7 @@ import { ask, control, status } from "../shell/controls.js";
 import type { Sections } from "../shell/sections.js";
 import { replacement } from "./complete.js";
 import { Problems } from "./diagnostics.js";
-import { lsp, Services, toolSummary } from "./session.js";
+import { lsp, Services } from "./session.js";
 
 const keys: Partial<Record<Capability, string>> = {
   definition: "F12",
@@ -139,11 +139,11 @@ export class Intelligence {
         choose: () => this.editor.chooseLanguage?.(tab),
       },
       {
-        title: "查看安装情况",
+        title: "查看安装情况、连接与最近失败",
         hint: data.server
           ? `${data.server.name} · ${data.server.installed ? "已找到" : "未找到"}`
           : "无服务配置",
-        choose: () => ask("语言工具", toolSummary(data), []),
+        choose: () => ask("语言工具", this.services.inspect(tab, data), []),
       },
     ];
     if (!link && data.server?.installed)
