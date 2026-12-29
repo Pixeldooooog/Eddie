@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "identifier": "dev.pixeldooooog.eddie",
+  "platform": "macOS",
+  "minimum": "15.0",
+  "architectures": ["arm64"],
+  "data": { "recent": 1, "settings": 1, "recovery": 1, "changes": 1 },
+  "channels": ["internal", "distribution"],
+  "automaticUpdates": false
+}
