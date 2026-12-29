@@ -60,3 +60,7 @@ sha2 = "=0.10.9"
 [[test]]
 name="privacy"
 path="../../tests/privacy/sinks.rs"
+
+[[example]]
+name="host-soak"
+path="../../benchmarks/soak/run.rs"
