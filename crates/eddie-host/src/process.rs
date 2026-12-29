@@ -31,6 +31,18 @@ pub fn capture(
     limit: usize,
     timeout: Duration,
 ) -> Result<Report> {
+    capture_until(cmd, input, limit, timeout, || false)
+}
+pub fn capture_until(
+    cmd: &mut Command,
+    input: Option<&[u8]>,
+    limit: usize,
+    timeout: Duration,
+    cancelled: impl Fn() -> bool,
+) -> Result<Report> {
+    if cancelled() {
+        return Err(Fault::Cancelled);
+    }
     let stdin = match input {
         None => Stdio::null(),
         Some(data) => {
@@ -67,6 +79,9 @@ pub fn capture(
         revents: 0,
     };
     while start.elapsed() < timeout {
+        if cancelled() {
+            return Err(Fault::Cancelled);
+        }
         match stdout.read(&mut buf) {
             Ok(0) => {
                 if let Some(status) = child.try_wait().map_err(io)? {

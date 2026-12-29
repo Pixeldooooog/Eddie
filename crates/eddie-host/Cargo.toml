@@ -53,3 +53,6 @@ path="../../tests/integration/terminal-debug/transport.rs"
 [[example]]
 name="debug-check"
 path="../../tests/live/debug/main.rs"
+
+[build-dependencies]
+sha2 = "=0.10.9"

@@ -34,6 +34,7 @@ pub mod files;
 pub mod framing;
 pub mod git;
 pub mod lsp;
+pub mod otto;
 pub mod panels;
 pub mod process;
 pub mod pty;

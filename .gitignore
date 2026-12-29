@@ -36,3 +36,6 @@ coverage/
 *.dmg
 *.pem
 *.key
+
+# Verified optional Otto runtime
+.otto/
