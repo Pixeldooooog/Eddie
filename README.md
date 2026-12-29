@@ -5,6 +5,8 @@
 
 ## Project status
 
+Use ⌥⌘P for offline settings lookup. Model suggestions require an explicit click and the optional [Otto adapter](docs/research/otto-evidence.md).
+
 Eddie is in development. Use `make desktop` for the local macOS app. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. A [macOS measurement probe](docs/research/desktop-probes.md) runs only on generated samples. The [terminal probe](docs/research/runtime-probes.md) starts a local CLI on request. Run `make trial` for the [read-only S7 trial](docs/research/desktop-trial.md). Run `make internal` for a local, ad-hoc signed [application bundle](docs/guides/development.md#本机内部构建). It has no distribution signature or notarization. Checking the template requires no AI account or private Otto package.
 
 The local app opens files and folders through the macOS picker (⌘O). Use ⇧⌘P to find commands and ⌘, to preview a setting. Project trust expires on reopen. Browse the left-hand tree, press ⌘P to find a path or ⇧⌘F to search text in the current root.

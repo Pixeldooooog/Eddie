@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Added local settings lookup, an optional pinned Otto adapter, window terminal placement, format on save and process inspection.
 - Reviewed insertion of selected change blocks, Git text, commit summaries, individual diagnostics and terminal selections into the active assistant.
 
 - Launch previews, conditional breakpoints, stepping, stack and variable views for DAP adapters. Live adapter acceptance is pending.

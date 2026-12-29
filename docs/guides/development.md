@@ -116,3 +116,9 @@ python3 scripts/check-docs
 | 开发命令没有打开窗口 | 当前命令提供测试监听。桌面入口交付时再同步命令、文档和测试 |
 
 `make check` 不执行全量 S0–S7 生成、官方 CLI 交互、窗口手测或性能验收。参见[开发计划](../plans/editor.md)和[本地工具链证据](../research/template-evidence.md#t109-混合检查)。
+
+## 可选的 Otto 运行时
+
+取得 [锁定清单](../../otto.lock.json) 指定的已授权发布包，按原名放在根目录 `.otto/`。执行 `python3 apps/otto-host/prepare.py`、`bun apps/otto-host/verify.mjs` 后重新构建。归档、适配器及摘要均留在本地。构建目录未准备时只启用离线功能。更换发布包或适配器后重新准备。
+
+在启动应用的环境中单独提供 `EDDIE_OTTO_PROTOCOL`（openai-chat、openai-responses、claude-messages 或 gemini）、`EDDIE_OTTO_MODEL`、`EDDIE_OTTO_URL`（HTTPS 或回环 HTTP）与 `EDDIE_OTTO_KEY`。使用安全的进程环境注入，不把值提交或写进命令参数。双击启动的应用未必继承终端环境。未配置时回车仍能本机查找。

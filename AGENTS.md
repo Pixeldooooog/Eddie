@@ -109,3 +109,7 @@ cargo test --locked -p eddie-core --test version
 ## 经验
 
 <!-- 记录经用户纠正、可复现且可执行的仓库特有约束。 -->
+
+## 可选适配器
+
+`apps/otto-host` 仅用发布包，准备与协议自检见[开发指南](docs/guides/development.md#可选的-otto-运行时)。常规检查不依赖私有包和模型。
