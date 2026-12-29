@@ -34,6 +34,7 @@ pub struct Row {
     pub lease: Option<Lease>,
     pub documents: usize,
     pub idle: Option<u64>,
+    pub sleeping: bool,
     pub busy: bool,
 }
 impl Row {
@@ -46,6 +47,7 @@ impl Row {
             lease: None,
             documents: 0,
             idle: None,
+            sleeping: false,
             busy: pid.is_none(),
         }
     }
@@ -54,6 +56,7 @@ impl Row {
 pub struct Snapshot {
     version: u8,
     at: u64,
+    pressure: Option<bool>,
     rows: Vec<Row>,
 }
 pub fn inspect(
@@ -69,6 +72,7 @@ pub fn inspect(
     rows.sort_by_key(|r| std::cmp::Reverse(r.memory.as_ref().map(|m| m.physical)));
     Ok(Snapshot {
         version: 1,
+        pressure: crate::resources::pressure(),
         at: SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()

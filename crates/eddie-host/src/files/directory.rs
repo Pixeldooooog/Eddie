@@ -95,6 +95,9 @@ impl Directories {
         grant.check()?;
         let mut cache = lock(&self.cache)?;
         cache.retain(|c| c.key.path != *path || c.key.token != grant.ticket.token);
+        if crate::resources::pressure() == Some(true) {
+            cache.clear();
+        }
         cache.push_front(listing);
         let mut count = cache.iter().map(|i| i.entries.len()).sum::<usize>();
         while count > MAX_ENTRIES || cache.len() > MAX_DIRS {

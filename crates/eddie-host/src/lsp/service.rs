@@ -20,6 +20,7 @@ struct Slot {
     lease: std::sync::OnceLock<Lease>,
     server: String,
     args: Vec<String>,
+    sleeping: AtomicBool,
     cancel: Arc<AtomicBool>,
     client: Mutex<Option<Client>>,
 }
@@ -45,9 +46,13 @@ impl Slot {
             let Some(client) = handle.as_mut() else {
                 return;
             };
-            let idle =
-                client.docs.is_empty() && client.touched.elapsed() >= Duration::from_secs(240);
+            let idle = crate::resources::sleep_due(
+                client.docs.len(),
+                client.touched.elapsed().as_secs(),
+                client.docs.is_empty() && crate::resources::pressure() == Some(true),
+            );
             if idle || client.grant.cancelled() || client.drain().is_err() {
+                slot.sleeping.store(idle, Ordering::Release);
                 slot.cancel.store(true, Ordering::Release);
                 if let Some(client) = handle.take() {
                     client.shutdown()
@@ -83,13 +88,14 @@ impl Service {
             client.touched = std::time::Instant::now();
             return Ok(client.lease().clone());
         }
-        if active.len() >= 6
-            || active
+        if crate::resources::service_limit(
+            active.len(),
+            active
                 .values()
                 .filter(|slot| slot.owner.window == g.ticket.window)
-                .count()
-                >= 4
-        {
+                .count(),
+            crate::resources::pressure() == Some(true),
+        ) {
             return Err(Fault::Busy);
         }
         let serial = self
@@ -99,6 +105,7 @@ impl Service {
             + 1;
         let entry = Arc::new(Slot {
             owner: g.ticket.clone(),
+            sleeping: AtomicBool::new(false),
             lease: std::sync::OnceLock::new(),
             server: name.into(),
             args: args.into(),
@@ -180,10 +187,10 @@ impl Service {
     }
     /// Local diagnostics only. Never accept a process identifier from the WebView.
     pub fn inspect(&self, window: &str, out: &mut Vec<crate::diagnostics::Row>) -> Result<()> {
-        for slot in lock(&self.active)?
-            .values()
-            .filter(|v| v.owner.window == window && !v.cancel.load(Ordering::Acquire))
-        {
+        for slot in lock(&self.active)?.values().filter(|v| {
+            v.owner.window == window
+                && (!v.cancel.load(Ordering::Acquire) || v.sleeping.load(Ordering::Acquire))
+        }) {
             let guard = slot.client.try_lock().ok();
             let client = guard.as_ref().and_then(|h| h.as_ref());
             let mut row = crate::diagnostics::Row::new(
@@ -191,7 +198,12 @@ impl Service {
                 Some(slot.owner.root.clone()),
                 client.map(|c| c.peer.pid()),
             );
-            row.lease = slot.lease.get().cloned();
+            if slot.sleeping.load(Ordering::Acquire) {
+                row.sleeping = true;
+                row.busy = false;
+            } else {
+                row.lease = slot.lease.get().cloned();
+            }
             if let Some(c) = client {
                 row.documents = c.docs.len();
                 row.idle = Some(c.touched.elapsed().as_secs());

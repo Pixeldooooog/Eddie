@@ -40,6 +40,7 @@ pub mod panels;
 pub mod process;
 pub mod pty;
 pub mod recovery;
+pub mod resources;
 pub mod search;
 pub mod settings;
 pub mod symbols;

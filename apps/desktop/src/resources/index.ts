@@ -15,12 +15,14 @@ type Row = {
   documents: number;
   idle: number | null;
   busy: boolean;
+  sleeping: boolean;
 };
-type Snapshot = { version: 1; at: number; rows: Row[] };
+type Snapshot = { version: 1; at: number; pressure: boolean | null; rows: Row[] };
 function valid(v: unknown): v is Snapshot {
   return (
     object(v) &&
     v.version === 1 &&
+    (v.pressure === null || typeof v.pressure === "boolean") &&
     Number.isSafeInteger(v.at) &&
     Array.isArray(v.rows) &&
     v.rows.length < 512 &&
@@ -38,6 +40,7 @@ function valid(v: unknown): v is Snapshot {
         (r.lease === null || lease(r.lease)) &&
         Number.isSafeInteger(r.documents) &&
         (r.idle === null || Number.isSafeInteger(r.idle)) &&
+        typeof r.sleeping === "boolean" &&
         typeof r.busy === "boolean",
     )
   );
@@ -54,6 +57,12 @@ export function resources(services: Services) {
       const data = await request("resources", undefined, valid);
       if (!box.open) return;
       stamp.textContent = `${new Date(data.at).toLocaleTimeString()} · 当前窗口直属进程与共享宿主，按物理占用排序。未含系统代管 WebView 及孙进程。`;
+      stamp.textContent +=
+        data.pressure === null
+          ? " 内存压力未知。"
+          : data.pressure
+            ? " 内存压力高，空闲服务提前回收。"
+            : " 内存压力正常。";
       list.replaceChildren();
       for (const row of data.rows) {
         const root = project.state.roots.find((r) => r.ticket.root === row.root);
@@ -63,7 +72,11 @@ export function resources(services: Services) {
         const stats = node("div", "hstack");
         stats.append(node("span", "", row.memory ? mib(row.memory.physical) : "未取得"));
         const lease = row.lease;
-        let note = row.busy ? "忙碌，暂不可操作" : "受保护 · 不在此终止";
+        let note = row.sleeping
+          ? "已休眠 · 打开对应文档并用语言工具重新连接"
+          : row.busy
+            ? "忙碌，暂不可操作"
+            : "受保护 · 不在此终止";
         if (lease && root && !row.busy) {
           note = `${row.documents} 份文档 · 空闲 ${row.idle} 秒${row.documents ? "" : " · 240 秒回收"}`;
           const stop = async (restart: boolean) => {
