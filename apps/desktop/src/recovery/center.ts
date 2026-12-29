@@ -8,6 +8,7 @@ import { ask, status } from "../shell/controls.js";
 import { inspect, type Summary, summaries } from "./browse.js";
 
 type History = {
+  revision: string;
   id: string;
   root: string;
   at: number;
@@ -31,6 +32,7 @@ function valid(v: unknown): v is Center {
         v.history.every(
           (h) =>
             object(h) &&
+            string(h.revision) &&
             string(h.root) &&
             string(h.id) &&
             number(h.at) &&

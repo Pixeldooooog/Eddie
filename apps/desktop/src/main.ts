@@ -17,6 +17,7 @@ import { current } from "./ipc.js";
 import { symbols } from "./languages/symbols.js";
 import { largeFiles } from "./largeFile/index.js";
 import { Agents } from "./panels/index.js";
+import { privacy } from "./privacy/index.js";
 import { recovery } from "./recovery/index.js";
 import { resources } from "./resources/index.js";
 import { Search } from "./search/index.js";
@@ -49,6 +50,7 @@ async function start() {
   saving(editor);
   largeFiles(editor);
   recovery(editor);
+  privacy(editor, commands);
   const context = new Context(editor, actions);
   const bottom = new Sections(shell, "bottom");
   const agents = new Agents(editor, context, bottom);

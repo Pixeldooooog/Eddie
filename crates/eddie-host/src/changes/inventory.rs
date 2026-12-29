@@ -10,6 +10,7 @@ use std::fs;
 #[derive(Serialize)]
 pub struct Record {
     pub root: String,
+    pub revision: String,
     pub id: String,
     pub at: u64,
     pub complete: bool,
@@ -35,6 +36,7 @@ impl Archive {
             let item = if ext == "base" {
                 let b = self.baseline(id)?;
                 Record {
+                    revision: b.id.clone(),
                     root: b.root,
                     id: b.id,
                     at: b.at,
@@ -45,6 +47,7 @@ impl Archive {
             } else {
                 let j = self.history(id)?;
                 Record {
+                    revision: digest(&j)?,
                     complete: j.receipt().complete,
                     root: j.root,
                     id: j.id,
@@ -68,7 +71,48 @@ pub struct Check {
     pub phase: eddie_core::changes::Phase,
     pub observed: &'static str,
 }
+fn digest(j: &eddie_core::changes::Journal) -> Result<String> {
+    Ok(disk::digest(
+        &serde_json::to_vec(&j.receipt()).map_err(|_| Fault::Invalid)?,
+    ))
+}
 impl Service {
+    pub fn forget_record(
+        &self,
+        root: &str,
+        id: &str,
+        revision: &str,
+        baseline: bool,
+    ) -> Result<()> {
+        let _write = lock(&self.writes)?;
+        let mut book = lock(&self.book)?;
+        if baseline {
+            if self.archive.baseline(id)?.root != root || revision != id {
+                return Err(Fault::Stale);
+            }
+            if book.active.get(id).is_some_and(|s| s.ended.is_none()) {
+                return Err(Fault::Busy);
+            }
+            self.archive.forget(id)?;
+            book.active.remove(id);
+            book.previews.retain(|_, p| p.source.as_deref() != Some(id));
+        } else {
+            let j = self.archive.history(id)?;
+            if j.root != root || digest(&j)? != revision {
+                return Err(Fault::Stale);
+            }
+            let path = self.archive.0.join(format!("{id}.plan"));
+            fs::remove_file(&path).map_err(io)?;
+            if let Err(e) = fs::remove_file(path.with_extension("state")) {
+                if e.kind() != std::io::ErrorKind::NotFound {
+                    return Err(Fault::Partial);
+                }
+            }
+            book.previews
+                .retain(|_, q| q.batch.undo.as_deref() != Some(id));
+        }
+        Ok(())
+    }
     pub fn inventory(&self) -> Result<Vec<Record>> {
         let _lock = lock(&self.writes)?;
         self.archive.records()

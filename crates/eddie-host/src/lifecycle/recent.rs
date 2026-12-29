@@ -88,6 +88,21 @@ impl Sessions {
         }
         Ok(entries)
     }
+    pub fn forget_recent(&self, id: &str, root: &str) -> Result<()> {
+        let _guard = lock(&self.history)?;
+        let mut h = self.history()?;
+        let entry = h
+            .entries
+            .iter_mut()
+            .find(|e| e.id == id)
+            .ok_or(Fault::Stale)?;
+        if !entry.roots.iter().any(|(k, _)| k == root) {
+            return Err(Fault::Stale);
+        }
+        entry.roots.retain(|(k, _)| k != root);
+        h.entries.retain(|e| !e.roots.is_empty());
+        local::store(&self.data.join("recent.json"), &h)
+    }
     pub fn recent(&self) -> Result<Vec<Recent>> {
         let _guard = lock(&self.history)?;
         Ok(self

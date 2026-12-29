@@ -37,6 +37,7 @@ pub mod git;
 pub mod lsp;
 pub mod otto;
 pub mod panels;
+pub mod privacy;
 pub mod process;
 pub mod pty;
 pub mod recovery;

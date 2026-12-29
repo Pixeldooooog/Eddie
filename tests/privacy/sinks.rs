@@ -44,3 +44,37 @@ fn canary_stays_out_of_archived_text_errors_and_arguments() {
         .unwrap();
     assert!(!format!("{cmd:?} {error:?}").contains(secret));
 }
+
+#[test]
+fn clear_only_the_selected_recent_root_and_export_counts() {
+    let dir = tempfile::tempdir().unwrap();
+    let roots = ["A", "B"].map(|n| dir.path().join(n));
+    for r in &roots {
+        fs::create_dir(r).unwrap()
+    }
+    let s = Sessions::new(dir.path().join("data"));
+    let state = s.open("w", 0, roots.to_vec(), false).unwrap();
+    assert!(s.forget_recent(&state.id, "bogus").is_err());
+    s.forget_recent(&state.id, &state.roots[0].ticket.root)
+        .unwrap();
+    let current = s.known_roots().unwrap();
+    assert_eq!(current.len(), 1);
+    assert_eq!(current[0]["name"], "B");
+    assert!(roots[0].is_dir() && roots[1].is_dir());
+    let out = eddie_host::diagnostics::inspect(
+        "API_KEY=EDDIE_FAKE_1001",
+        &Default::default(),
+        &Default::default(),
+        &Default::default(),
+    )
+    .unwrap()
+    .sanitized()
+    .unwrap();
+    let data = serde_json::to_value(out).unwrap();
+    assert_eq!(data.as_object().unwrap().len(), 6);
+    assert!(data
+        .as_object()
+        .unwrap()
+        .values()
+        .all(|v| v.is_number() || v.is_null()));
+}

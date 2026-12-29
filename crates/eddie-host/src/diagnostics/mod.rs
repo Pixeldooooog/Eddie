@@ -59,6 +59,29 @@ pub struct Snapshot {
     pressure: Option<bool>,
     rows: Vec<Row>,
 }
+impl Snapshot {
+    pub fn sanitized(&self) -> Result<eddie_core::diagnostics::Report> {
+        let rows = &self.rows;
+        let report = eddie_core::diagnostics::Report {
+            version: 1,
+            processes: rows.iter().filter(|r| !r.sleeping).count() as u32,
+            missing: rows
+                .iter()
+                .filter(|r| !r.sleeping && r.memory.is_none())
+                .count() as u32,
+            busy: rows.iter().filter(|r| r.busy).count() as u32,
+            host_physical: rows
+                .iter()
+                .find(|r| r.pid == Some(std::process::id()))
+                .and_then(|r| r.memory.as_ref().map(|m| m.physical)),
+            language_services: rows.iter().filter(|r| r.lease.is_some()).count() as u32,
+        };
+        if !report.valid() {
+            return Err(eddie_core::commands::Fault::Invalid);
+        }
+        Ok(report)
+    }
+}
 pub fn inspect(
     window: &str,
     lsp: &crate::lsp::Service,

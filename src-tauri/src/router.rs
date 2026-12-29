@@ -303,6 +303,13 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             host.changes
                 .reconcile(&s.grant(label, &ticket, Access::Browse)?, &id)?,
         ),
+        Request::ForgetRecord(q) => {
+            output(q.apply(s, &host.documents, &host.recovery, &host.changes)?)
+        }
+        Request::DiagnosticReport => output(
+            eddie_host::diagnostics::inspect(label, &host.lsp, &host.panels, &host.debug)?
+                .sanitized()?,
+        ),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

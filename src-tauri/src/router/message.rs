@@ -15,6 +15,8 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    ForgetRecord(eddie_host::privacy::Delete),
+    DiagnosticReport,
     RecoveryCenter,
     Reconcile {
         ticket: Ticket,
