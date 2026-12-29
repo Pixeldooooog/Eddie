@@ -10,6 +10,7 @@ import { parentPath } from "../explorer/branches.js";
 import { request } from "../ipc.js";
 import { ask, control, query, status } from "../shell/controls.js";
 import type { Sections } from "../shell/sections.js";
+import { TerminalDock } from "./dock.js";
 import type { ConsoleView } from "./index.js";
 import { links } from "./links.js";
 
@@ -43,6 +44,7 @@ export class Shells {
   readonly sessions: Session[] = [];
   active: Session | undefined;
   send: ((s: Session) => unknown) | undefined;
+  private readonly dock: TerminalDock;
   private readonly page: HTMLElement;
   private readonly tabs = node("div", "hstack shell-tabs");
   private readonly body = node("div", "fill");
@@ -56,7 +58,8 @@ export class Shells {
     readonly bottom: Sections,
   ) {
     const { project, explorer } = editor;
-    this.page = bottom.add("terminal", "终端", () => this.active?.view.focus());
+    this.dock = new TerminalDock(editor, bottom, () => this.active?.view.focus());
+    this.page = this.dock.page;
     const create = () => this.start(project.root, "");
     const more = async () => {
       const root = project.root;
@@ -209,7 +212,7 @@ export class Shells {
     this.active = s;
     this.editor.project.select(s.root);
     this.paint();
-    this.bottom.select("terminal");
+    this.dock.show();
     s.button.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (s.view.running) void this.refresh(s);
   }
@@ -224,7 +227,7 @@ export class Shells {
     let panel: Panel | undefined;
     let session: Session | undefined;
     try {
-      this.bottom.select("terminal");
+      this.dock.show();
       const { ConsoleView } = await import("./index.js");
       view = new ConsoleView(
         this.body,
@@ -237,7 +240,7 @@ export class Shells {
                 panel: s.panel,
                 label: label(s),
                 view: s.view,
-                selected: () => s === this.active && this.bottom.active === "terminal",
+                selected: () => s === this.active && this.dock.visible,
                 focus: () => s.view.focus(),
               },
               { text, references: [], source: "clipboard" },

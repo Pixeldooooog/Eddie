@@ -48,6 +48,7 @@ export class Editor {
           ? "需要分块阅读"
           : "请选择文件编码",
     );
+  formatOnSave: (() => Promise<void>) | undefined;
   save: ((tab: DocumentTab) => Promise<boolean>) | undefined;
   showConflict: ((tab: DocumentTab) => unknown) | undefined;
   chooseLanguage: ((tab: DocumentTab) => unknown) | undefined;

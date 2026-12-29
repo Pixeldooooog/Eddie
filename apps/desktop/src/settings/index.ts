@@ -3,6 +3,7 @@ import { request } from "../ipc.js";
 import { ask, control, dialog, field, report, status } from "../shell/controls.js";
 import { theme } from "../shell/index.js";
 import type { Project } from "../workspace.js";
+import { LayoutPreview } from "./preview.js";
 import {
   format,
   labels,
@@ -17,11 +18,18 @@ import {
 
 export class Preferences {
   data: Page | undefined;
+  private dock = new LayoutPreview(() => {
+    for (const fn of this.listeners) fn();
+  });
+  get position() {
+    return this.dock.position(this.value("terminal.position"));
+  }
   private sequence = 0;
   private undoToken: string | null = null;
   private listeners = new Set<() => void>();
   constructor(private project: Project) {
     project.watch(() => {
+      this.dock.reset();
       this.undoToken = null;
       return this.refresh();
     });
@@ -67,6 +75,9 @@ export class Preferences {
     const info = [
       `${this.project.root?.name ?? "Eddie"} · ${labels[scope]} · ${proposal.file}`,
       key,
+      proposal.restart ? "需要重启" : "无需重启",
+      `预览有效期 ${proposal.seconds} 秒`,
+      key === "editor.formatOnSave" ? "影响此范围内所有已连接且支持格式化的语言。" : "",
       `将写入   ${format(proposal.previous)} → ${format(proposal.next)}`,
       `生效值   ${format(before.value)}（${labels[before.scope]}） → ${format(after.value)}（${labels[after.scope]}）`,
       after.scope !== scope && value !== null ? "更高优先级配置将继续覆盖此项。" : "",
@@ -74,6 +85,7 @@ export class Preferences {
     ].filter(Boolean);
     if ((await ask("确认修改设置", info.join("\n"), ["应用设置"])) !== 0) return false;
     const result = await this.call({ action: "apply", token: proposal.token }, receipt);
+    if (key === "terminal.position") this.dock.reset();
     this.undoToken = result.undo;
     await this.refresh();
     status(
@@ -83,14 +95,22 @@ export class Preferences {
   }
   async undo() {
     if (!this.undoToken) return;
-    const result = await this.call({ action: "undo", token: this.undoToken }, receipt);
+    const result = await this.call({ action: "undo", token: this.undoToken }, receipt).catch(
+      async (error) => {
+        if (error === "command.stale") {
+          this.undoToken = null;
+          await this.refresh();
+          await ask("无法撤销", "同一设置已变化或撤销已过期。已保留现值，请重新预览。", []);
+        }
+        throw error;
+      },
+    );
     this.undoToken = null;
     await this.refresh();
     status(`已撤销 · ${result.result.title}`);
   }
   async layout(position: "right" | "bottom") {
-    status(position === "right" ? "目标位置 · 右侧" : "目标位置 · 底部");
-    await this.open("terminal.position");
+    await this.dock.preview(position, this.value("terminal.position"));
   }
   async open(key?: string, query = "") {
     await this.refresh();
@@ -111,6 +131,13 @@ export class Preferences {
     const feedback = node("div", "muted");
     feedback.role = "status";
     toolbar.append(search, undo);
+    if (this.dock.available)
+      toolbar.append(
+        control("撤销布局", () => {
+          this.dock.undo();
+          box.close();
+        }),
+      );
     content.append(toolbar, feedback, list);
     const draw = () => {
       const filter = search.value.toLowerCase().trim();

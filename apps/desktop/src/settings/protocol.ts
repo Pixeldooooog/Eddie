@@ -31,18 +31,7 @@ export type CatalogEntry = {
   keywords: string;
 };
 export type Page = { version: 1; items: Setting[]; commands: CatalogEntry[]; project: boolean };
-export interface Preview {
-  version: 1;
-  token: string;
-  scope: Scope;
-  key: string;
-  file: string;
-  previous: Value | null;
-  next: Value | null;
-  before: Source;
-  after: Source;
-  seconds: number;
-}
+export type Preview = import("../../../../contracts/otto/index.js").Projection;
 export interface Receipt {
   version: 1;
   undo: string | null;
@@ -102,6 +91,7 @@ export function preview(v: unknown): v is Preview {
     (v.next === null || value(v.next)) &&
     source(v.before) &&
     source(v.after) &&
+    typeof v.restart === "boolean" &&
     typeof v.seconds === "number"
   );
 }

@@ -170,7 +170,10 @@ export class Agents {
   }
   private reveal() {
     if (this.atBottom) this.bottom.select("agents");
-    else this.shell.focus("assistant");
+    else {
+      element("panels").dispatchEvent(new Event("show-agents"));
+      this.shell.focus("assistant");
+    }
   }
   focus(s = this.active) {
     if (s && !this.sessions.includes(s)) throw "command.stale";

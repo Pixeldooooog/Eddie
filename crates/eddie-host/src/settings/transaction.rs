@@ -1,9 +1,10 @@
 use super::Context;
+use eddie_core::otto::Projection;
 use eddie_core::{
     catalog::{change, resolve, Definition, Layers, Scope, Source},
     commands::{Fault, Result},
 };
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::time::{Duration, Instant};
 
 pub(super) struct Pending {
@@ -66,9 +67,19 @@ impl Pending {
             .ok_or(Fault::Forbidden)?;
         change(map, &self.key, &self.value);
         let after = resolve(Definition::get(&self.key)?, &simulated)?.effective;
-        Ok(
-            json!({"version":1,"token":token,"scope":self.scope,"key":self.key,"file":self.scope.filename()?,
-   "previous":self.previous,"next":self.value,"before":self.effective,"after":after,"seconds":120}),
-        )
+        serde_json::to_value(Projection {
+            version: 1,
+            token: token.into(),
+            scope: self.scope,
+            key: self.key.clone(),
+            file: self.scope.filename()?.into(),
+            previous: self.previous.clone(),
+            next: self.value.clone(),
+            before: self.effective.clone(),
+            after,
+            seconds: 120,
+            restart: Definition::get(&self.key)?.restart,
+        })
+        .map_err(|_| Fault::Invalid)
     }
 }

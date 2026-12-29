@@ -36,6 +36,27 @@ async function save(editor: Editor, tab: DocumentTab) {
     return false;
   }
   if (!tab.dirty) return true;
+  let skipped = false;
+  if (editor.prefs.value("editor.formatOnSave") === true) {
+    const version = tab.model.version;
+    if (editor.current === tab && editor.formatOnSave) {
+      try {
+        await editor.formatOnSave();
+      } catch {
+        if (tab.model.version !== version || editor.current !== tab) throw "command.stale";
+        skipped = true;
+      }
+    } else skipped = true;
+    if (
+      editor.docs.get(tab.key) !== tab ||
+      !tab.lease ||
+      !editor.writable(tab) ||
+      tab.conflict ||
+      tab.saving ||
+      tab.model.isComposing
+    )
+      throw "command.stale";
+  }
   const snapshot = tab.model.beginSave();
   const edit = {
     location: tab.location,
@@ -56,7 +77,11 @@ async function save(editor: Editor, tab: DocumentTab) {
     tab.lastDirty = tab.dirty;
     tab.mark();
     for (const fn of editor.onSaved) fn(tab);
-    status(tab.dirty ? "已保存上一版本，仍有新修改" : `已保存 ${tab.name}`);
+    status(
+      tab.dirty
+        ? "已保存上一版本，仍有新修改"
+        : `已保存 ${tab.name}${skipped ? " · 无可用格式化结果，保留原文" : ""}`,
+    );
     return true;
   } catch (e) {
     if (["file.changed", "file.missing", "save.incomplete"].includes(String(e)))

@@ -53,7 +53,7 @@ export function proposal(v: unknown): v is Proposal {
 
 export function semanticEdits(intelligence: Intelligence, batches: Batches) {
   const { editor, services } = intelligence;
-  const run = async (capability: Action) => {
+  const run = async (capability: Action, onSave = false) => {
     const tab = editor.current,
       view = editor.view;
     if (!tab || !view || tab.model.isComposing) return;
@@ -76,7 +76,9 @@ export function semanticEdits(intelligence: Intelligence, batches: Batches) {
       )
         throw "change.conflict";
     };
-    const link = await services.connect(tab);
+    const link = onSave ? services.get(tab) : await services.connect(tab);
+    if (!link || (onSave && !link.lease.capabilities.includes("formatting")))
+      throw "service.unavailable";
     verify();
     let newName: string | null = null;
     if (capability === "rename") {
@@ -116,6 +118,7 @@ export function semanticEdits(intelligence: Intelligence, batches: Batches) {
           throw "command.stale";
         return body.result;
       });
+      if (onSave && result.kind !== "buffer" && result.kind !== "none") throw "command.invalid";
       if (result.kind === "review") {
         const checked = () => {
           verify();
@@ -159,6 +162,17 @@ export function semanticEdits(intelligence: Intelligence, batches: Batches) {
         tab.disk.digest !== result.disk.digest
       )
         throw "file.changed";
+      if (onSave) {
+        if (services.get(tab) !== link) throw "command.stale";
+        tab.model.restoreText(
+          combine(
+            tab.model.raw(),
+            result.hunks,
+            result.hunks.map((_, i) => i),
+          ),
+        );
+        return;
+      }
       const [pick] = await inspectBlocks(
         [
           {
@@ -186,6 +200,7 @@ export function semanticEdits(intelligence: Intelligence, batches: Batches) {
     };
     return submit(null);
   };
+  editor.formatOnSave = () => run("formatting", true);
   for (const [capability, key] of [
     ["formatting", "⌥⇧F"],
     ["rename", "F2"],
