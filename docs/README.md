@@ -27,7 +27,7 @@
 | [官方 CLI 助手面板](specs/agent-runtime.md) | 草稿 | CLI 与 Eddie 的职责、能力表、进程和安全边界 |
 | [改动查看与撤销](specs/review.md) | 宿主已验，窗口待验 | 会话基线、来源判断、冲突与安全撤销 |
 | [Otto 与编辑器命令](specs/otto.md) | 草稿 | 设置定位、有效值、权限、撤销和资源诊断 |
-| [性能与可靠性](specs/performance.md) | 草稿 | 目标预算、计时口径、进程树、语料和故障验证 |
+| [性能与可靠性](specs/performance.md) | 宿主部分实测 | 目标预算、计时口径、进程树、语料和故障验证 |
 
 ## 指南与证据
 
@@ -47,6 +47,7 @@
 | [多语言阅读与语义服务证据](research/language-evidence.md) | 部分完成，真实 Go 与三种 Clang 模式有本机结果 | 复现、结果与未验项 |
 | [Git、终端与调试证据](research/tools-evidence.md) | 部分完成，实机调试未通过 | 复现、结果与未验项 |
 | [Otto 操作证据](research/otto-evidence.md) | 部分完成，桌面未验 | 复现、结果与未验项 |
+| [资源、恢复与隐私证据](research/performance-evidence.md) | 宿主实测，整机未验 | 复现、结果与未验项 |
 | [内置助手面板证据](research/panel-evidence.md) | 合成终端通过，官方输入框待验 | 复现、结果与未验项 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
 | [本地接入调查](research/integration-baseline.md) | 已记录 | 版本、源码与协议证据，以及不具备的证明力 |

@@ -5,6 +5,8 @@
 
 ## 项目状态
 
+⇧⌘P 查找“恢复中心”可跨项目核对副本和中断批次。“本机数据与隐私”支持逐项清理和预览诊断包。详见[资源实测范围](docs/research/performance-evidence.md)。
+
 ⌥⌘P 可离线查找设置。仅在准备好[可选 Otto 适配器](docs/research/otto-evidence.md)并明确点击后请求模型建议。
 
 Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可运行检查的 TypeScript 和 Rust 工程模板、开发计划与验收条件。[macOS 测量原型](docs/research/desktop-probes.md)仅操作合成样本，[终端原型](docs/research/runtime-probes.md)可按需启动本机 CLI，`make trial` 可启动[合成项目只读试用](docs/research/desktop-trial.md)。`make internal` 生成[本机内部应用包](docs/guides/development.md#本机内部构建)，未做分发签名或公证。验证模板不需要 AI 账号或 Otto 私有包。

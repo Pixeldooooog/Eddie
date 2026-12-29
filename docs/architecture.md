@@ -86,3 +86,7 @@ flowchart TB
 | Otto | 固定版本与 SHA-256 的发布包，独立会话、模型策略与命令权限 | 保留本地搜索、设置、资源页和所有手工入口 |
 
 开发采用 Tauri、CodeMirror、直接 DOM 和 xterm.js。桌面技术栈、存储和提供方入口仍需通过[开发计划](plans/editor.md)的实测验收。决策依据见[桌面底座](decisions/0001-desktop-stack.md)与[助手接入](decisions/0002-agent-integration.md)。
+
+## 恢复与资源
+
+恢复中心按根身份聚合本地记录，仅向持有原根授权的窗口返回磁盘核对结果。写入阶段和当前摘要分开保存与展示。隐私清理复核记录身份和版本，拒绝活跃副本。资源计量使用 Darwin 物理占用，诊断导出独立于原始进程列表，见[采样协议](../benchmarks/protocol.md)。

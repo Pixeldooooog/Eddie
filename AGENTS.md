@@ -113,3 +113,7 @@ cargo test --locked -p eddie-core --test version
 ## 可选适配器
 
 `apps/otto-host` 仅用发布包，准备与协议自检见[开发指南](docs/guides/development.md#可选的-otto-运行时)。常规检查不依赖私有包和模型。
+
+## 可靠性检查
+
+`python3 tests/faults/matrix.py` 组合隔离故障测试。宿主三项目实测和八小时验收区别见[资源证据](docs/research/performance-evidence.md)。

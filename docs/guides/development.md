@@ -122,3 +122,7 @@ python3 scripts/check-docs
 取得 [锁定清单](../../otto.lock.json) 指定的已授权发布包，按原名放在根目录 `.otto/`。执行 `python3 apps/otto-host/prepare.py`、`bun apps/otto-host/verify.mjs` 后重新构建。归档、适配器及摘要均留在本地。构建目录未准备时只启用离线功能。更换发布包或适配器后重新准备。
 
 在启动应用的环境中单独提供 `EDDIE_OTTO_PROTOCOL`（openai-chat、openai-responses、claude-messages 或 gemini）、`EDDIE_OTTO_MODEL`、`EDDIE_OTTO_URL`（HTTPS 或回环 HTTP）与 `EDDIE_OTTO_KEY`。使用安全的进程环境注入，不把值提交或写进命令参数。双击启动的应用未必继承终端环境。未配置时回车仍能本机查找。
+
+## 恢复、隐私和资源
+
+⇧⌘P 输入“恢复中心”按项目核对副本与中断批次。重新授权项目后，对照磁盘和保存记录。应用不会自动重放。输入“本机数据与隐私”逐项查看和清理本地记录，删除后不能撤销。清理不修改项目、设置文件、系统剪贴板、第三方 CLI 账号或历史。诊断包显示完整六字段 JSON 预览，确认后另存新文件。“资源与语言服务”查看采样、休眠及重连。复测见[资源证据](../research/performance-evidence.md)。
