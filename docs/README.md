@@ -48,6 +48,7 @@
 | [Git、终端与调试证据](research/tools-evidence.md) | 部分完成，LLDB 实测通过，其他适配器待验 | 复现、结果与未验项 |
 | [Otto 操作证据](research/otto-evidence.md) | 部分完成，桌面未验 | 复现、结果与未验项 |
 | [资源、恢复与隐私证据](research/performance-evidence.md) | 宿主实测，整机未验 | 复现、结果与未验项 |
+| [独立使用者验收](research/user-acceptance.md) | 未执行 | 阅读、助手、设置、恢复和手感 |
 | [macOS 平台与交付证据](research/platform-evidence.md) | 开发机内部包已核验，干净设备未验 | 复现、结果与未验项 |
 | [内置助手面板证据](research/panel-evidence.md) | 合成终端通过，官方输入框待验 | 复现、结果与未验项 |
 | [阶段 1 固定场景](../benchmarks/scenarios.md) | 输入与判定已定义 | 设备、语料、计时、用户走查和失败用例 |
