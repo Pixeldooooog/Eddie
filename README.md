@@ -1,54 +1,58 @@
-<h1 align="center">Eddie</h1>
+<p align="center">
+  <img src="assets/eddie.svg" width="100%" alt="Eddie for macOS. Illustration of two selected lines becoming a file reference in Claude Code.">
+</p>
 
-<p align="center">A lightweight desktop code editor for developers who read and review code with coding agents.</p>
-<p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
+<h3 align="center">Keep the file tree in sight while you work with Claude Code and Codex.</h3>
 
-## Local macOS app
+<p align="center">
+  English · <a href="README.zh-CN.md">简体中文</a> &nbsp; / &nbsp;
+  <a href="#run-locally">Run locally</a> · <a href="docs/README.md">Docs</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-After `make internal`, run `open target/internal/Eddie.app` on Apple Silicon. [Platform verification](docs/research/platform-evidence.md) and the [user walkthrough](docs/research/user-acceptance.md) track outstanding checks. Use ⇧⌘P and search for VoiceOver to enable screen reader mode separately in an assistant or terminal.
+Eddie is a lightweight code editor for Apple Silicon Macs. Browse a project on the left, edit in the middle and run the official CLI of your choice on the right. Reading, searching and editing work without an AI account.
 
-Search ⇧⌘P for **恢复中心** to review unsaved work across projects or **本机数据与隐私** to inspect local records and preview numeric diagnostics. See [verification limits](docs/research/performance-evidence.md).
+## From a selection to a review
 
-Use ⌥⌘P for offline settings lookup. Model suggestions require an explicit click and the optional [Otto adapter](docs/research/otto-evidence.md).
+Suppose an order loads twice. You’ve found the handler and want a second opinion.
 
-Eddie is in development. Use `make desktop` for the local macOS app. This repository contains a working TypeScript and Rust project template, the development plan and acceptance criteria. A [macOS measurement probe](docs/research/desktop-probes.md) runs only on generated samples. The [terminal probe](docs/research/runtime-probes.md) starts a local CLI on request. Run `make trial` for the [read-only S7 trial](docs/research/desktop-trial.md). Run `make internal` for a local, ad-hoc signed [application bundle](docs/guides/development.md#本机内部构建). It has no distribution signature or notarization. Checking the template requires no AI account or private Otto package.
+1. **Find the handler.** Open the folder with <kbd>⌘O</kbd>, then use <kbd>⌘P</kbd> to find `handler.go`. You can browse before granting project trust.
+2. **Choose what to share.** Start Claude Code in the right panel. Select lines 42–43 and press <kbd>⌘L</kbd> for a file reference or <kbd>⌥⌘L</kbd> for the selected text. Check the destination and preview, then submit in the CLI yourself.
+3. **Follow the answer.** Command-click a source location in the terminal to open it. Press <kbd>⇧⌘L</kbd> to return to the assistant.
+4. **Review the change.** In **改动** (Changes), select the relevant diff blocks. Choose Codex with <kbd>⌃⌘L</kbd> and insert the blocks for review. You can also preview a revert or stage individual blocks in Git.
 
-The local app opens files and folders through the macOS picker (⌘O). Use ⇧⌘P to find commands and ⌘, to preview a setting. Project trust expires on reopen. Browse the left-hand tree, press ⌘P to find a path or ⇧⌘F to search text in the current root.
+Eddie uses installed CLIs in embedded terminals. You control sign-in, approvals and submission. Selection sharing is explicit. Eddie does not continuously stream your selection or press Enter for you.
 
-Trust the selected root to edit, split with ⌘\\, save with ⌘S and export a new copy with ⇧⌘S. [Editor evidence](docs/research/editor-evidence.md) covers recovery, encodings and large-file mode.
+## Run locally
 
-Use ⌘T for the local outline and ⌥⌘T for approximate project symbols. Change language mode from the status bar. Use **语言工具** to inspect local language tools and connect a trusted project on demand. F12 goes to a definition and ⇧⌘M shows diagnostics. See the [per-language verification results](docs/research/language-evidence.md) for known limits.
+**Development preview** · macOS 15+ target · Apple Silicon · [MIT](LICENSE)
 
-Start a local Claude Code or Codex session from the right panel. Use ⌘L for a path and line range, ⌥⌘L for text and ⇧⌘L to return. Review and submit in the CLI yourself. [Panel evidence](docs/research/panel-evidence.md) lists the limits.
+Install the Xcode command line tools, Python 3, Node.js, Bun 1.4.4 and Rust with rustfmt and Clippy. See the [toolchain guide](docs/guides/development.md) for details.
 
-Open **改动** in the sidebar to compare the current project with a session or manual snapshot. Review selected blocks before reverting. Local and external changes can be merged in the editor before saving. Use ⇧⌘F for project-wide replacement with a preview and a local undo record.
+```sh
+git clone https://github.com/Pixeldooooog/Eddie.git
+cd Eddie
+make setup
+make desktop
+```
 
-Select change blocks, a diagnostic, a terminal selection or a commit summary to insert into an assistant. Check the destination and text in the preview.
+To build a local app, run `make internal`, then `open target/internal/Eddie.app`. The bundle is ad hoc signed for local use. There is no notarized release yet.
 
-Open **Git** in the sidebar for local branches, history and line attribution. Stage or unstage selected blocks and review the staged diff before committing. See [Git limits](docs/specs/workspace.md) for hooks and signing.
+Install and sign in to Claude Code or Codex separately if you want to use those panels. The public build includes offline settings lookup. Optional model suggestions require access to the [private Otto package](docs/research/otto-evidence.md) and an explicit click.
 
-Press Control plus backtick or use a folder’s context menu to open an independent zsh shell. Command-click a source location to open it in the editor.
+## Around the editor
 
-Toggle breakpoints in the gutter or with F9 and review the launch configuration with F5. Debugging requires an installed adapter and system permission. [Local checks](docs/research/tools-evidence.md) exercised LLDB with a C fixture. Delve rejected launch and debugpy was unavailable.
-
-## Documentation
-
-- [Development plan](docs/plans/editor.md) · [Documentation index](docs/README.md)
-- [Working with files and conversations](docs/specs/agent-workspace.md)
-- [Architecture](docs/architecture.md) · [Performance targets](docs/specs/performance.md)
+| Task | Where to start |
+| --- | --- |
+| Read unfamiliar code | <kbd>⌘T</kbd> for the file outline, <kbd>⌥⌘T</kbd> for project symbols. Connect a [language server](docs/research/language-evidence.md) on demand for <kbd>F12</kbd> navigation. |
+| Edit across files | <kbd>⇧⌘F</kbd> to search, preview replacements and select blocks. [Compare and recover changes](docs/research/review-evidence.md) before saving. |
+| Trace a failure | Open a zsh terminal from a folder. Set a breakpoint with <kbd>F9</kbd> and review the launch with <kbd>F5</kbd>. [Debug adapter support](docs/research/tools-evidence.md) varies. |
+| Find a setting | <kbd>⌥⌘P</kbd> and try `字体大小` (font size). Check the value and scope before applying a change. |
+| Recover work | <kbd>⇧⌘P</kbd> → **恢复中心** for unsaved copies and interrupted operations. Search **读屏** to enable screen reader support per terminal. |
 
 ## Development
 
-From the repository root, follow the [toolchain instructions](docs/guides/development.md), then run the following commands.
+Run `make check` for the local suite and `make build` for the native and web targets. The editor uses Rust, Tauri, TypeScript, CodeMirror and xterm.js.
 
-```sh
-make setup
-make check
-make build
-```
+[Platform checks](docs/research/platform-evidence.md) distinguish local tests from [user acceptance](docs/research/user-acceptance.md). Live CLI workflows, Chinese input, accessibility and full-session memory targets still need verification.
 
-`make dev` watches the TypeScript tests. `make build` builds a browser module, the native library and the macOS executable. See [AGENTS.md](AGENTS.md) for the contribution workflow and [CHANGELOG.md](CHANGELOG.md) for user-facing changes.
-
-## License
-
-[MIT](LICENSE)
+[Architecture](docs/architecture.md) · [Roadmap](docs/plans/editor.md) · [Performance targets](docs/specs/performance.md) · [Contributing](AGENTS.md)
