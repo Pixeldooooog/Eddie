@@ -26,6 +26,7 @@ import { Preferences } from "./settings/index.js";
 import { report } from "./shell/controls.js";
 import { Shell } from "./shell/index.js";
 import { Sections } from "./shell/sections.js";
+import { zoom } from "./shell/zoom.js";
 import { agentLinks } from "./terminal/links.js";
 import { Shells } from "./terminal/shells.js";
 import { Project } from "./workspace.js";
@@ -35,6 +36,7 @@ document.addEventListener("click", (e) => {
 });
 async function start() {
   const shell = new Shell();
+  zoom(shell);
   const project = new Project(await current());
   const prefs = new Preferences(project);
   const commands = new Commands(shell, project, prefs);

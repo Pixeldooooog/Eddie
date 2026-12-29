@@ -15,6 +15,9 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Zoom {
+        percent: u16,
+    },
     ForgetRecord(eddie_host::privacy::Delete),
     DiagnosticReport,
     RecoveryCenter,

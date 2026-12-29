@@ -310,6 +310,15 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             eddie_host::diagnostics::inspect(label, &host.lsp, &host.panels, &host.debug)?
                 .sanitized()?,
         ),
+        Request::Zoom { percent } => {
+            if !(70..=200).contains(&percent) {
+                return Err(Fault::Invalid);
+            }
+            window
+                .set_zoom(f64::from(percent) / 100.0)
+                .map_err(|_| Fault::Unavailable)?;
+            output(true)
+        }
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

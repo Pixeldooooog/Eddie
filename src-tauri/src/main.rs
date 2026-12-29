@@ -1,4 +1,5 @@
 mod picker;
+mod system_open;
 mod windows;
 use std::sync::Arc;
 use tauri::Manager;
@@ -28,6 +29,7 @@ fn main() {
         println!("Embedded Eddie assets verified without opening a window.");
         return;
     }
+    let mut pending = system_open::Pending::default();
     tauri::Builder::default()
         .plugin(
             Builder::<tauri::Wry>::new("local")
@@ -52,7 +54,16 @@ fn main() {
         .invoke_handler(tauri::generate_handler![router::request])
         .build(context)
         .expect("Unable to open Eddie")
-        .run(|app, event| {
+        .run(move |app, event| {
+            if let tauri::RunEvent::Opened { ref urls } = event {
+                pending.receive(urls);
+            }
+            if matches!(
+                event,
+                tauri::RunEvent::Opened { .. } | tauri::RunEvent::Ready
+            ) {
+                pending.flush(app);
+            }
             if let tauri::RunEvent::ExitRequested { api, .. } = event {
                 let mut pending = false;
                 for label in app.webview_windows().keys() {
