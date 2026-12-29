@@ -82,7 +82,7 @@ export class Commands {
     project.watch(() => this.update());
     await this.update();
   }
-  open(group?: string) {
+  open(group?: string, query = "") {
     const items: Option[] = [];
     for (const entry of this.shell.shortcuts.all.values()) {
       if ((group && group !== entry.group) || entry.enabled?.() === false) continue;
@@ -99,7 +99,7 @@ export class Commands {
           choose: () => this.prefs.open(item.key),
         });
     }
-    picker(group ?? "命令与设置", items, undefined, "搜索名称、设置键或快捷键");
+    picker(group ?? "命令与设置", items, query, "搜索名称、设置键或快捷键");
   }
   async history(): Promise<Option[]> {
     return (await recent()).map((item) => ({

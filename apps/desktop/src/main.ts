@@ -1,4 +1,5 @@
 import { Changes } from "./changes/index.js";
+import { assistant } from "./commands/assistant.js";
 import { Commands } from "./commands/index.js";
 import { Context } from "./context/index.js";
 import { toolSources } from "./context/toolSources.js";
@@ -41,6 +42,7 @@ async function start() {
   const actions = new FileActions(explorer);
   const search = new Search(explorer, actions);
   const editor = new Editor(explorer, prefs, actions, search);
+  assistant(editor, commands);
   editorCommands(editor);
   symbols(editor);
   saving(editor);

@@ -88,12 +88,16 @@ export class Preferences {
     await this.refresh();
     status(`已撤销 · ${result.result.title}`);
   }
-  async open(key?: string) {
+  async layout(position: "right" | "bottom") {
+    status(position === "right" ? "目标位置 · 右侧" : "目标位置 · 底部");
+    await this.open("terminal.position");
+  }
+  async open(key?: string, query = "") {
     await this.refresh();
     const data = this.data;
     if (!data) throw "command.invalid";
     const { box, content } = dialog("设置", "settings");
-    const search = field("查找设置", "按名称或设置键查找");
+    const search = field("查找设置", "按名称或设置键查找", query);
     const toolbar = node("div", "hstack");
     const undo = control(
       "撤销上次设置",
@@ -146,6 +150,17 @@ export class Preferences {
       return true;
     }
     const ok = focus(key);
+    if (ok) {
+      const item = data.items.find((s) => s.key === key);
+      if (item)
+        feedback.textContent =
+          item.title +
+          " · 生效值 " +
+          format(item.effective.value) +
+          " · " +
+          labels[item.effective.scope] +
+          (key === "editor.tabSize" ? "。外部格式化器和 EditorConfig 的影响未知。" : "");
+    }
     if (!ok) feedback.textContent = "未能定位设置，请重新搜索。";
     return ok;
   }

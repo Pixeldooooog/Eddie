@@ -1,3 +1,4 @@
+mod local;
 use crate::{
     executable::Environment, io, lifecycle::Sessions, lock, opaque, process::capture_until,
 };
@@ -86,7 +87,15 @@ impl Service {
             return Err(Fault::Invalid);
         }
         if !online {
-            return Err(Fault::Unavailable);
+            let suggestions = local::suggestions(&question, focus, preview);
+            for item in &suggestions {
+                item.validate(document, project)?;
+            }
+            return Ok(Response {
+                version: 1,
+                origin: Origin::Local,
+                suggestions,
+            });
         }
         let flag = Arc::new(AtomicBool::new(false));
         {

@@ -34,10 +34,12 @@ pub struct Host {
     lsp: eddie_host::lsp::Service,
     git: eddie_host::git::Service,
     debug: eddie_host::debug::Service,
+    otto: eddie_host::otto::Service,
     pending: AtomicUsize,
 }
 impl Host {
     fn release(&self, workspace: &eddie_core::workspace::Workspace) {
+        let _ = self.otto.cancel(&workspace.window);
         for root in &workspace.roots {
             let token = &root.ticket.token;
             let _ = self.directories.clear(token);
@@ -73,6 +75,7 @@ impl Host {
             lsp: eddie_host::lsp::Service::default(),
             git: eddie_host::git::Service::default(),
             debug: eddie_host::debug::Service::default(),
+            otto: eddie_host::otto::Service::default(),
             pending: AtomicUsize::new(0),
         }
     }
@@ -288,6 +291,7 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         }
         Request::Shell(config) => output(host.panels.shell(s, label, config)?),
         Request::Debug(q) => host.debug.run(s, label, &host.operations, q),
+        Request::Otto(q) => output(host.otto.run(s, label, q)?),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),
