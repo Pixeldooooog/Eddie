@@ -21,6 +21,8 @@ pub mod panels;
 
 #[path = "../../../contracts/changes/mod.rs"]
 pub mod changes;
+#[path = "../../../contracts/diagnostics/mod.rs"]
+pub mod diagnostics;
 #[path = "../../../contracts/languages/mod.rs"]
 pub mod languages;
 #[path = "../../../contracts/otto/mod.rs"]

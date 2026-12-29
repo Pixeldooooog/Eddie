@@ -30,6 +30,7 @@ await check("apps/desktop/src", [
   "contracts/languages/index.js",
   "contracts/tools/index.js",
   "contracts/otto/index.js",
+  "contracts/diagnostics/index.js",
   "contracts/changes/index.js",
   "contracts/panels/index.js",
   "contracts/documents/index.js",
