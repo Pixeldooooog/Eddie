@@ -1,9 +1,11 @@
 //! OT-1..4. A model may suggest one known page or preview. Only the UI owns
 //! confirmations, undo tokens and service leases.
+mod gate;
 use crate::{
     catalog::{Definition, Scope, Source},
     commands::{Effect, Fault, Result},
 };
+pub use gate::Gate;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::LazyLock;
