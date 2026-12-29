@@ -3,7 +3,9 @@
 <p align="center">一款轻量桌面代码编辑器，面向需要与编程智能体一起阅读和审查代码的开发者。</p>
 <p align="center"><a href="README.md">English</a> | 简体中文</p>
 
-## 项目状态
+## 本机使用
+
+Apple 芯片 Mac 上已有内部包时，运行 `open target/internal/Eddie.app`。首次从源码打包用 `make internal`。查看[平台核验结果](docs/research/platform-evidence.md)与[独立走查](docs/research/user-acceptance.md)。⇧⌘P 搜索“读屏”可以分别为当前助手或终端开启读屏支持。
 
 ⇧⌘P 查找“恢复中心”可跨项目核对副本和中断批次。“本机数据与隐私”支持逐项清理和预览诊断包。详见[资源实测范围](docs/research/performance-evidence.md)。
 
@@ -27,7 +29,7 @@ Eddie 正在开发，`make desktop` 启动本地 macOS 应用。仓库包含可�
 
 按 ⌃ 加反引号打开底部终端，也可右键目录新建独立 zsh。用 ⌘ 点击输出中的文件位置回到源代码。
 
-点击行号旁的空白或按 F9 切换断点，F5 核对调试配置。需要另装调试适配器和相应系统权限，真实调试链路尚未通过本机验证。
+点击行号旁的空白或按 F9 切换断点，F5 核对调试配置。需要另装调试适配器和相应系统权限，[本机实测](docs/research/tools-evidence.md)中 LLDB 已跑通合成 C 工程，Delve 启动被拒，缺少 Python 适配器。
 
 ## 文档
 

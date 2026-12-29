@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Added local settings lookup, an optional pinned Otto adapter, window terminal placement, format on save and process inspection.
 - Reviewed insertion of selected change blocks, Git text, commit summaries, individual diagnostics and terminal selections into the active assistant.
 
-- Launch previews, conditional breakpoints, stepping, stack and variable views for DAP adapters. Live adapter acceptance is pending.
+- Launch previews, conditional breakpoints, stepping, stack and variable views for DAP adapters. The LLDB C fixture passed. Delve and Python checks remain open.
 
 - Independent zsh terminals with directory tracking, source links, clipboard checks and running-job prompts.
 
@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Local outlines, project symbols, selection expansion and embedded stream highlighting.
 
-- Local, ad-hoc signed macOS application bundle via `make internal`.
+- Local, ad-hoc signed macOS application bundle, ZIP, license inventory and checksums via `make internal`.
+- Finder file handling, keyboard zoom controls and a local verification guide for macOS.
 - Project-wide plain text and regex replacement with per-block previews and recoverable local operation records.
 - Session snapshots, directory-grouped changes, inline and side-by-side review, selected reversals and conflict merging.
 - Git badges in the tree and separate read-only comparisons for HEAD, the index and the working tree.

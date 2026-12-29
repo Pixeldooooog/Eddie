@@ -14,7 +14,7 @@ CI 使用 `.bun-version` 中的 Bun 1.4.4、Node.js 22.23.2、Python 3.13.7 和 
 
 根目录 `dist/` 仅包含开发用浏览器模块。桌面应用从 `target/internal/` 取得。工作流不读取分发凭据，也不在打标签时自动运行。
 
-T723 的[本机内部构建](development.md#本机内部构建)用本地 ad hoc 签名，仅生成 `target/internal/Eddie.app`。无需开发者证书、Apple 账号或签名令牌，未安装到系统目录。它与分发签名、公证和发布流程分开。
+T723 的[本机内部构建](development.md#本机内部构建)用本地 ad hoc 签名，最初仅生成 `target/internal/Eddie.app`，T1404 增加 ZIP 和摘要。无需开发者证书、Apple 账号或签名令牌，未安装到系统目录。它与分发签名、公证和发布流程分开。
 
 ## 交付桌面应用前
 

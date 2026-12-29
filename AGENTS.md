@@ -13,13 +13,14 @@ packages/eddie/      TypeScript 包，src/index.ts 为公开入口，test/ 为�
 contracts/           工作区与命令的 Rust 和 TypeScript 契约与共享样本
 crates/eddie-core/   Rust 库，src/lib.rs 为公开入口，tests/ 为集成测试
 crates/eddie-host/   工作区授权、本地文件、恢复、伪终端、Git、DAP 调试、语言服务、符号、改动事务与应用状态
+apps/otto-host/      可选发布包校验、独立适配器与合成协议验证
 apps/desktop/        产品 WebView 与独立的合成项目只读试用
 src-tauri/           macOS 窗口、IPC 来源检查与路由
 tests/integration/   合成程序与真实本地进程的集成测试
 tests/e2e/           交互流程、状态检查与桌面走查脚本
 benchmarks/          合成场景、语料生成、桌面、目录、虚拟树与契约存储诊断，生成物放在仓库外
 tests/live/          官方 CLI 的 S7 试用与临时项目的真实语言服务核对
-scripts/             依赖边界和文档检查
+scripts/             依赖边界、文档检查、内部打包与签名验证
 docs/                方案、计划、证据与操作指南
 .agents/skills/      仓库流程，.claude/skills 指向此处
 ```
@@ -32,6 +33,7 @@ docs/                方案、计划、证据与操作指南
 make setup         # 安装模板和实验的锁定依赖，启用提交钩子
 make desktop-assets # 构建产品 WebView 和图标，不打开窗口
 make internal      # 构建本机临时签名的 target/internal/Eddie.app、ZIP 和摘要
+open target/internal/Eddie.app # 打开已构建的本机内部包
 make desktop       # 启动本地 Eddie 产品窗口
 make trial         # 合成目录试用，默认 Claude，另可传 PROVIDER=codex
 make dev           # 监听 TypeScript 测试，Ctrl+C 停止
@@ -47,6 +49,8 @@ bun tests/live/run.ts codex           # 独立 S7，在新窗口手动启动
 bun test packages/eddie/test/index.test.ts
 cargo test --locked -p eddie-core --test version
 ```
+
+发布前逐项核对[平台证据](docs/research/platform-evidence.md)和[独立验收](docs/research/user-acceptance.md)。本机内部包不代表分发、实机体验或整体预算通过。
 
 ## 架构边界
 

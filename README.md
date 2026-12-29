@@ -3,7 +3,9 @@
 <p align="center">A lightweight desktop code editor for developers who read and review code with coding agents.</p>
 <p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
 
-## Project status
+## Local macOS app
+
+After `make internal`, run `open target/internal/Eddie.app` on Apple Silicon. [Platform verification](docs/research/platform-evidence.md) and the [user walkthrough](docs/research/user-acceptance.md) track outstanding checks. Use ⇧⌘P and search for VoiceOver to enable screen reader mode separately in an assistant or terminal.
 
 Search ⇧⌘P for **恢复中心** to review unsaved work across projects or **本机数据与隐私** to inspect local records and preview numeric diagnostics. See [verification limits](docs/research/performance-evidence.md).
 
@@ -27,7 +29,7 @@ Open **Git** in the sidebar for local branches, history and line attribution. St
 
 Press Control plus backtick or use a folder’s context menu to open an independent zsh shell. Command-click a source location to open it in the editor.
 
-Toggle breakpoints in the gutter or with F9 and review the launch configuration with F5. Debugging requires an installed adapter and system permission. Live debugging remains unverified.
+Toggle breakpoints in the gutter or with F9 and review the launch configuration with F5. Debugging requires an installed adapter and system permission. [Local checks](docs/research/tools-evidence.md) exercised LLDB with a C fixture. Delve rejected launch and debugpy was unavailable.
 
 ## Documentation
 
