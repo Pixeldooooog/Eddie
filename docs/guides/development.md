@@ -1,8 +1,14 @@
 # 在本地检查 Eddie
 
-状态：生效　　最后更新：2026-12-25
+状态：生效　　最后更新：2026-12-29
 
 在 macOS 上执行 `make desktop` 启动本地产品窗口，`make desktop-assets` 仅打包 `apps/desktop/src/main.ts` 和静态资源。`make build` 同时构建 `target/debug/eddie-desktop`、模板包与 Rust 库。`cargo run --locked -p eddie-desktop -- --check-assets` 验证内嵌资源。单独用 Cargo 前先构建桌面资源。常规检查不启动桌面窗口或官方 CLI，不需要登录。
+
+## 日常使用
+
+在仓库根运行 `open target/internal/Eddie.app`。⌘O 选项目，⌘P 查文件，⇧⌘F 查全文，⇧⌘P 查命令。右侧选择本机 Claude Code 或 Codex，先检查目标根。⌃⌘L 切换插入目标，⌘L 预览路径和行号，⌥⌘L 预览所选正文，手动提交，⇧⌘L 返回。两类终端均可在命令面板搜索“读屏”，按会话开启或关闭。
+
+⌥⌘P 输入“字体大小”定位设置。查跳转问题时先打开对应文件，在语言工具里看安装、信任、连接和最近失败。Swift 复测已能跳转，诊断仍缺，见[各语言实测](../research/language-evidence.md)。在命令面板搜“恢复中心”核对未保存内容，搜“资源”查看进程。
 
 ## 准备环境
 
@@ -73,7 +79,7 @@ cargo run --locked --release -p eddie-host --example tree-measure -- "$SAMPLES/S
 
 ## Git、终端与调试
 
-信任专用临时目录后在左侧 Git 页选择仓库。确认预览前不更新索引。⌃ 加反引号或右键目录打开终端，⌘ 点击报错返回源文件。F9 切换断点，F5 核对本机调试适配器。执行 `cargo run --offline --locked -p eddie-host --example debug-check -- --synthetic` 只能验证临时程序的调试链路。结果和额外权限要求见[本机工具证据](../research/tools-evidence.md)。
+信任专用临时目录后在左侧 Git 页选择仓库。确认预览前不更新索引。⌃ 加反引号或右键目录打开终端，⌘ 点击报错返回源文件。F9 切换断点，F5 核对本机调试适配器。执行 `cargo run --offline --locked -p eddie-host --example debug-check -- --synthetic` 只能验证临时程序的调试链路。LLDB 合成 C 工程已跑通，Delve 启动被拒，Python 未找到适配器。结果和额外权限要求见[本机工具证据](../research/tools-evidence.md)。
 
 ## 语言工具
 
