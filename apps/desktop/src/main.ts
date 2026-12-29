@@ -18,6 +18,7 @@ import { symbols } from "./languages/symbols.js";
 import { largeFiles } from "./largeFile/index.js";
 import { Agents } from "./panels/index.js";
 import { recovery } from "./recovery/index.js";
+import { resources } from "./resources/index.js";
 import { Search } from "./search/index.js";
 import { replace } from "./search/replace.js";
 import { Preferences } from "./settings/index.js";
@@ -55,6 +56,7 @@ async function start() {
   const shells = new Shells(editor, actions, bottom);
   new Debugger(editor, bottom);
   const intelligence = new Intelligence(editor, bottom);
+  resources(intelligence.services);
   const git = new GitState(editor);
   const changes = new Changes(agents, sidebar);
   const gitTools = new GitTools(git, changes.batches, sidebar);

@@ -179,10 +179,37 @@ impl Service {
         result
     }
     /// Local diagnostics only. Never accept a process identifier from the WebView.
+    pub fn inspect(&self, window: &str, out: &mut Vec<crate::diagnostics::Row>) -> Result<()> {
+        for slot in lock(&self.active)?
+            .values()
+            .filter(|v| v.owner.window == window && !v.cancel.load(Ordering::Acquire))
+        {
+            let guard = slot.client.try_lock().ok();
+            let client = guard.as_ref().and_then(|h| h.as_ref());
+            let mut row = crate::diagnostics::Row::new(
+                &slot.server,
+                Some(slot.owner.root.clone()),
+                client.map(|c| c.peer.pid()),
+            );
+            row.lease = slot.lease.get().cloned();
+            if let Some(c) = client {
+                row.documents = c.docs.len();
+                row.idle = Some(c.touched.elapsed().as_secs());
+            }
+            out.push(row);
+        }
+        Ok(())
+    }
     pub fn instance(&self, g: &Grant, lease: &Lease) -> Result<(u32, Option<String>)> {
         self.with(g, lease, |c| Ok((c.peer.pid(), c.features.version.clone())))
     }
     pub fn stop(&self, g: &Grant, lease: &Lease) -> Result<()> {
+        self.stop_inner(g, lease, false)
+    }
+    pub(super) fn release_idle(&self, g: &Grant, lease: &Lease) -> Result<()> {
+        self.stop_inner(g, lease, true)
+    }
+    fn stop_inner(&self, g: &Grant, lease: &Lease, protect: bool) -> Result<()> {
         let slot = self.find(g, lease)?;
         if slot.server != lease.server || g.ticket.root != lease.root {
             return Err(Fault::Stale);
@@ -195,6 +222,10 @@ impl Service {
             {
                 return Err(Fault::Stale);
             }
+            let _idle = protect
+                .then(|| slot.client.try_lock().map_err(|_| Fault::Busy))
+                .transpose()?;
+            slot.cancel.store(true, Ordering::Release);
             active.remove(&lease.generation);
         }
         slot.stop();

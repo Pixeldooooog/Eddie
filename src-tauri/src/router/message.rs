@@ -15,6 +15,7 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    Resources,
     Otto(eddie_host::otto::Request),
     Debug(eddie_host::debug::Request),
     Shell(eddie_core::panels::Launch),

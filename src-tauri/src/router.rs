@@ -292,6 +292,12 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
         Request::Shell(config) => output(host.panels.shell(s, label, config)?),
         Request::Debug(q) => host.debug.run(s, label, &host.operations, q),
         Request::Otto(q) => output(host.otto.run(s, label, q)?),
+        Request::Resources => output(eddie_host::diagnostics::inspect(
+            label,
+            &host.lsp,
+            &host.panels,
+            &host.debug,
+        )?),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

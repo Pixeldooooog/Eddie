@@ -60,6 +60,25 @@ pub enum Action {
 }
 
 impl Panels {
+    pub fn inspect(&self, window: &str, out: &mut Vec<crate::diagnostics::Row>) -> Result<()> {
+        for slot in lock(&self.active)?
+            .values()
+            .filter(|v| v.panel.ticket.window == window)
+        {
+            let pid = slot
+                .pty
+                .try_lock()
+                .ok()
+                .and_then(|h| h.as_ref().map(Pty::pid));
+            let name = serde_json::to_value(slot.panel.provider).map_err(|_| Fault::Invalid)?;
+            out.push(crate::diagnostics::Row::new(
+                format!("{} #{}", name.as_str().unwrap_or("PTY"), slot.panel.serial),
+                Some(slot.panel.ticket.root.clone()),
+                pid,
+            ));
+        }
+        Ok(())
+    }
     /// The caller builds this command from a host-controlled executable and argv.
     pub fn spawn(&self, g: &Grant, config: Launch, cmd: &mut Command) -> Result<Panel> {
         if g.ticket != config.ticket {

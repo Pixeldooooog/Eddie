@@ -138,6 +138,25 @@ pub struct Service {
     serial: AtomicU32,
 }
 impl Service {
+    pub fn inspect(&self, window: &str, out: &mut Vec<crate::diagnostics::Row>) -> Result<()> {
+        for slot in lock(&self.active)?.values().filter(|v| {
+            v.session.ticket.window == window
+                && v.taken.load(Ordering::Acquire)
+                && !v.cancel.load(Ordering::Acquire)
+        }) {
+            let pid = slot
+                .client
+                .try_lock()
+                .ok()
+                .and_then(|h| h.as_ref().map(|c| c.peer.io.pid()));
+            out.push(crate::diagnostics::Row::new(
+                "DAP",
+                Some(slot.session.ticket.root.clone()),
+                pid,
+            ));
+        }
+        Ok(())
+    }
     fn slot(&self, g: &Grant, s: &Session) -> Result<Arc<Slot>> {
         if !s.owns(&g.ticket) {
             return Err(Fault::Expired);

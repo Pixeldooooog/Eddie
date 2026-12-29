@@ -36,6 +36,9 @@ pub enum Action {
     Start {
         language: String,
     },
+    ReleaseIdle {
+        lease: Lease,
+    },
     Stop {
         lease: Lease,
     },
@@ -107,6 +110,10 @@ impl Service {
                 let env = Environment::for_window(s, window)?;
                 let mut command = env.tool(g, name, &spec.args)?;
                 Ok(json!(self.start(g, name, &spec.args, &mut command)?))
+            }
+            Action::ReleaseIdle { lease } => {
+                self.release_idle(g, &lease)?;
+                Ok(json!(true))
             }
             Action::Stop { lease } => {
                 self.stop(g, &lease)?;

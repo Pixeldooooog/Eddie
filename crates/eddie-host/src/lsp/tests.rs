@@ -154,6 +154,7 @@ fn ls6_busy_backpressure_and_cancelling_an_inflight_request() {
         });
         rx.recv_timeout(Duration::from_secs(2)).unwrap();
         assert_eq!(svc.with(&g, &l, |_| Ok(())), Err(Fault::Busy));
+        assert_eq!(svc.release_idle(&g, &l), Err(Fault::Busy));
         svc.stop(&g, &l).unwrap();
         assert_eq!(job.join().unwrap(), Err(Fault::Cancelled));
     });
