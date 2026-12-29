@@ -94,6 +94,19 @@ export class Agents {
       run: () => this.menu(),
     });
     this.shell.add({
+      id: "assistant.reader",
+      title: "切换当前助手读屏支持",
+      group: "助手",
+      keywords: "VoiceOver",
+      enabled: () => !!this.active,
+      run: () => {
+        const session = this.active;
+        if (!session) return;
+        this.focus(session);
+        session.view.toggleReader();
+      },
+    });
+    this.shell.add({
       id: "assistant.stop",
       title: "停止当前助手",
       group: "助手",

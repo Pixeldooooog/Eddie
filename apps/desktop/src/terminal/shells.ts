@@ -112,6 +112,19 @@ export class Shells {
     });
     explorer.shell.add({ id: "terminal.new", title: "新建终端", group: "终端", run: create });
     explorer.shell.add({
+      id: "terminal.reader",
+      title: "切换当前终端读屏支持",
+      group: "终端",
+      keywords: "VoiceOver",
+      enabled: () => !!this.active,
+      run: () => {
+        const session = this.active;
+        if (!session) return;
+        this.select(session);
+        session.view.toggleReader();
+      },
+    });
+    explorer.shell.add({
       id: "terminal.directory",
       title: "在指定目录新建终端",
       group: "终端",

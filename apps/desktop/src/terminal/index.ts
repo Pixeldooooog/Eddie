@@ -112,6 +112,12 @@ export class ConsoleView {
     this.term.options.fontSize = Math.min(36, Math.max(9, value));
     this.fit();
   }
+  toggleReader() {
+    if (this.closed) throw "command.stale";
+    const enabled = !this.term.options.screenReaderMode;
+    this.term.options.screenReaderMode = enabled;
+    status(enabled ? "当前面板已开启读屏支持" : "当前面板已关闭读屏支持");
+  }
   focus() {
     this.fit();
     this.term.focus();

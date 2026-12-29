@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Toggle screen reader support independently for each terminal and coding assistant from the command palette.
 - Inspect project trust, language tool availability, connection state and the last sanitized service failure for the current document.
 
 - Added cross-project recovery, read-only interrupted batch checks, local record cleanup and numeric diagnostic exports.
