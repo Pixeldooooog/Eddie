@@ -5,9 +5,11 @@ import type { Editor } from "../editor/index.js";
 import { request } from "../ipc.js";
 import { act, control, report, status } from "../shell/controls.js";
 import { browse, list, ok, summary } from "./browse.js";
+import { center } from "./center.js";
 import { Checkpoints } from "./queue.js";
 
 export function recovery(editor: Editor) {
+  center(editor);
   const {
     project,
     explorer: { shell },

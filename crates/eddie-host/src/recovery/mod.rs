@@ -1,4 +1,5 @@
 //! Unsent editor content. No runtime tickets, executable settings or credentials.
+mod center;
 mod store;
 use crate::{documents::Documents, lifecycle::Sessions};
 use eddie_core::{

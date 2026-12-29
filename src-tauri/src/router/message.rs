@@ -15,6 +15,11 @@ use serde::Deserialize;
 pub enum Request {
     Workspace,
     Commands,
+    RecoveryCenter,
+    Reconcile {
+        ticket: Ticket,
+        id: String,
+    },
     Resources,
     Otto(eddie_host::otto::Request),
     Debug(eddie_host::debug::Request),

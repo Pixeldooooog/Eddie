@@ -157,6 +157,16 @@ fn a11_restart_during_fifth_file_never_replays() {
     let ws = Workspace::open(base);
     let history = ws.run(json!({"action":"history"})).unwrap();
     assert_eq!(history[0]["complete"], false);
+    let g = ws
+        .sessions
+        .grant("win", &ws.ticket, Access::Browse)
+        .unwrap();
+    let inventory = ws.service.inventory().unwrap();
+    assert_eq!(inventory.len(), 1);
+    let checked = ws.service.reconcile(&g, &inventory[0].id).unwrap();
+    assert_eq!(checked[3].observed, "target");
+    assert_eq!(checked[4].observed, "original");
+    assert_eq!(checked[4].phase, Phase::Writing);
     assert_eq!(history[0]["entries"][3]["phase"], "applied");
     assert_eq!(history[0]["entries"][4]["phase"], "writing");
     assert_eq!(history[0]["entries"][5]["phase"], "pending");

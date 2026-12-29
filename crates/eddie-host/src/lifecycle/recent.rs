@@ -78,6 +78,16 @@ impl Sessions {
         h.entries.truncate(20);
         local::store(&self.data.join("recent.json"), &h)
     }
+    pub fn known_roots(&self) -> Result<Vec<serde_json::Value>> {
+        let _guard = lock(&self.history)?;
+        let mut entries = Vec::new();
+        for entry in self.history()?.entries {
+            for (root, path) in entry.roots {
+                entries.push(serde_json::json!({"root":root,"id":entry.id,"name":path.file_name().and_then(|s|s.to_str()).unwrap_or("…")}));
+            }
+        }
+        Ok(entries)
+    }
     pub fn recent(&self) -> Result<Vec<Recent>> {
         let _guard = lock(&self.history)?;
         Ok(self

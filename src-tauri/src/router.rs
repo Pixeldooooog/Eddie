@@ -298,6 +298,11 @@ fn dispatch(host: &Host, window: WebviewWindow, body: Request) -> Result<Value> 
             &host.panels,
             &host.debug,
         )?),
+        Request::RecoveryCenter => host.recovery.center(s, &host.documents, &host.changes),
+        Request::Reconcile { ticket, id } => output(
+            host.changes
+                .reconcile(&s.grant(label, &ticket, Access::Browse)?, &id)?,
+        ),
         Request::Commands => output(eddie_core::catalog::commands()),
         Request::Workspace => output(s.current(label)?),
         Request::Recent => output(s.recent()?),

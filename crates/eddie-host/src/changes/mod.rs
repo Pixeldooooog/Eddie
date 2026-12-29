@@ -1,6 +1,8 @@
 //! Project-local session snapshots and checked edits. All text written to disk
 //! is recomputed from a one-shot preview owned by the current window.
 mod archive;
+mod inventory;
+pub use inventory::Record;
 mod baseline;
 mod compare;
 mod preview;
