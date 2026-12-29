@@ -54,6 +54,7 @@ check: check-types check-rust test ## Validate code, experiments and docs. No ac
 	python3 scripts/check-docs
 
 test: probe-assets ## Run local tests including real temporary files, PTYs and interrupted writes
+	python3 tests/upgrade/exchange_test.py
 	bun test
 	cargo run --locked -p eddie-desktop -- --check-assets
 	@set -e; for dir in $(RUST_ROOTS); do cargo test --workspace --locked --manifest-path "$$dir/Cargo.toml"; done

@@ -27,6 +27,11 @@ fn main() {
                 .is_some_and(|data| !data.is_empty()));
         }
         println!("Embedded Eddie assets verified without opening a window.");
+        println!(
+            "Eddie {} otto={}",
+            env!("CARGO_PKG_VERSION"),
+            eddie_host::otto::bundled()
+        );
         return;
     }
     let mut pending = system_open::Pending::default();

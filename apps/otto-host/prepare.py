@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 import subprocess
 import tempfile
 
@@ -30,6 +31,10 @@ with tempfile.TemporaryDirectory() as d:
     bun('build', 'host.mjs', '--target=bun', '--packages=bundle', '--outfile=adapter.mjs')
     output = root / '.otto' / 'adapter.mjs'
     data = (temp / 'adapter.mjs').read_bytes()
+    sys.path.insert(0,str(root/'scripts/release'))
+    from licenses import javascript
+    notices=javascript(temp.resolve(),temp.resolve(),'otto')
+    output.with_name('licenses.json').write_text(json.dumps(notices,ensure_ascii=False))
     output.write_bytes(data)
     digest = hashlib.sha256()
     for file in [root / 'otto.lock.json', here / 'bun.lock', here / 'host.mjs', output]:

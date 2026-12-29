@@ -20,6 +20,9 @@ use std::{
 };
 
 const ADAPTER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/adapter.mjs"));
+pub fn bundled() -> bool {
+    !ADAPTER.is_empty()
+}
 const TIMEOUT: Duration = Duration::from_secs(15);
 #[derive(Default)]
 pub struct Service {

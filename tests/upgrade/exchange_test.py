@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts/release'))
 from exchange import exchange
+from update import order
 
 
 def paths(root):
@@ -35,6 +36,13 @@ class Upgrade(unittest.TestCase):
             self.assertEqual((old/'marker').read_text(),'old')
             shutil.rmtree(old)
             self.assertEqual((data/'settings.json').read_bytes(),(root/'copy/settings.json').read_bytes())
+
+    def test_version_direction(self):
+        order("1.1.9","1.1.10",False)
+        order("1.2.0","1.1.10",True)
+        for value in ["1.1.9","0.9.9","1.2","1.1.09","1.1.12-beta"]:
+            with self.assertRaises(ValueError):
+                order("1.1.9",value,False)
 
     def test_refuse_symlink(self):
         with tempfile.TemporaryDirectory() as d:
