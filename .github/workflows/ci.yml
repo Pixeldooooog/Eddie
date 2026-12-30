@@ -20,7 +20,7 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.1"
       BUN_INSTALL_CACHE_DIR: ${{ github.workspace }}/.cache/bun
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6.0.0
@@ -54,7 +54,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - env:
